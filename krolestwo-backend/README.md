@@ -127,6 +127,12 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - **Sklepy online:** serwer rozszerza ofertę NPC tak samo jak klient (odpowiedniki tej samej rzadkości dla pozostałych klas), a zakup przedmiotu innej klasy kończy się błędem. Klasa postaci pochodzi z bazy, nie od klienta.
 - **Zapis (`saveGuard`):** założony przedmiot innej klasy wraca do torby (brak miejsca = przepada), a zmiana trafia do logu korekt z powodem „przedmiot klasy …”.
 
+## Ikony przedmiotów (Etap M)
+
+- Ikony są rysowane w 64 px z gradientami, konturami i cieniem, a nie w 40 px jak wcześniej. Każda klasa ma własne kształty: miecze, laski z kryształem lub kulą, sztylety, płyty i kolczugi, szaty, skórznie, kapelusze, kaptury i hełmy, a do tego buty, sandały, płaszcze, amulety, pierścienie, mikstury i torby.
+- **Rzadkość widać w kształcie:** zwykłe są proste, rzadkie mają ozdoby i kamień, epickie świecące runy, skrzydlate jelce, orby i iskry. Kolor kamienia zależy od przedmiotu, więc dwa przedmioty tej samej rzadkości różnią się barwą akcentu.
+- Te same ikony są w ekwipunku, sklepie, skrzyniach i na ziemi w świecie gry.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie
