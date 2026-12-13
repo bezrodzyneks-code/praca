@@ -175,10 +175,10 @@ const spend = (charId, gold) => { entry(charId).spent += Math.max(0, Math.floor(
 
 // Drop z potwora ze świata (jak randomDrop w kliencie): szansa 100% boss / 75% elita / 35%, razy mnożnik dropu świata;
 // mikstury wypadają rzadziej (40%), torby nie wypadają.
-function rollDrop(isBoss, isElite, dropMul) {
+function rollDrop(isBoss, isElite, dropMul, cls) {
   const chance = Math.min(1, (isBoss ? 1 : (isElite ? 0.75 : 0.35)) * (Number(dropMul) || 1));
   if (Math.random() > chance) return null;
-  const pool = Object.keys(G.ITEMS).filter((id) => !G.ITEMS[id].bag && (G.ITEMS[id].rarity !== 'potion' || Math.random() < 0.4));
+  const pool = Object.keys(G.ITEMS).filter((id) => !G.ITEMS[id].bag && (G.ITEMS[id].rarity !== 'potion' || Math.random() < 0.4) && (!G.ITEMS[id].cls || !cls || G.ITEMS[id].cls === cls));
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
 

@@ -117,6 +117,14 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - **Nowe miasta** dostały dekoracje Rynku (stragany, latarnie lub kosze z ogniem, sztandary). **Wygenerowane mapy** mają dekoracje dobrane do klimatu (ogniska, czaszki, obeliski, sztandary), a łąki wysoką trawę.
 - Mistrzowie Portali i Gildii stoją przy straganach, nie na ich środku.
 
+## Ekwipunek klasowy (Etap L)
+
+- **Broń, zbroje, hełmy i buty są teraz osobne dla każdej klasy** i zakłada je tylko ta klasa (przy próbie innej pojawia się komunikat). Wojownik: miecze, kolczugi i płyty, hełmy, okute buty. Mag: laski i kostury, szaty, kapelusze i diademy, sandały (dają trochę ataku). Łotr: sztylety, skórzane kurtki, kaptury i maski, miękkie buty. Biżuteria, płaszcze, mikstury i torby są wspólne.
+- 18 nowych przedmiotów, każdy w trzech rzadkościach tam, gdzie to ma sens. Mają własne ikony, a hełm, broń i szata zmieniają też wygląd postaci.
+- **Sklepy offline** pokazują ekwipunek Twojej klasy, **drop z potworów** też jest dobierany do klasy. Przedmiot z klasą innej klasy z **skrzyni, nagrody za zadanie albo instancji** zamienia się na odpowiednik tej samej rzadkości dla Twojej klasy.
+- **Stare zapisy:** założone przedmioty innej klasy wracają do torby przy wczytaniu (statystyki są cofane).
+- Serwer: `gamedata.js` zna nowe przedmioty, drop online jest dobierany do klasy zabójcy, a `db/07_classgear.sql` dodaje je do bazy (po `02_seed.sql`). Online sklepy w bazie nie mają jeszcze nowych przedmiotów, a serwer nie wymusza ograniczenia klasowego przy zapisie.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie
