@@ -107,6 +107,7 @@ function cleanItem(raw, ctx, lvl, note, where) {
   }
   if (gear && raw.up !== undefined) {
     const up = toInt(raw.up, 0, 5, 0);
+    if (isNum(raw.up) && raw.up > 5) note(where + '.up', raw.up, 5, 'ulepszenie ponad maksimum');
     if (up) it.up = up;
   }
   return it;
