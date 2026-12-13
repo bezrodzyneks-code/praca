@@ -412,6 +412,567 @@
    "exp": 1150,
    "gold": 720,
    "boss": true
+  },
+  "boar": {
+   "name": "Dzik Łąkowy",
+   "kind": "wolf",
+   "lvl": 3,
+   "hp": 22,
+   "atk": 4,
+   "exp": 13,
+   "gold": 6
+  },
+  "wildhare": {
+   "name": "Wściekły Zając",
+   "kind": "rat",
+   "lvl": 2,
+   "hp": 19,
+   "atk": 3,
+   "exp": 11,
+   "gold": 5
+  },
+  "roadbandit": {
+   "name": "Rabuś Drogowy",
+   "kind": "goblin",
+   "lvl": 4,
+   "hp": 25,
+   "atk": 4,
+   "exp": 16,
+   "gold": 7
+  },
+  "crab": {
+   "name": "Krab Przybrzeżny",
+   "kind": "spider",
+   "lvl": 10,
+   "hp": 48,
+   "atk": 10,
+   "exp": 31,
+   "gold": 14
+  },
+  "pirate": {
+   "name": "Pirat Maruder",
+   "kind": "goblin",
+   "lvl": 11,
+   "hp": 53,
+   "atk": 10,
+   "exp": 34,
+   "gold": 15
+  },
+  "cannoneer": {
+   "name": "Kanonier Piratów",
+   "kind": "orc",
+   "lvl": 12,
+   "hp": 196,
+   "atk": 15,
+   "exp": 149,
+   "gold": 75,
+   "elite": true
+  },
+  "drowned": {
+   "name": "Utopiec",
+   "kind": "skeleton",
+   "lvl": 15,
+   "hp": 74,
+   "atk": 14,
+   "exp": 48,
+   "gold": 21
+  },
+  "crewghost": {
+   "name": "Widmo Załogi",
+   "kind": "ghost",
+   "lvl": 16,
+   "hp": 80,
+   "atk": 15,
+   "exp": 52,
+   "gold": 23
+  },
+  "firstmate": {
+   "name": "Oficer Zjawa",
+   "kind": "skeleton",
+   "lvl": 17,
+   "hp": 293,
+   "atk": 20,
+   "exp": 222,
+   "gold": 112,
+   "elite": true
+  },
+  "ghostcaptain": {
+   "name": "Kapitan Zjawa",
+   "kind": "skeleton",
+   "lvl": 18,
+   "hp": 740,
+   "atk": 26,
+   "exp": 535,
+   "gold": 321,
+   "boss": true
+  },
+  "siren": {
+   "name": "Syrena Zguby",
+   "kind": "druid",
+   "lvl": 20,
+   "hp": 106,
+   "atk": 18,
+   "exp": 68,
+   "gold": 31
+  },
+  "reefcrab": {
+   "name": "Rafowy Krab",
+   "kind": "spider",
+   "lvl": 21,
+   "hp": 113,
+   "atk": 19,
+   "exp": 72,
+   "gold": 33
+  },
+  "seaserpent": {
+   "name": "Morski Wąż",
+   "kind": "dragon",
+   "lvl": 22,
+   "hp": 410,
+   "atk": 26,
+   "exp": 308,
+   "gold": 156,
+   "elite": true
+  },
+  "raider": {
+   "name": "Najeźdźca Kanionu",
+   "kind": "goblin",
+   "lvl": 24,
+   "hp": 136,
+   "atk": 21,
+   "exp": 87,
+   "gold": 39
+  },
+  "canyonspider": {
+   "name": "Pająk Kanionu",
+   "kind": "spider",
+   "lvl": 25,
+   "hp": 144,
+   "atk": 22,
+   "exp": 92,
+   "gold": 41
+  },
+  "canyonbeast": {
+   "name": "Kanionowy Bies",
+   "kind": "wolf",
+   "lvl": 26,
+   "hp": 152,
+   "atk": 23,
+   "exp": 97,
+   "gold": 44
+  },
+  "rockworm": {
+   "name": "Skalny Czerw",
+   "kind": "spider",
+   "lvl": 27,
+   "hp": 547,
+   "atk": 31,
+   "exp": 409,
+   "gold": 207,
+   "elite": true
+  },
+  "drownedpriest": {
+   "name": "Utopiony Kapłan",
+   "kind": "druid",
+   "lvl": 25,
+   "hp": 144,
+   "atk": 22,
+   "exp": 92,
+   "gold": 41
+  },
+  "seaorc": {
+   "name": "Morski Ork",
+   "kind": "orc",
+   "lvl": 26,
+   "hp": 152,
+   "atk": 23,
+   "exp": 97,
+   "gold": 44
+  },
+  "coralghost": {
+   "name": "Koralowe Widmo",
+   "kind": "ghost",
+   "lvl": 27,
+   "hp": 161,
+   "atk": 24,
+   "exp": 102,
+   "gold": 46
+  },
+  "deepguard": {
+   "name": "Strażnik Głębin",
+   "kind": "orc",
+   "lvl": 27,
+   "hp": 547,
+   "atk": 31,
+   "exp": 409,
+   "gold": 207,
+   "elite": true
+  },
+  "kraken": {
+   "name": "Kraken",
+   "kind": "dragon",
+   "lvl": 28,
+   "hp": 1357,
+   "atk": 40,
+   "exp": 969,
+   "gold": 581,
+   "boss": true
+  },
+  "heathwolf": {
+   "name": "Wilk Wrzosowisk",
+   "kind": "wolf",
+   "lvl": 13,
+   "hp": 63,
+   "atk": 12,
+   "exp": 41,
+   "gold": 18
+  },
+  "hag": {
+   "name": "Wrzosowa Jędza",
+   "kind": "druid",
+   "lvl": 14,
+   "hp": 68,
+   "atk": 13,
+   "exp": 44,
+   "gold": 20
+  },
+  "bogwisp": {
+   "name": "Błędny Ognik",
+   "kind": "ghost",
+   "lvl": 15,
+   "hp": 74,
+   "atk": 14,
+   "exp": 48,
+   "gold": 21
+  },
+  "moorbeast": {
+   "name": "Bestia Wrzosowisk",
+   "kind": "orc",
+   "lvl": 15,
+   "hp": 252,
+   "atk": 18,
+   "exp": 191,
+   "gold": 97,
+   "elite": true
+  },
+  "barrowwight": {
+   "name": "Upiór Kurhanu",
+   "kind": "skeleton",
+   "lvl": 18,
+   "hp": 92,
+   "atk": 16,
+   "exp": 59,
+   "gold": 27
+  },
+  "gravethief": {
+   "name": "Rabuś Grobów",
+   "kind": "goblin",
+   "lvl": 19,
+   "hp": 99,
+   "atk": 17,
+   "exp": 64,
+   "gold": 29
+  },
+  "barrowknight": {
+   "name": "Rycerz Kurhanu",
+   "kind": "skeleton",
+   "lvl": 20,
+   "hp": 360,
+   "atk": 23,
+   "exp": 272,
+   "gold": 138,
+   "elite": true
+  },
+  "barrowking": {
+   "name": "Król Kurhanu",
+   "kind": "skeleton",
+   "lvl": 21,
+   "hp": 905,
+   "atk": 30,
+   "exp": 652,
+   "gold": 391,
+   "boss": true
+  },
+  "windwolf": {
+   "name": "Wilk Wichru",
+   "kind": "wolf",
+   "lvl": 24,
+   "hp": 136,
+   "atk": 21,
+   "exp": 87,
+   "gold": 39
+  },
+  "harpy": {
+   "name": "Harpia Wichrów",
+   "kind": "ghost",
+   "lvl": 25,
+   "hp": 144,
+   "atk": 22,
+   "exp": 92,
+   "gold": 41
+  },
+  "hilltroll": {
+   "name": "Górski Troll",
+   "kind": "orc",
+   "lvl": 26,
+   "hp": 152,
+   "atk": 23,
+   "exp": 97,
+   "gold": 44
+  },
+  "stonegiant": {
+   "name": "Kamienny Olbrzym",
+   "kind": "orc",
+   "lvl": 27,
+   "hp": 547,
+   "atk": 31,
+   "exp": 409,
+   "gold": 207,
+   "elite": true
+  },
+  "stormroc": {
+   "name": "Gromowy Rok",
+   "kind": "dragon",
+   "lvl": 28,
+   "hp": 1357,
+   "atk": 40,
+   "exp": 969,
+   "gold": 581,
+   "boss": true
+  },
+  "snowwolf": {
+   "name": "Wilk Śnieżny",
+   "kind": "wolf",
+   "lvl": 33,
+   "hp": 217,
+   "atk": 29,
+   "exp": 137,
+   "gold": 62
+  },
+  "frostspirit": {
+   "name": "Mroźny Duch",
+   "kind": "ghost",
+   "lvl": 34,
+   "hp": 228,
+   "atk": 30,
+   "exp": 143,
+   "gold": 64
+  },
+  "iceorc": {
+   "name": "Lodowy Ork",
+   "kind": "orc",
+   "lvl": 35,
+   "hp": 238,
+   "atk": 31,
+   "exp": 150,
+   "gold": 67
+  },
+  "mammoth": {
+   "name": "Mamut Tundry",
+   "kind": "orc",
+   "lvl": 36,
+   "hp": 846,
+   "atk": 41,
+   "exp": 625,
+   "gold": 317,
+   "elite": true
+  },
+  "iceelem": {
+   "name": "Lodowy Żywiołak",
+   "kind": "ghost",
+   "lvl": 39,
+   "hp": 282,
+   "atk": 34,
+   "exp": 177,
+   "gold": 80
+  },
+  "iceguard": {
+   "name": "Lodowy Strażnik",
+   "kind": "skeleton",
+   "lvl": 40,
+   "hp": 294,
+   "atk": 35,
+   "exp": 184,
+   "gold": 83
+  },
+  "frostdrake": {
+   "name": "Młody Smok Lodu",
+   "kind": "dragon",
+   "lvl": 41,
+   "hp": 1040,
+   "atk": 47,
+   "exp": 765,
+   "gold": 387,
+   "elite": true
+  },
+  "glacierlord": {
+   "name": "Pan Lodowca",
+   "kind": "dragon",
+   "lvl": 42,
+   "hp": 2545,
+   "atk": 59,
+   "exp": 1788,
+   "gold": 1073,
+   "boss": true
+  },
+  "obsscorp": {
+   "name": "Obsydianowy Skorpion",
+   "kind": "spider",
+   "lvl": 39,
+   "hp": 282,
+   "atk": 34,
+   "exp": 177,
+   "gold": 80
+  },
+  "glassimp": {
+   "name": "Szklany Diabeł",
+   "kind": "demon",
+   "lvl": 40,
+   "hp": 294,
+   "atk": 35,
+   "exp": 184,
+   "gold": 83
+  },
+  "obsgolem": {
+   "name": "Obsydianowy Golem",
+   "kind": "orc",
+   "lvl": 41,
+   "hp": 1040,
+   "atk": 47,
+   "exp": 765,
+   "gold": 387,
+   "elite": true
+  },
+  "ashrev": {
+   "name": "Popielny Upiór",
+   "kind": "ghost",
+   "lvl": 44,
+   "hp": 343,
+   "atk": 38,
+   "exp": 214,
+   "gold": 96
+  },
+  "hellhound": {
+   "name": "Piekielny Ogar",
+   "kind": "wolf",
+   "lvl": 45,
+   "hp": 356,
+   "atk": 39,
+   "exp": 222,
+   "gold": 100
+  },
+  "emberdemon": {
+   "name": "Demon Żaru",
+   "kind": "demon",
+   "lvl": 46,
+   "hp": 369,
+   "atk": 40,
+   "exp": 230,
+   "gold": 103
+  },
+  "ashgolem": {
+   "name": "Popielny Golem",
+   "kind": "orc",
+   "lvl": 46,
+   "hp": 1255,
+   "atk": 52,
+   "exp": 919,
+   "gold": 465,
+   "elite": true
+  },
+  "ashprince": {
+   "name": "Książę Popiołów",
+   "kind": "demon",
+   "lvl": 47,
+   "hp": 3060,
+   "atk": 66,
+   "exp": 2140,
+   "gold": 1284,
+   "boss": true
+  },
+  "stormspirit": {
+   "name": "Burzowy Duch",
+   "kind": "ghost",
+   "lvl": 45,
+   "hp": 356,
+   "atk": 39,
+   "exp": 222,
+   "gold": 100
+  },
+  "skyknight": {
+   "name": "Rycerz Burz",
+   "kind": "skeleton",
+   "lvl": 46,
+   "hp": 369,
+   "atk": 40,
+   "exp": 230,
+   "gold": 103
+  },
+  "thunderimp": {
+   "name": "Piorunowy Demon",
+   "kind": "demon",
+   "lvl": 46,
+   "hp": 369,
+   "atk": 40,
+   "exp": 230,
+   "gold": 103
+  },
+  "thunderdrake": {
+   "name": "Gromowy Smok",
+   "kind": "dragon",
+   "lvl": 47,
+   "hp": 1300,
+   "atk": 53,
+   "exp": 951,
+   "gold": 482,
+   "elite": true
+  },
+  "voidstalker": {
+   "name": "Łowca Pustki",
+   "kind": "demon",
+   "lvl": 48,
+   "hp": 396,
+   "atk": 42,
+   "exp": 246,
+   "gold": 111
+  },
+  "voidhound": {
+   "name": "Ogar Pustki",
+   "kind": "wolf",
+   "lvl": 49,
+   "hp": 410,
+   "atk": 43,
+   "exp": 254,
+   "gold": 115
+  },
+  "wastewraith": {
+   "name": "Widmo Pustkowi",
+   "kind": "ghost",
+   "lvl": 49,
+   "hp": 410,
+   "atk": 43,
+   "exp": 254,
+   "gold": 115
+  },
+  "voidgolem": {
+   "name": "Golem Pustki",
+   "kind": "orc",
+   "lvl": 50,
+   "hp": 1442,
+   "atk": 57,
+   "exp": 1052,
+   "gold": 533,
+   "elite": true
+  },
+  "wastetitan": {
+   "name": "Tytan Pustkowi",
+   "kind": "orc",
+   "lvl": 50,
+   "hp": 3392,
+   "atk": 70,
+   "exp": 2367,
+   "gold": 1420,
+   "boss": true
   }
  },
  "maps": {
@@ -1637,6 +2198,1641 @@
      "blade1"
     ]
    }
+  },
+  "meadow": {
+   "levelRange": [
+    2,
+    5
+   ],
+   "spawns": [
+    {
+     "id": "meadow_m1",
+     "tpl": "boar",
+     "x": 15,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m2",
+     "tpl": "wildhare",
+     "x": 9,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m3",
+     "tpl": "roadbandit",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m4",
+     "tpl": "boar",
+     "x": 12,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m5",
+     "tpl": "wildhare",
+     "x": 21,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m6",
+     "tpl": "roadbandit",
+     "x": 18,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m7",
+     "tpl": "boar",
+     "x": 3,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m8",
+     "tpl": "wildhare",
+     "x": 24,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "meadow_m9",
+     "tpl": "roadbandit",
+     "x": 9,
+     "y": 12,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "meadow_c1",
+     "x": 15,
+     "y": 18,
+     "loot": [
+      "boots1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "meadow_c2",
+     "x": 18,
+     "y": 9,
+     "loot": [
+      "helm2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "harbor": {
+   "levelRange": [
+    6,
+    10
+   ],
+   "spawns": [],
+   "chests": [
+    {
+     "id": "harbor_c1",
+     "x": 15,
+     "y": 9,
+     "loot": [
+      "potion1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "harbor_smith": [
+     "sword1",
+     "sword2",
+     "armor1",
+     "armor2",
+     "helm1",
+     "helm2",
+     "boots1",
+     "boots2"
+    ],
+    "harbor_alch": [
+     "potion1",
+     "potion2"
+    ],
+    "harbor_merch": [
+     "amulet1",
+     "ring1",
+     "ring2",
+     "cloak1",
+     "bag1"
+    ]
+   }
+  },
+  "coast": {
+   "levelRange": [
+    9,
+    13
+   ],
+   "spawns": [
+    {
+     "id": "coast_elite",
+     "tpl": "cannoneer",
+     "x": 27,
+     "y": 12,
+     "radius": 2
+    },
+    {
+     "id": "coast_m1",
+     "tpl": "crab",
+     "x": 24,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "coast_m2",
+     "tpl": "pirate",
+     "x": 6,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "coast_m3",
+     "tpl": "crab",
+     "x": 3,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "coast_m4",
+     "tpl": "pirate",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "coast_m5",
+     "tpl": "crab",
+     "x": 9,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "coast_m6",
+     "tpl": "pirate",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "coast_m7",
+     "tpl": "crab",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "coast_m8",
+     "tpl": "pirate",
+     "x": 27,
+     "y": 3,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "coast_c1",
+     "x": 15,
+     "y": 12,
+     "loot": [
+      "helm1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "coast_c2",
+     "x": 15,
+     "y": 6,
+     "loot": [
+      "armor2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "shipwreck": {
+   "levelRange": [
+    14,
+    18
+   ],
+   "spawns": [
+    {
+     "id": "shipwreck_boss",
+     "tpl": "ghostcaptain",
+     "x": 24,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "shipwreck_elite",
+     "tpl": "firstmate",
+     "x": 6,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "shipwreck_m1",
+     "tpl": "drowned",
+     "x": 18,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "shipwreck_m2",
+     "tpl": "crewghost",
+     "x": 3,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "shipwreck_m3",
+     "tpl": "drowned",
+     "x": 3,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "shipwreck_m4",
+     "tpl": "crewghost",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "shipwreck_m5",
+     "tpl": "drowned",
+     "x": 24,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "shipwreck_m6",
+     "tpl": "crewghost",
+     "x": 18,
+     "y": 9,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "shipwreck_c1",
+     "x": 6,
+     "y": 3,
+     "loot": [
+      "ring1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "shipwreck_c2",
+     "x": 12,
+     "y": 9,
+     "loot": [
+      "armor2",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "shoals": {
+   "levelRange": [
+    19,
+    23
+   ],
+   "spawns": [
+    {
+     "id": "shoals_elite",
+     "tpl": "seaserpent",
+     "x": 18,
+     "y": 12,
+     "radius": 2
+    },
+    {
+     "id": "shoals_m1",
+     "tpl": "siren",
+     "x": 15,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m2",
+     "tpl": "reefcrab",
+     "x": 15,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m3",
+     "tpl": "siren",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m4",
+     "tpl": "reefcrab",
+     "x": 9,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m5",
+     "tpl": "siren",
+     "x": 27,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m6",
+     "tpl": "reefcrab",
+     "x": 3,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m7",
+     "tpl": "siren",
+     "x": 12,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "shoals_m8",
+     "tpl": "reefcrab",
+     "x": 9,
+     "y": 15,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "shoals_c1",
+     "x": 18,
+     "y": 18,
+     "loot": [
+      "amulet1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "shoals_c2",
+     "x": 12,
+     "y": 18,
+     "loot": [
+      "ring1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "canyon": {
+   "levelRange": [
+    23,
+    27
+   ],
+   "spawns": [
+    {
+     "id": "canyon_elite",
+     "tpl": "rockworm",
+     "x": 9,
+     "y": 12,
+     "radius": 2
+    },
+    {
+     "id": "canyon_m1",
+     "tpl": "raider",
+     "x": 18,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m2",
+     "tpl": "canyonspider",
+     "x": 3,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m3",
+     "tpl": "canyonbeast",
+     "x": 18,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m4",
+     "tpl": "raider",
+     "x": 30,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m5",
+     "tpl": "canyonspider",
+     "x": 9,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m6",
+     "tpl": "canyonbeast",
+     "x": 30,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m7",
+     "tpl": "raider",
+     "x": 24,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "canyon_m8",
+     "tpl": "canyonspider",
+     "x": 30,
+     "y": 12,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "canyon_c1",
+     "x": 21,
+     "y": 18,
+     "loot": [
+      "ring1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "canyon_c2",
+     "x": 24,
+     "y": 15,
+     "loot": [
+      "blade1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "sunken": {
+   "levelRange": [
+    24,
+    28
+   ],
+   "spawns": [
+    {
+     "id": "sunken_boss",
+     "tpl": "kraken",
+     "x": 24,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "sunken_elite",
+     "tpl": "deepguard",
+     "x": 3,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "sunken_m1",
+     "tpl": "drownedpriest",
+     "x": 18,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "sunken_m2",
+     "tpl": "seaorc",
+     "x": 3,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "sunken_m3",
+     "tpl": "coralghost",
+     "x": 24,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "sunken_m4",
+     "tpl": "drownedpriest",
+     "x": 12,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "sunken_m5",
+     "tpl": "seaorc",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "sunken_m6",
+     "tpl": "coralghost",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "sunken_c1",
+     "x": 15,
+     "y": 3,
+     "loot": [
+      "helm2",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "sunken_c2",
+     "x": 6,
+     "y": 12,
+     "loot": [
+      "ring2",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "oasis": {
+   "levelRange": [
+    18,
+    22
+   ],
+   "spawns": [],
+   "chests": [
+    {
+     "id": "oasis_c1",
+     "x": 15,
+     "y": 9,
+     "loot": [
+      "potion1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "oasis_smith": [
+     "sword1",
+     "sword2",
+     "armor1",
+     "armor2",
+     "helm1",
+     "helm2",
+     "boots1",
+     "boots2"
+    ],
+    "oasis_alch": [
+     "potion1",
+     "potion2"
+    ],
+    "oasis_merch": [
+     "amulet1",
+     "ring1",
+     "ring2",
+     "cloak1",
+     "bag1"
+    ]
+   }
+  },
+  "moors": {
+   "levelRange": [
+    12,
+    16
+   ],
+   "spawns": [
+    {
+     "id": "moors_elite",
+     "tpl": "moorbeast",
+     "x": 18,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "moors_m1",
+     "tpl": "heathwolf",
+     "x": 12,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "moors_m2",
+     "tpl": "hag",
+     "x": 3,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "moors_m3",
+     "tpl": "bogwisp",
+     "x": 15,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "moors_m4",
+     "tpl": "heathwolf",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "moors_m5",
+     "tpl": "hag",
+     "x": 15,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "moors_m6",
+     "tpl": "bogwisp",
+     "x": 12,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "moors_m7",
+     "tpl": "heathwolf",
+     "x": 21,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "moors_m8",
+     "tpl": "hag",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "moors_c1",
+     "x": 9,
+     "y": 9,
+     "loot": [
+      "amulet1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "moors_c2",
+     "x": 6,
+     "y": 18,
+     "loot": [
+      "sword2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "barrow": {
+   "levelRange": [
+    17,
+    21
+   ],
+   "spawns": [
+    {
+     "id": "barrow_boss",
+     "tpl": "barrowking",
+     "x": 24,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "barrow_elite",
+     "tpl": "barrowknight",
+     "x": 6,
+     "y": 3,
+     "radius": 2
+    },
+    {
+     "id": "barrow_m1",
+     "tpl": "barrowwight",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m2",
+     "tpl": "gravethief",
+     "x": 15,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m3",
+     "tpl": "barrowwight",
+     "x": 21,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m4",
+     "tpl": "gravethief",
+     "x": 24,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m5",
+     "tpl": "barrowwight",
+     "x": 3,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m6",
+     "tpl": "gravethief",
+     "x": 6,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "barrow_m7",
+     "tpl": "barrowwight",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "barrow_c1",
+     "x": 9,
+     "y": 6,
+     "loot": [
+      "amulet1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "barrow_c2",
+     "x": 3,
+     "y": 9,
+     "loot": [
+      "helm2",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "stonewatch": {
+   "levelRange": [
+    24,
+    28
+   ],
+   "spawns": [],
+   "chests": [
+    {
+     "id": "stonewatch_c1",
+     "x": 15,
+     "y": 9,
+     "loot": [
+      "potion1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "stonewatch_smith": [
+     "sword2",
+     "armor2",
+     "helm2",
+     "boots2",
+     "blade1",
+     "cloak1"
+    ],
+    "stonewatch_alch": [
+     "potion1",
+     "potion2"
+    ],
+    "stonewatch_merch": [
+     "amulet1",
+     "ring1",
+     "ring2",
+     "cloak1",
+     "bag1"
+    ]
+   }
+  },
+  "highlands": {
+   "levelRange": [
+    24,
+    28
+   ],
+   "spawns": [
+    {
+     "id": "highlands_boss",
+     "tpl": "stormroc",
+     "x": 27,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "highlands_elite",
+     "tpl": "stonegiant",
+     "x": 15,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "highlands_m1",
+     "tpl": "windwolf",
+     "x": 21,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m2",
+     "tpl": "harpy",
+     "x": 9,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m3",
+     "tpl": "hilltroll",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m4",
+     "tpl": "windwolf",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m5",
+     "tpl": "harpy",
+     "x": 9,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m6",
+     "tpl": "hilltroll",
+     "x": 6,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "highlands_m7",
+     "tpl": "windwolf",
+     "x": 18,
+     "y": 12,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "highlands_c1",
+     "x": 3,
+     "y": 18,
+     "loot": [
+      "helm2",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "highlands_c2",
+     "x": 12,
+     "y": 3,
+     "loot": [
+      "cloak1",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "tundra": {
+   "levelRange": [
+    33,
+    37
+   ],
+   "spawns": [
+    {
+     "id": "tundra_elite",
+     "tpl": "mammoth",
+     "x": 6,
+     "y": 12,
+     "radius": 2
+    },
+    {
+     "id": "tundra_m1",
+     "tpl": "snowwolf",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m2",
+     "tpl": "frostspirit",
+     "x": 15,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m3",
+     "tpl": "iceorc",
+     "x": 24,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m4",
+     "tpl": "snowwolf",
+     "x": 3,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m5",
+     "tpl": "frostspirit",
+     "x": 27,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m6",
+     "tpl": "iceorc",
+     "x": 15,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m7",
+     "tpl": "snowwolf",
+     "x": 9,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "tundra_m8",
+     "tpl": "frostspirit",
+     "x": 3,
+     "y": 15,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "tundra_c1",
+     "x": 27,
+     "y": 3,
+     "loot": [
+      "ring2",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "tundra_c2",
+     "x": 6,
+     "y": 18,
+     "loot": [
+      "ring2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "frostkeep": {
+   "levelRange": [
+    33,
+    37
+   ],
+   "spawns": [],
+   "chests": [
+    {
+     "id": "frostkeep_c1",
+     "x": 15,
+     "y": 9,
+     "loot": [
+      "potion1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "frostkeep_smith": [
+     "sword2",
+     "armor2",
+     "helm2",
+     "boots2",
+     "blade1",
+     "cloak1"
+    ],
+    "frostkeep_alch": [
+     "potion1",
+     "potion2"
+    ],
+    "frostkeep_merch": [
+     "amulet1",
+     "ring1",
+     "ring2",
+     "cloak1",
+     "bag1"
+    ]
+   }
+  },
+  "glacier": {
+   "levelRange": [
+    38,
+    42
+   ],
+   "spawns": [
+    {
+     "id": "glacier_boss",
+     "tpl": "glacierlord",
+     "x": 3,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "glacier_elite",
+     "tpl": "frostdrake",
+     "x": 24,
+     "y": 15,
+     "radius": 2
+    },
+    {
+     "id": "glacier_m1",
+     "tpl": "iceelem",
+     "x": 6,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m2",
+     "tpl": "iceguard",
+     "x": 3,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m3",
+     "tpl": "iceelem",
+     "x": 24,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m4",
+     "tpl": "iceguard",
+     "x": 15,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m5",
+     "tpl": "iceelem",
+     "x": 9,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m6",
+     "tpl": "iceguard",
+     "x": 21,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "glacier_m7",
+     "tpl": "iceelem",
+     "x": 6,
+     "y": 18,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "glacier_c1",
+     "x": 9,
+     "y": 3,
+     "loot": [
+      "blade1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "glacier_c2",
+     "x": 18,
+     "y": 12,
+     "loot": [
+      "cloak1",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "obsidian": {
+   "levelRange": [
+    38,
+    42
+   ],
+   "spawns": [
+    {
+     "id": "obsidian_elite",
+     "tpl": "obsgolem",
+     "x": 21,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "obsidian_m1",
+     "tpl": "obsscorp",
+     "x": 6,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m2",
+     "tpl": "glassimp",
+     "x": 18,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m3",
+     "tpl": "obsscorp",
+     "x": 15,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m4",
+     "tpl": "glassimp",
+     "x": 18,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m5",
+     "tpl": "obsscorp",
+     "x": 12,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m6",
+     "tpl": "glassimp",
+     "x": 24,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m7",
+     "tpl": "obsscorp",
+     "x": 3,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "obsidian_m8",
+     "tpl": "glassimp",
+     "x": 9,
+     "y": 9,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "obsidian_c1",
+     "x": 9,
+     "y": 3,
+     "loot": [
+      "cloak1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "obsidian_c2",
+     "x": 27,
+     "y": 12,
+     "loot": [
+      "cloak1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "emberhold": {
+   "levelRange": [
+    43,
+    47
+   ],
+   "spawns": [],
+   "chests": [
+    {
+     "id": "emberhold_c1",
+     "x": 15,
+     "y": 9,
+     "loot": [
+      "potion1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "emberhold_smith": [
+     "sword2",
+     "armor2",
+     "helm2",
+     "boots2",
+     "blade1",
+     "cloak1"
+    ],
+    "emberhold_alch": [
+     "potion1",
+     "potion2"
+    ],
+    "emberhold_merch": [
+     "amulet1",
+     "ring1",
+     "ring2",
+     "cloak1",
+     "bag1"
+    ]
+   }
+  },
+  "ashfields": {
+   "levelRange": [
+    43,
+    47
+   ],
+   "spawns": [
+    {
+     "id": "ashfields_boss",
+     "tpl": "ashprince",
+     "x": 27,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "ashfields_elite",
+     "tpl": "ashgolem",
+     "x": 21,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "ashfields_m1",
+     "tpl": "ashrev",
+     "x": 27,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m2",
+     "tpl": "hellhound",
+     "x": 24,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m3",
+     "tpl": "emberdemon",
+     "x": 12,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m4",
+     "tpl": "ashrev",
+     "x": 6,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m5",
+     "tpl": "hellhound",
+     "x": 3,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m6",
+     "tpl": "emberdemon",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "ashfields_m7",
+     "tpl": "ashrev",
+     "x": 9,
+     "y": 3,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "ashfields_c1",
+     "x": 27,
+     "y": 9,
+     "loot": [
+      "cloak1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "ashfields_c2",
+     "x": 3,
+     "y": 18,
+     "loot": [
+      "ring2",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "spire": {
+   "levelRange": [
+    44,
+    48
+   ],
+   "spawns": [
+    {
+     "id": "spire_elite",
+     "tpl": "thunderdrake",
+     "x": 18,
+     "y": 6,
+     "radius": 2
+    },
+    {
+     "id": "spire_m1",
+     "tpl": "stormspirit",
+     "x": 9,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "spire_m2",
+     "tpl": "skyknight",
+     "x": 24,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "spire_m3",
+     "tpl": "thunderimp",
+     "x": 3,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "spire_m4",
+     "tpl": "stormspirit",
+     "x": 24,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "spire_m5",
+     "tpl": "skyknight",
+     "x": 3,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "spire_m6",
+     "tpl": "thunderimp",
+     "x": 12,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "spire_m7",
+     "tpl": "stormspirit",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "spire_m8",
+     "tpl": "skyknight",
+     "x": 21,
+     "y": 9,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "spire_c1",
+     "x": 21,
+     "y": 18,
+     "loot": [
+      "cloak1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "spire_c2",
+     "x": 6,
+     "y": 15,
+     "loot": [
+      "blade1",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "wasteland": {
+   "levelRange": [
+    48,
+    50
+   ],
+   "spawns": [
+    {
+     "id": "wasteland_boss",
+     "tpl": "wastetitan",
+     "x": 3,
+     "y": 3,
+     "radius": 0
+    },
+    {
+     "id": "wasteland_elite",
+     "tpl": "voidgolem",
+     "x": 6,
+     "y": 6,
+     "radius": 2
+    },
+    {
+     "id": "wasteland_m1",
+     "tpl": "voidstalker",
+     "x": 24,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m2",
+     "tpl": "voidhound",
+     "x": 24,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m3",
+     "tpl": "wastewraith",
+     "x": 24,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m4",
+     "tpl": "voidstalker",
+     "x": 12,
+     "y": 9,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m5",
+     "tpl": "voidhound",
+     "x": 18,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m6",
+     "tpl": "wastewraith",
+     "x": 15,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "wasteland_m7",
+     "tpl": "voidstalker",
+     "x": 18,
+     "y": 6,
+     "radius": 3
+    }
+   ],
+   "chests": [
+    {
+     "id": "wasteland_c1",
+     "x": 3,
+     "y": 12,
+     "loot": [
+      "blade1",
+      "potion1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "wasteland_c2",
+     "x": 9,
+     "y": 3,
+     "loot": [
+      "ring2",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
   }
  },
  "quests": {
@@ -1693,6 +3889,195 @@
    "reward": {
     "gold": 1100,
     "exp": 1900,
+    "item": "blade1"
+   }
+  },
+  "q_meadow": {
+   "reward": {
+    "gold": 38,
+    "exp": 42,
+    "item": "boots1"
+   }
+  },
+  "q_harbor": {
+   "reward": {
+    "gold": 82,
+    "exp": 108,
+    "item": "helm1"
+   }
+  },
+  "q_coast": {
+   "reward": {
+    "gold": 93,
+    "exp": 124,
+    "item": "sword1"
+   }
+  },
+  "q_shipwreck": {
+   "reward": {
+    "gold": 163,
+    "exp": 230,
+    "item": "amulet1"
+   }
+  },
+  "q_shipwreck_boss": {
+   "reward": {
+    "gold": 437,
+    "exp": 622,
+    "item": "cloak1"
+   }
+  },
+  "q_shoals": {
+   "reward": {
+    "gold": 259,
+    "exp": 374,
+    "item": "sword2"
+   }
+  },
+  "q_canyon": {
+   "reward": {
+    "gold": 355,
+    "exp": 518,
+    "item": "amulet1"
+   }
+  },
+  "q_sunken": {
+   "reward": {
+    "gold": 382,
+    "exp": 557,
+    "item": "boots2"
+   }
+  },
+  "q_sunken_boss": {
+   "reward": {
+    "gold": 963,
+    "exp": 1411,
+    "item": "blade1"
+   }
+  },
+  "q_oasis": {
+   "reward": {
+    "gold": 118,
+    "exp": 162,
+    "item": "armor2"
+   }
+  },
+  "q_moors": {
+   "reward": {
+    "gold": 132,
+    "exp": 183,
+    "item": "helm2"
+   }
+  },
+  "q_barrow": {
+   "reward": {
+    "gold": 218,
+    "exp": 312,
+    "item": "amulet1"
+   }
+  },
+  "q_barrow_boss": {
+   "reward": {
+    "gold": 571,
+    "exp": 823,
+    "item": "ring2"
+   }
+  },
+  "q_stonewatch": {
+   "reward": {
+    "gold": 330,
+    "exp": 479,
+    "item": "boots2"
+   }
+  },
+  "q_highlands": {
+   "reward": {
+    "gold": 382,
+    "exp": 557,
+    "item": "armor2"
+   }
+  },
+  "q_highlands_boss": {
+   "reward": {
+    "gold": 963,
+    "exp": 1411,
+    "item": "cloak1"
+   }
+  },
+  "q_tundra": {
+   "reward": {
+    "gold": 667,
+    "exp": 986,
+    "item": "ring2"
+   }
+  },
+  "q_frostkeep": {
+   "reward": {
+    "gold": 821,
+    "exp": 1216,
+    "item": "ring2"
+   }
+  },
+  "q_glacier": {
+   "reward": {
+    "gold": 862,
+    "exp": 1278,
+    "item": "cloak1"
+   }
+  },
+  "q_glacier_boss": {
+   "reward": {
+    "gold": 2084,
+    "exp": 3093,
+    "item": "ring2"
+   }
+  },
+  "q_obsidian": {
+   "reward": {
+    "gold": 862,
+    "exp": 1278,
+    "item": "ring2"
+   }
+  },
+  "q_emberhold": {
+   "reward": {
+    "gold": 1037,
+    "exp": 1540,
+    "item": "cloak1"
+   }
+  },
+  "q_ashfields": {
+   "reward": {
+    "gold": 1083,
+    "exp": 1610,
+    "item": "cloak1"
+   }
+  },
+  "q_ashfields_boss": {
+   "reward": {
+    "gold": 2593,
+    "exp": 3857,
+    "item": "blade1"
+   }
+  },
+  "q_spire": {
+   "reward": {
+    "gold": 1130,
+    "exp": 1680,
+    "item": "blade1"
+   }
+  },
+  "q_wasteland": {
+   "reward": {
+    "gold": 1279,
+    "exp": 1903,
+    "item": "ring2"
+   }
+  },
+  "q_wasteland_boss": {
+   "reward": {
+    "gold": 2926,
+    "exp": 4356,
     "item": "blade1"
    }
   },

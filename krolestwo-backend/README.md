@@ -28,6 +28,7 @@ psql -d krolestwo -f db/02_seed.sql
 psql -d krolestwo -f db/03_migration.sql
 psql -d krolestwo -f db/04_admin.sql
 psql -d krolestwo -f db/05_content.sql
+psql -d krolestwo -f db/06_world.sql
 ```
 i ustaw `DATABASE_URL` w `.env`.
 
@@ -86,6 +87,18 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - **Nowe lokacje:** Wydmy Skorpionów (18–22, od Ruin), Lodowa Cytadela (28–32, od Mroźnych Szczytów), Wulkaniczne Kuźnie (38–42, od Ziem Demonów) —
   każda z bossem, elitą, skrzyniami, NPC i questem. Po zmianie potworów/map w kliencie uruchom `npm run extract-world`,
   a na istniejącej bazie wczytaj `db/05_content.sql` (nowe potwory muszą być w tabeli `monsters`, żeby Wieża Prób mogła je zapisać w historii).
+
+## Rozbudowa świata (Etap I)
+
+- **20 nowych lokacji** (łącznie 38 map): 5 miast (Port Mgieł, Oaza Karawan, Strażnica Kamienna, Warownia Lodu, Ostoja Żaru) i 15 map z potworami
+  na poziomach 2–50 (m.in. Łąki Świtu, Wybrzeże Rozbitków, Wrak Galeonu, Kurhany, Wyżyny Wichrów, Tundra, Lodowiec, Popielne Pola, Iglica Burz, Pustkowia Zapomnienia).
+  Każda mapa ma potwory, elitę, część bossa, skrzynie i questy. Nowe miasta mają kowala, alchemika, karczmarza, kupca i zleceniodawcę.
+- **Teleportacja:** w każdym mieście (także w Rynku) stoi *Mistrz Portali*. Przenosi do dowolnego **już odwiedzonego** miasta; cena zależy od różnicy poziomów
+  (min. 20 zł). Miasta to strefy bezpieczne bez potworów.
+- **Generator:** lokacje opisuje tabela w `scripts/gen-maps.js` (nazwy, poziomy, potwory, połączenia). `node scripts/gen-maps.js` wpisuje wygenerowany kod
+  między znaczniki `BEGIN GEN … / END GEN …` w `public/index.html` (nie edytuj tych bloków ręcznie) i tworzy `db/06_world.sql`;
+  potem uruchom `npm run extract-world`. Na istniejącej bazie wczytaj `db/06_world.sql`.
+- Maksymalna nagroda za pojedynczy quest (`QUEST_MAX` w `gamedata.js`) jest liczona automatycznie z questów w grze; quest na Tytana Pustkowi daje najwięcej.
 
 ## Ważne ograniczenia
 
