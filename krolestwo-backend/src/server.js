@@ -12,6 +12,7 @@ types.setTypeParser(1700, (v) => parseFloat(v)); // numeric -> number
 const { CLS_TO_CODE, CODE_TO_CLS, sha256, HttpError, getDatabaseUrl } = require('./common');
 const { sanitizeSave, buildMonsterTable } = require('./saveGuard');
 const realtime = require('./realtime');
+const combat = require('./combat');
 const cfg = require('./config');
 const createAdminRouter = require('./admin');
 
@@ -240,6 +241,11 @@ const clampInt = (v, min, max) => Math.min(max, Math.max(min, Math.floor(Number(
 const SAVE_GUARD = ['enforce', 'monitor', 'off'].includes(String(process.env.SAVE_GUARD || '').toLowerCase())
   ? String(process.env.SAVE_GUARD).toLowerCase() : 'enforce';
 
+// Walka po stronie serwera (combat.js): enforce = serwer weryfikuje trafienia i sam przyznaje EXP/złoto/zabójstwa,
+// a zapis postaci akceptuje ich przyrost tylko do wysokości tych nagród; monitor = serwer weryfikuje i loguje, ale
+// nagrody dalej liczy klient (do kalibracji); off = wyłączone. Działa tylko razem z SAVE_GUARD=enforce.
+const COMBAT_GUARD = realtime.COMBAT_MODE;
+
 // Dane referencyjne dla ochrony zapisu (potwory i przedmioty z bazy, reguły świata) — z krótkim cache.
 const guardDataCache = ttlCache(60_000, 1);
 const loadGuardData = () => guardDataCache('guard', async () => {
@@ -321,7 +327,8 @@ async function applySave(db, charId, accountId, data, opts = {}) {
         atk: row.atk, def: row.def, last_saved_at: row.last_saved_at ? new Date(row.last_saved_at).getTime() : Date.now(),
         klass: row,
       },
-      ctx: { xpMul: rules.xp, goldMul: rules.gold, monsters: gd.monsters, itemCaps: gd.itemCaps },
+      ctx: { xpMul: rules.xp, goldMul: rules.gold, monsters: gd.monsters, itemCaps: gd.itemCaps,
+        combat: SAVE_GUARD === 'enforce' ? COMBAT_GUARD : 'off', earned: combat.earnedFor(charId) },
     });
     if (res.adjustments.length) logGuard(charId, row.name, opts.username || '', res, SAVE_GUARD);
     if (SAVE_GUARD === 'enforce') {
@@ -361,6 +368,7 @@ async function applySave(db, charId, accountId, data, opts = {}) {
       [charId, `Awans na poziom ${v.lvl}!`]
     );
   }
+  realtime.setStats(charId, { atk: v.atk });
   return { adjusted };
 }
 

@@ -45,6 +45,22 @@ i ustaw `DATABASE_URL` w `.env`.
 
 Limity: logowanie 15 prób/min, rejestracja 10/min na IP, ogólnie 1200 zapytań/min na IP, zmiana hasła 10/15 min, tworzenie postaci 20/min na konto; maks. 10 aktywnych sesji na konto, 10 połączeń WebSocket na IP; Origin WebSocket sprawdzany względem `CORS_ORIGIN`; czat max 1 wiadomość na 0,7 s.
 
+## Walka po stronie serwera (Etap E)
+
+Gra jest akcją w czasie rzeczywistym liczoną w przeglądarce, więc serwer nie symuluje każdej klatki. Zamiast tego
+(`src/combat.js`) zna wszystkie punkty odradzania potworów i sam liczy ich HP, weryfikuje zgłoszenia obrażeń
+(potwór istnieje na mapie gracza, gracz jest w pobliżu, potwór nie czeka na odrodzenie, obrażenia mieszczą się
+w limicie wynikającym z ataku postaci i tempa walki), zalicza zabójstwo dopiero po zbiciu HP do zera i **sam przyznaje
+EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych wartości tylko do wysokości przyznanych nagród.
+
+- `COMBAT_GUARD=monitor` (domyślnie): serwer weryfikuje i loguje (źródło „combat” w panelu logów), nagrody liczy jeszcze klient.
+  Pograj chwilę i sprawdź logi — uczciwa gra nie powinna generować ostrzeżeń.
+- `COMBAT_GUARD=enforce`: nagrody przychodzą tylko od serwera (wymaga `SAVE_GUARD=enforce`). Kredyty trzymane są w pamięci procesu —
+  po restarcie serwera niezapisane jeszcze nagrody przepadają.
+- Dane potworów i map serwer czyta z `src/worlddata.json`. Po zmianie potworów lub map w `public/index.html` uruchom `npm run extract-world`.
+- Czego to jeszcze NIE obejmuje: instancja „Wieża Prób”, sprzedaż przedmiotów i skrzynie nadal są liczone w przeglądarce
+  (chroni je tylko ciasne, odnawiane wiaderko w saveGuard), a ruch/AI potworów i obrażenia gracza też liczy klient. Drop przedmiotów losuje klient.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie

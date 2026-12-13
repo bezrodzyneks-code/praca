@@ -3295,7 +3295,7 @@ function fightAction(action){
   player.attackT=0.24;
   setTimeout(()=>{
     if(!combat){ fightLock=false; return; }
-    m.curHp=Math.max(0,m.curHp-dmg);
+    m.curHp=Math.max(0,m.curHp-dmg); if(typeof netMonsterDamage==='function') netMonsterDamage(m,dmg);
     m.hitFlashT=0.3;
     addFloater(m.x,m.y-0.8,'-'+dmg,isSkill?'#ffcf4a':'#ffffff',isSkill);
     fxHit(m.x*TILE+16,m.y*TILE+10,isSkill?'#ffcf4a':'#ffffff',isSkill?18:10,m.def.kind);
@@ -3310,6 +3310,7 @@ function winWorldCombat(){
   const mr=combat.monster, tpl=mr.def;
   logFight('Pokonano '+tpl.name+'!','win');
   mr.dead=true; mr.curHp=0; corpses.push({def:tpl,x:mr.x,y:mr.y,dir:mr.dir,t:0,life:.9,boss:mr.boss});
+  if(typeof netMonsterKill==='function') netMonsterKill(mr);
   const r=resolveKill(mr);
   logFight('Zdobyto '+r.exp+' EXP oraz '+r.gold+' złota.','win');
   if(r.drop) logFight('Przedmiot upadł na ziemię: '+r.drop.name+'. Podejdź i naciśnij [E].','win');
@@ -3517,14 +3518,15 @@ function killMonster(m){
   if(m.affix==='explosive'){ globalTele.push({x:m.x,y:m.y,r:2.0,t:0,dur:.7,dmg:m.def.atk*1.3,tag:'wybuch'}); addFloater(m.x,m.y-1.6,'WYBUCH!','#ff7a3a',true); }
   if(m.boss){ shake(9,.9); hitstop=.25; for(let k=0;k<3;k++) pEmit({type:'ring',x:m.x*TILE+16,y:m.y*TILE+16,life:.9+k*.25,size:8,max:60+k*30,col:'#ffd860'}); }
 }
+function netSrv(){ return typeof NET!=='undefined'&&NET.online&&NET.connected&&NET.combat==='enforce'; } // serwer sam przyznaje nagrody za walkę
 function resolveKill(mr){
-  const tpl=mr.def; gainExp(tpl.exp); S.hero.gold+=Math.round(tpl.gold*goldMul());
+  const tpl=mr.def; if(!netSrv()){ gainExp(tpl.exp); S.hero.gold+=Math.round(tpl.gold*goldMul()); }
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
   const drop=randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1)));
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
   addHistory('Zwycięstwo nad: '+tpl.name);
   S.world.deadMonsters[mr.id]=Date.now();
-  S.world.kills[mr.tpl]=(S.world.kills[mr.tpl]||0)+1;
+  if(!netSrv()) S.world.kills[mr.tpl]=(S.world.kills[mr.tpl]||0)+1;
   if(mr.boss){ S.world.flags[mr.id]=true; toast('Boss pokonany! Zapieczętowane przejścia mogą się otworzyć.'); }
   checkAllKillQuestsOnMonsterDeath(mr.tpl);
   if(mr.boss) progressQuest('q_shadowlord','boss',mr.id);
@@ -3596,7 +3598,7 @@ function damagePlayer(raw,src,o){
   if(player.buffs.inv>0){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
   let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)-pDef()*0.5));
   if(player.buffs.shield>0&&player.buffs.shieldAmt>0){ const ab=Math.min(player.buffs.shieldAmt,dmg); player.buffs.shieldAmt-=ab; dmg-=ab; addFloater(player.x,player.y-.9,'Tarcza -'+ab,'#8fd0ff',false); if(player.buffs.shieldAmt<=0) player.buffs.shield=0;
-    if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
+    if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
   if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2); }
   player.hitFlashT=.3; player.combatT=6; hurtFlash=Math.min(.6,.22+dmg/S.hero.maxHp); shake(Math.min(7,2+dmg/S.hero.maxHp*14),.2);
   fxHit(player.x*TILE+16,player.y*TILE+10,'#ff5a5a',8,'human');
@@ -3627,7 +3629,7 @@ function tickMonsterStatus(m,dt){
   const s=m.status; if(s.stun>0) s.stun-=dt; if(s.slow>0) s.slow-=dt;
   ['burn','poison'].forEach(k=>{
     const st=s[k]; if(!st) return; st.t-=dt; st.acc=(st.acc||0)+dt;
-    if(st.acc>=.5){ st.acc-=.5; const d=Math.max(1,Math.round(st.dps*.5)); m.curHp-=d; addFloater(m.x,m.y-.6,String(d),k==='burn'?'#ff9040':'#8aff6a',false);
+    if(st.acc>=.5){ st.acc-=.5; const d=Math.max(1,Math.round(st.dps*.5)); m.curHp-=d; if(typeof netMonsterDamage==='function') netMonsterDamage(m,d); addFloater(m.x,m.y-.6,String(d),k==='burn'?'#ff9040':'#8aff6a',false);
       pEmit({type:k==='burn'?'ember':'drop',x:m.x*TILE+16,y:m.y*TILE+8,vx:(Math.random()-.5)*20,vy:-24,g:k==='burn'?0:90,life:.6,size:1.5,col:k==='burn'?'#ff9a3a':'#7aff5a'});
       if(m.curHp<=0){ killMonster(m); return; } }
     if(st.t<=0) s[k]=null;
@@ -5008,7 +5010,7 @@ function netMyLook(){ const l=buildPlayerLook(), o={}; SAFE_LOOK_KEYS.forEach(k=
 function netHandle(m){
   switch(m.t){
     case 'joined': {
-      NET.connected=true; NET.retry=0; NET.onlineCount=m.online; if(m.realm&&m.realm.rules) NET.rules=Object.assign({xp:1,drop:1,gold:1,death:0.1},m.realm.rules);
+      NET.connected=true; NET.retry=0; NET.combat=m.combat||'off'; NET.onlineCount=m.online; if(m.realm&&m.realm.rules) NET.rules=Object.assign({xp:1,drop:1,gold:1,death:0.1},m.realm.rules);
       (m.dead||[]).forEach(d=>{ netMarkDead(d.id,Date.now()-d.age); });
       addChat('sys','','Połączono z serwerem „'+m.realm.name+'”. Online: '+m.online+'. Wpisz /g, aby pisać do wszystkich.');
       NET.lookStr=''; NET.lastPos=''; break; }
@@ -5021,6 +5023,8 @@ function netHandle(m){
     case 'chat': addChat(m.ch,m.from,m.msg,m.to); break;
     case 'sys': addChat('sys','',m.msg); break;
     case 'mdmg': netApplyDamage(m.id,m.d,m.from); break;
+    case 'mhp': netSyncHp(m.id,m.hp,m.max); break;
+    case 'reward': netApplyReward(m); break;
     case 'mkill': netRemoteKill(m.id,m.by); break;
     case 'who': NET.whoList=m.list||[]; renderWho(); break;
     case 'pong': NET.ping=Math.round(performance.now()-m.ts); break;
@@ -5038,6 +5042,19 @@ async function netLeaveToRealms(){
 function netMonsterDamage(m,d){ if(!NET.online||!NET.connected) return; m.myDmg=(m.myDmg||0)+d; m.myDmgT=Date.now(); netSend({t:'mdmg',id:m.id,d:d}); }
 function netMonsterKill(m){ if(!NET.online||!NET.connected) return; netSend({t:'mkill',id:m.id}); }
 function netMarkDead(id,ts){ if(!S||!S.world) return; const cur=S.world.deadMonsters[id]; if(!cur||ts>cur) S.world.deadMonsters[id]=ts; if(world&&world.monsters){ const m=world.monsters.find(x=>x.id===id&&!x.dead); if(m&&Date.now()-ts<(m.respawnMs||40000)) netRemoteKill(id,null,true); } }
+// Serwer przyznaje nagrody za walkę (tryb enforce): EXP, złoto i licznik zabójstw przychodzą w wiadomości 'reward'.
+function netApplyReward(m){
+  if(!S||!S.hero||!netSrv()) return;
+  const gold=Math.round((Number(m.gold)||0)*goldMul()), tpl=String(m.tpl||'');
+  gainExp(Number(m.exp)||0); S.hero.gold+=gold;
+  if(/^[a-z0-9_]{1,32}$/.test(tpl)) S.world.kills[tpl]=(S.world.kills[tpl]||0)+1;
+  if(m.share<1) toast('Udział w pokonaniu potwora — nagroda od serwera.');
+  renderTopHud(); save();
+}
+function netSyncHp(id,hp,max){
+  const m=world.monsters&&world.monsters.find(x=>x.id===id&&!x.dead); if(!m||!(max>0)||!(hp>0)) return;
+  m.curHp=Math.max(1,Math.round(m.def.hp*hp/max));
+}
 function netApplyDamage(id,d,from){
   const m=world.monsters&&world.monsters.find(x=>x.id===id&&!x.dead); if(!m) return;
   m.curHp=Math.max(1,m.curHp-d); m.hitFlashT=.15; addFloater(m.x,m.y-.8,String(d),'#9fb0c8',false);
@@ -5045,7 +5062,7 @@ function netApplyDamage(id,d,from){
 function netRemoteKill(id,by,silent){
   if(S&&S.world) S.world.deadMonsters[id]=Date.now();
   const m=world.monsters&&world.monsters.find(x=>x.id===id&&!x.dead); if(!m) return;
-  const contributed=(m.myDmg||0)>0&&Date.now()-(m.myDmgT||0)<30000;
+  const contributed=!netSrv()&&(m.myDmg||0)>0&&Date.now()-(m.myDmgT||0)<30000;
   m.dead=true; m.curHp=0; m.tele=null; corpses.push({def:m.def,x:m.x,y:m.y,dir:m.dir,t:0,life:.9,boss:m.boss});
   if(combat&&combat.monster===m){ logFight('Ktoś inny pokonał przeciwnika.'); endWorldCombat(false,true); }
   if(contributed&&!silent){

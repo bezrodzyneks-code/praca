@@ -1,0 +1,919 @@
+{
+ "monsters": {
+  "rat": {
+   "name": "Szczur Cienia",
+   "kind": "rat",
+   "lvl": 1,
+   "hp": 18,
+   "atk": 3,
+   "exp": 12,
+   "gold": 5
+  },
+  "goblin": {
+   "name": "Goblin Grabieżca",
+   "kind": "goblin",
+   "lvl": 3,
+   "hp": 30,
+   "atk": 5,
+   "exp": 20,
+   "gold": 9
+  },
+  "wolf": {
+   "name": "Wilk Cienia",
+   "kind": "wolf",
+   "lvl": 4,
+   "hp": 34,
+   "atk": 6,
+   "exp": 24,
+   "gold": 11
+  },
+  "spider": {
+   "name": "Leśny Pająk",
+   "kind": "spider",
+   "lvl": 5,
+   "hp": 32,
+   "atk": 7,
+   "exp": 26,
+   "gold": 12
+  },
+  "skeleton": {
+   "name": "Szkielet Wartownik",
+   "kind": "skeleton",
+   "lvl": 7,
+   "hp": 46,
+   "atk": 8,
+   "exp": 34,
+   "gold": 15
+  },
+  "ghost": {
+   "name": "Błędny Duch",
+   "kind": "ghost",
+   "lvl": 8,
+   "hp": 40,
+   "atk": 9,
+   "exp": 36,
+   "gold": 16,
+   "nightOnly": true
+  },
+  "bogspider": {
+   "name": "Bagienny Pająk",
+   "kind": "spider",
+   "lvl": 17,
+   "hp": 80,
+   "atk": 13,
+   "exp": 60,
+   "gold": 26
+  },
+  "bogwraith": {
+   "name": "Bagienne Widmo",
+   "kind": "ghost",
+   "lvl": 18,
+   "hp": 78,
+   "atk": 14,
+   "exp": 62,
+   "gold": 27
+  },
+  "ancientsk": {
+   "name": "Starożytny Szkielet",
+   "kind": "skeleton",
+   "lvl": 22,
+   "hp": 110,
+   "atk": 17,
+   "exp": 84,
+   "gold": 38
+  },
+  "orcruin": {
+   "name": "Orkowy Grabieżca Ruin",
+   "kind": "orc",
+   "lvl": 23,
+   "hp": 120,
+   "atk": 19,
+   "exp": 90,
+   "gold": 42
+  },
+  "frostwolf": {
+   "name": "Mroźny Wilk",
+   "kind": "wolf",
+   "lvl": 27,
+   "hp": 150,
+   "atk": 23,
+   "exp": 110,
+   "gold": 52
+  },
+  "mountorc": {
+   "name": "Górski Ork",
+   "kind": "orc",
+   "lvl": 28,
+   "hp": 160,
+   "atk": 25,
+   "exp": 118,
+   "gold": 56
+  },
+  "cavespider": {
+   "name": "Jaskiniowy Pająk",
+   "kind": "spider",
+   "lvl": 32,
+   "hp": 190,
+   "atk": 29,
+   "exp": 140,
+   "gold": 66
+  },
+  "wyrmling": {
+   "name": "Smoczy Pomiot",
+   "kind": "dragon",
+   "lvl": 34,
+   "hp": 260,
+   "atk": 34,
+   "exp": 190,
+   "gold": 90,
+   "elite": true
+  },
+  "demonlesser": {
+   "name": "Pomniejszy Demon",
+   "kind": "demon",
+   "lvl": 37,
+   "hp": 230,
+   "atk": 36,
+   "exp": 170,
+   "gold": 80
+  },
+  "demongreat": {
+   "name": "Demon Zniszczenia",
+   "kind": "demon",
+   "lvl": 39,
+   "hp": 300,
+   "atk": 42,
+   "exp": 220,
+   "gold": 100,
+   "elite": true
+  },
+  "fortorc": {
+   "name": "Elitarny Strażnik Twierdzy",
+   "kind": "orc",
+   "lvl": 42,
+   "hp": 340,
+   "atk": 44,
+   "exp": 250,
+   "gold": 120,
+   "elite": true
+  },
+  "fortdemon": {
+   "name": "Demon Bramy",
+   "kind": "demon",
+   "lvl": 44,
+   "hp": 380,
+   "atk": 48,
+   "exp": 280,
+   "gold": 135,
+   "elite": true
+  },
+  "cryptskel": {
+   "name": "Strażnik Krypty",
+   "kind": "skeleton",
+   "lvl": 10,
+   "hp": 70,
+   "atk": 11,
+   "exp": 50,
+   "gold": 22
+  },
+  "cryptghost": {
+   "name": "Upiór Krypty",
+   "kind": "ghost",
+   "lvl": 11,
+   "hp": 62,
+   "atk": 12,
+   "exp": 52,
+   "gold": 23
+  },
+  "cryptlord": {
+   "name": "Lord Krypty",
+   "kind": "skeleton",
+   "lvl": 12,
+   "hp": 260,
+   "atk": 15,
+   "exp": 260,
+   "gold": 140,
+   "elite": true
+  },
+  "druid": {
+   "name": "Skażony Druid",
+   "kind": "druid",
+   "lvl": 14,
+   "hp": 96,
+   "atk": 15,
+   "exp": 70,
+   "gold": 30
+  },
+  "darkwolf": {
+   "name": "Wilk Przeklętego Gaju",
+   "kind": "wolf",
+   "lvl": 15,
+   "hp": 104,
+   "atk": 16,
+   "exp": 74,
+   "gold": 32
+  },
+  "ent": {
+   "name": "Przeklęty Ent",
+   "kind": "orc",
+   "lvl": 16,
+   "hp": 380,
+   "atk": 20,
+   "exp": 300,
+   "gold": 160,
+   "elite": true
+  },
+  "minespider": {
+   "name": "Kopalniany Pająk",
+   "kind": "spider",
+   "lvl": 24,
+   "hp": 140,
+   "atk": 21,
+   "exp": 96,
+   "gold": 44
+  },
+  "mineorc": {
+   "name": "Ork Kopacz",
+   "kind": "orc",
+   "lvl": 25,
+   "hp": 150,
+   "atk": 23,
+   "exp": 104,
+   "gold": 48
+  },
+  "minefore": {
+   "name": "Brygadzista Orków",
+   "kind": "orc",
+   "lvl": 27,
+   "hp": 520,
+   "atk": 30,
+   "exp": 420,
+   "gold": 220,
+   "elite": true
+  },
+  "voidghost": {
+   "name": "Widmo Pustki",
+   "kind": "ghost",
+   "lvl": 47,
+   "hp": 420,
+   "atk": 52,
+   "exp": 300,
+   "gold": 150
+  },
+  "shadowknight": {
+   "name": "Rycerz Cienia",
+   "kind": "demon",
+   "lvl": 48,
+   "hp": 520,
+   "atk": 56,
+   "exp": 340,
+   "gold": 170,
+   "elite": true
+  },
+  "voidking": {
+   "name": "Cień Pradawny",
+   "kind": "dragon",
+   "lvl": 50,
+   "hp": 2600,
+   "atk": 80,
+   "exp": 2500,
+   "gold": 1500,
+   "boss": true
+  },
+  "shadowlord": {
+   "name": "Władca Cieni",
+   "kind": "dragon",
+   "lvl": 50,
+   "hp": 1400,
+   "atk": 70,
+   "exp": 1200,
+   "gold": 900,
+   "boss": true
+  }
+ },
+ "maps": {
+  "town": {
+   "levelRange": [
+    1,
+    5
+   ],
+   "spawns": [
+    {
+     "id": "town_rat1",
+     "tpl": "rat",
+     "x": 4,
+     "y": 19,
+     "radius": 3
+    },
+    {
+     "id": "town_rat2",
+     "tpl": "rat",
+     "x": 26,
+     "y": 5,
+     "radius": 3
+    }
+   ]
+  },
+  "cemetery": {
+   "levelRange": [
+    6,
+    10
+   ],
+   "spawns": [
+    {
+     "id": "cem_sk1",
+     "tpl": "skeleton",
+     "x": 6,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "cem_sk2",
+     "tpl": "skeleton",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "cem_sk3",
+     "tpl": "skeleton",
+     "x": 6,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "cem_sk4",
+     "tpl": "skeleton",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "cem_gh1",
+     "tpl": "ghost",
+     "x": 16,
+     "y": 10,
+     "radius": 4
+    },
+    {
+     "id": "cem_gh2",
+     "tpl": "ghost",
+     "x": 4,
+     "y": 10,
+     "radius": 3
+    }
+   ]
+  },
+  "forest": {
+   "levelRange": [
+    11,
+    15
+   ],
+   "spawns": [
+    {
+     "id": "for_gob1",
+     "tpl": "goblin",
+     "x": 6,
+     "y": 6,
+     "radius": 4
+    },
+    {
+     "id": "for_gob2",
+     "tpl": "goblin",
+     "x": 26,
+     "y": 6,
+     "radius": 4
+    },
+    {
+     "id": "for_gob3",
+     "tpl": "goblin",
+     "x": 16,
+     "y": 18,
+     "radius": 4
+    },
+    {
+     "id": "for_wolf1",
+     "tpl": "wolf",
+     "x": 10,
+     "y": 17,
+     "radius": 4
+    },
+    {
+     "id": "for_wolf2",
+     "tpl": "wolf",
+     "x": 22,
+     "y": 17,
+     "radius": 4
+    },
+    {
+     "id": "for_spider1",
+     "tpl": "spider",
+     "x": 6,
+     "y": 4,
+     "radius": 3
+    },
+    {
+     "id": "for_spider2",
+     "tpl": "spider",
+     "x": 26,
+     "y": 20,
+     "radius": 3
+    }
+   ]
+  },
+  "swamp": {
+   "levelRange": [
+    16,
+    20
+   ],
+   "spawns": [
+    {
+     "id": "sw_sp1",
+     "tpl": "bogspider",
+     "x": 6,
+     "y": 3,
+     "radius": 3
+    },
+    {
+     "id": "sw_sp2",
+     "tpl": "bogspider",
+     "x": 19,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "sw_wr1",
+     "tpl": "bogwraith",
+     "x": 6,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "sw_wr2",
+     "tpl": "bogwraith",
+     "x": 19,
+     "y": 17,
+     "radius": 3
+    }
+   ]
+  },
+  "ruins": {
+   "levelRange": [
+    21,
+    25
+   ],
+   "spawns": [
+    {
+     "id": "ru_sk1",
+     "tpl": "ancientsk",
+     "x": 6,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "ru_sk2",
+     "tpl": "ancientsk",
+     "x": 23,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "ru_sk3",
+     "tpl": "ancientsk",
+     "x": 14,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "ru_orc1",
+     "tpl": "orcruin",
+     "x": 6,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "ru_orc2",
+     "tpl": "orcruin",
+     "x": 23,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "ru_orc3",
+     "tpl": "orcruin",
+     "x": 14,
+     "y": 4,
+     "radius": 3
+    }
+   ]
+  },
+  "mountains": {
+   "levelRange": [
+    26,
+    30
+   ],
+   "spawns": [
+    {
+     "id": "mt_wolf1",
+     "tpl": "frostwolf",
+     "x": 6,
+     "y": 4,
+     "radius": 3
+    },
+    {
+     "id": "mt_wolf2",
+     "tpl": "frostwolf",
+     "x": 23,
+     "y": 4,
+     "radius": 3
+    },
+    {
+     "id": "mt_orc1",
+     "tpl": "mountorc",
+     "x": 6,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "mt_orc2",
+     "tpl": "mountorc",
+     "x": 23,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "mt_orc3",
+     "tpl": "mountorc",
+     "x": 14,
+     "y": 18,
+     "radius": 3
+    }
+   ]
+  },
+  "cave": {
+   "levelRange": [
+    31,
+    35
+   ],
+   "spawns": [
+    {
+     "id": "cv_sp1",
+     "tpl": "cavespider",
+     "x": 8,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "cv_sp2",
+     "tpl": "cavespider",
+     "x": 14,
+     "y": 11,
+     "radius": 3
+    },
+    {
+     "id": "cv_wy1",
+     "tpl": "wyrmling",
+     "x": 17,
+     "y": 8,
+     "radius": 2
+    }
+   ]
+  },
+  "demonlands": {
+   "levelRange": [
+    36,
+    40
+   ],
+   "spawns": [
+    {
+     "id": "dl_d1",
+     "tpl": "demonlesser",
+     "x": 6,
+     "y": 10,
+     "radius": 3
+    },
+    {
+     "id": "dl_d2",
+     "tpl": "demonlesser",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "dl_d3",
+     "tpl": "demonlesser",
+     "x": 14,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "dl_dg1",
+     "tpl": "demongreat",
+     "x": 14,
+     "y": 5,
+     "radius": 2
+    }
+   ]
+  },
+  "fortress": {
+   "levelRange": [
+    41,
+    50
+   ],
+   "spawns": [
+    {
+     "id": "ft_orc1",
+     "tpl": "fortorc",
+     "x": 6,
+     "y": 14,
+     "radius": 3
+    },
+    {
+     "id": "ft_orc2",
+     "tpl": "fortorc",
+     "x": 20,
+     "y": 14,
+     "radius": 3
+    },
+    {
+     "id": "ft_dem1",
+     "tpl": "fortdemon",
+     "x": 14,
+     "y": 12,
+     "radius": 3
+    },
+    {
+     "id": "ft_boss",
+     "tpl": "shadowlord",
+     "x": 14,
+     "y": 5,
+     "radius": 0
+    }
+   ]
+  },
+  "farm": {
+   "levelRange": [
+    4,
+    8
+   ],
+   "spawns": [
+    {
+     "id": "fm_rat1",
+     "tpl": "rat",
+     "x": 6,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "fm_rat2",
+     "tpl": "rat",
+     "x": 10,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "fm_wolf1",
+     "tpl": "wolf",
+     "x": 16,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "fm_wolf2",
+     "tpl": "wolf",
+     "x": 16,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "fm_gob1",
+     "tpl": "goblin",
+     "x": 28,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "fm_gob2",
+     "tpl": "goblin",
+     "x": 28,
+     "y": 3,
+     "radius": 3
+    }
+   ]
+  },
+  "crypt": {
+   "levelRange": [
+    8,
+    12
+   ],
+   "spawns": [
+    {
+     "id": "cr_sk1",
+     "tpl": "cryptskel",
+     "x": 11,
+     "y": 8,
+     "radius": 2
+    },
+    {
+     "id": "cr_sk2",
+     "tpl": "cryptskel",
+     "x": 14,
+     "y": 10,
+     "radius": 2
+    },
+    {
+     "id": "cr_sk3",
+     "tpl": "cryptskel",
+     "x": 11,
+     "y": 11,
+     "radius": 2
+    },
+    {
+     "id": "cr_gh1",
+     "tpl": "cryptghost",
+     "x": 18,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "cr_gh2",
+     "tpl": "cryptghost",
+     "x": 18,
+     "y": 13,
+     "radius": 3
+    },
+    {
+     "id": "cr_lord",
+     "tpl": "cryptlord",
+     "x": 19,
+     "y": 9,
+     "radius": 1
+    }
+   ]
+  },
+  "grove": {
+   "levelRange": [
+    13,
+    17
+   ],
+   "spawns": [
+    {
+     "id": "gr_dr1",
+     "tpl": "druid",
+     "x": 6,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "gr_dr2",
+     "tpl": "druid",
+     "x": 21,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "gr_dr3",
+     "tpl": "druid",
+     "x": 7,
+     "y": 14,
+     "radius": 3
+    },
+    {
+     "id": "gr_wf1",
+     "tpl": "darkwolf",
+     "x": 21,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "gr_wf2",
+     "tpl": "darkwolf",
+     "x": 5,
+     "y": 18,
+     "radius": 3
+    },
+    {
+     "id": "gr_ent",
+     "tpl": "ent",
+     "x": 14,
+     "y": 4,
+     "radius": 2
+    }
+   ]
+  },
+  "mine": {
+   "levelRange": [
+    23,
+    27
+   ],
+   "spawns": [
+    {
+     "id": "mn_sp1",
+     "tpl": "minespider",
+     "x": 12,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "mn_sp2",
+     "tpl": "minespider",
+     "x": 12,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "mn_sp3",
+     "tpl": "minespider",
+     "x": 20,
+     "y": 10,
+     "radius": 3
+    },
+    {
+     "id": "mn_or1",
+     "tpl": "mineorc",
+     "x": 16,
+     "y": 4,
+     "radius": 3
+    },
+    {
+     "id": "mn_or2",
+     "tpl": "mineorc",
+     "x": 16,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "mn_or3",
+     "tpl": "mineorc",
+     "x": 24,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "mn_fore",
+     "tpl": "minefore",
+     "x": 26,
+     "y": 14,
+     "radius": 2
+    }
+   ]
+  },
+  "witchhut": {
+   "levelRange": [
+    16,
+    20
+   ],
+   "spawns": []
+  },
+  "shadowrealm": {
+   "levelRange": [
+    46,
+    50
+   ],
+   "spawns": [
+    {
+     "id": "sr_gh1",
+     "tpl": "voidghost",
+     "x": 6,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "sr_gh2",
+     "tpl": "voidghost",
+     "x": 21,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "sr_gh3",
+     "tpl": "voidghost",
+     "x": 6,
+     "y": 4,
+     "radius": 3
+    },
+    {
+     "id": "sr_kn1",
+     "tpl": "shadowknight",
+     "x": 10,
+     "y": 14,
+     "radius": 3
+    },
+    {
+     "id": "sr_kn2",
+     "tpl": "shadowknight",
+     "x": 18,
+     "y": 14,
+     "radius": 3
+    },
+    {
+     "id": "sr_boss",
+     "tpl": "voidking",
+     "x": 14,
+     "y": 4,
+     "radius": 0
+    }
+   ]
+  }
+ }
+}

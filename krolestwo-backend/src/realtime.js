@@ -3,6 +3,19 @@
 const { WebSocketServer } = require('ws');
 const { CODE_TO_CLS } = require('./common');
 const cfg = require('./config');
+const combat = require('./combat');
+
+// COMBAT_GUARD: enforce | monitor (domyślnie) | off — patrz combat.js i server.js.
+const COMBAT_MODE = ['enforce', 'monitor', 'off'].includes(String(process.env.COMBAT_GUARD || '').toLowerCase())
+  ? String(process.env.COMBAT_GUARD).toLowerCase() : 'monitor';
+const combatLogAt = new Map();
+function combatLog(c, why, extra) {
+  const k = c.charId + '|' + why, now = Date.now();
+  if (now - (combatLogAt.get(k) || 0) < 60_000) return;
+  if (combatLogAt.size > 5000) combatLogAt.clear();
+  combatLogAt.set(k, now);
+  cfg.log('warn', 'combat', `${c.name}: ${why}`, { charId: c.charId, mode: COMBAT_MODE, ...extra });
+}
 
 const MAX_CONN_PER_IP = 10;           // jednoczesne połączenia WebSocket z jednego adresu
 const MAX_DEAD_PER_REALM = 500;      // limit wpisów o zabitych potworach (ochrona pamięci)
@@ -59,7 +72,7 @@ async function join(c, m) {
   if (!user) return c.ws.close(4000, 'auth');
   const charId = Number(m.charId);
   const { rows } = await deps.pool.query(
-    `SELECT ch.id, ch.name, ch.level, ch.current_map, ch.realm_id, cl.code AS cls,
+    `SELECT ch.id, ch.name, ch.level, ch.atk, ch.current_map, ch.realm_id, cl.code AS cls,
             r.name AS rname, r.max_players, r.exp_rate, r.drop_rate, r.death_penalty
        FROM characters ch
        JOIN classes cl ON cl.id = ch.class_id
@@ -92,7 +105,7 @@ async function join(c, m) {
 
   Object.assign(c, {
     joined: true, accountId: user.id, charId, id: String(charId),
-    name: r.name, cls: CODE_TO_CLS[r.cls] || r.cls, level: r.level,
+    name: r.name, cls: CODE_TO_CLS[r.cls] || r.cls, level: r.level, atk: Number(r.atk) || 0,
     map: r.current_map, x: 0, y: 0, d: 'down', v: 0, a: 0, look: null, hadOthers: false, role: user.role,
     realm: { id: r.realm_id, name: r.rname, rules },
   });
@@ -102,7 +115,7 @@ async function join(c, m) {
   const dm = deadMonsters.get(r.realm_id);
   if (dm) for (const [id, ts] of dm) dead.push({ id, age: Date.now() - ts });
 
-  send(c, { t: 'joined', online: countOnline(r.realm_id), realm: { name: r.rname, rules: c.realm.rules }, dead });
+  send(c, { t: 'joined', combat: COMBAT_MODE, online: countOnline(r.realm_id), realm: { name: r.rname, rules: c.realm.rules }, dead });
   for (const o of clients) if (o !== c && o.realm.id === c.realm.id && o.look) send(c, { t: 'look', i: o.id, look: o.look });
   if (settings.server.motd) send(c, { t: 'sys', msg: '📜 ' + settings.server.motd });
   for (const e of settings.events) send(c, { t: 'sys', msg: `🎉 Trwa event: ${e.name} (EXP ×${e.exp_mult}, złoto ×${e.gold_mult}, drop ×${e.drop_mult})` });
@@ -130,6 +143,31 @@ function onChat(c, raw) {
   } else {
     for (const o of clients) if (sameMap(o, c)) send(o, { t: 'chat', ch: 'map', from: c.name, msg: text });
   }
+}
+
+// Oznacza potwora jako zabitego i powiadamia innych graczy na mapie.
+function markDead(c, id) {
+  if (!deadMonsters.has(c.realm.id)) deadMonsters.set(c.realm.id, new Map());
+  const dmap = deadMonsters.get(c.realm.id);
+  if (!dmap.has(id) && dmap.size >= MAX_DEAD_PER_REALM) dmap.delete(dmap.keys().next().value);
+  dmap.set(id, Date.now());
+  for (const o of clients) if (o !== c && sameMap(o, c)) send(o, { t: 'mkill', id, by: c.name });
+}
+
+// Zabójstwo zweryfikowane przez serwer: przyznaje kredyty i wysyła nagrody zabójcy oraz pomagającym.
+function settleKill(c, id, r) {
+  markDead(c, id);
+  for (const p of r.rewards) {
+    const o = [...clients].find((x) => x.charId === p.charId && x.realm.id === c.realm.id);
+    if (!o) continue;
+    const exp = Math.round(p.exp * p.share), gold = Math.round(p.gold * p.share);
+    combat.credit(p.charId, r.tpl, exp, gold, c.realm.rules);
+    send(o, { t: 'reward', id, tpl: r.tpl, exp, gold, share: p.share, boss: r.boss });
+  }
+}
+
+function setStats(charId, st) {
+  for (const c of clients) if (c.charId === Number(charId) && st.atk > 0) c.atk = st.atk;
 }
 
 function handle(c, m) {
@@ -162,18 +200,33 @@ function handle(c, m) {
       break;
     case 'ping': send(c, { t: 'pong', ts: m.ts }); break;
     case 'mdmg': {
-      const d = Number(m.d);
+      let d = Number(m.d);
       if (typeof m.id !== 'string' || m.id.length > 40 || !Number.isFinite(d) || d <= 0 || d > 100000) break;
+      if (COMBAT_MODE !== 'off') {
+        const r = combat.hit(c, m.id, d);
+        if (r.why) combatLog(c, 'odrzucone/ucięte obrażenia: ' + r.why, { monster: m.id, claimed: Math.floor(d), applied: r.applied || 0 });
+        if (COMBAT_MODE === 'enforce') {
+          if (!r.ok) break;                 // niezweryfikowane obrażenia nie trafiają do innych graczy
+          d = r.applied;
+          send(c, { t: 'mhp', id: m.id, hp: r.hp, max: r.max });
+          if (r.killed) settleKill(c, m.id, r);
+        }
+      }
       for (const o of clients) if (o !== c && sameMap(o, c)) send(o, { t: 'mdmg', id: m.id, d: Math.floor(d), from: c.name });
       break;
     }
     case 'mkill': {
       if (typeof m.id !== 'string' || m.id.length > 40) break;
-      if (!deadMonsters.has(c.realm.id)) deadMonsters.set(c.realm.id, new Map());
-      const dmap = deadMonsters.get(c.realm.id);
-      if (!dmap.has(m.id) && dmap.size >= MAX_DEAD_PER_REALM) dmap.delete(dmap.keys().next().value);
-      dmap.set(m.id, Date.now());
-      for (const o of clients) if (o !== c && sameMap(o, c)) send(o, { t: 'mkill', id: m.id, by: c.name });
+      if (COMBAT_MODE !== 'off') {
+        const r = combat.claimKill(c, m.id);
+        if (!r.ok) combatLog(c, 'odrzucone zabójstwo: ' + r.why, { monster: m.id });
+        if (COMBAT_MODE === 'enforce') {
+          if (!r.ok || r.already) break;    // zabójstwo zalicza serwer (patrz settleKill); powtórka nic nie robi
+          settleKill(c, m.id, r);
+          break;
+        }
+      }
+      markDead(c, m.id);
       break;
     }
     default: break;
@@ -259,6 +312,6 @@ function attach(server, d) {
 }
 
 module.exports = {
-  attach, countOnline, countAll, onlineAccounts, isCharOnline, list, broadcast,
+  COMBAT_MODE, setStats, attach, countOnline, countAll, onlineAccounts, isCharOnline, list, broadcast,
   kick, kickChar: kick, kickAccount, kickAll,
 };

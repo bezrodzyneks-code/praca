@@ -28,6 +28,11 @@ const P = {
   CHEST_GOLD: 60,          // limit złota za jedną nowo otwartą skrzynię (gra daje 8-27)
   MAX_DT: 3600,            // maks. czas (s) uwzględniany przy odnawianiu wiaderek
   SLACK: { maxHp: 3, maxMp: 3, atk: 2, def: 2, rate: 0.01 },
+  // Przy walce po stronie serwera (ctx.combat = 'enforce') EXP/złoto/zabójstwa z walki w świecie pochodzą z kredytów
+  // przyznanych przez serwer (combat.js). Wiaderko zostaje tylko na źródła, których serwer nie widzi (instancja-wieża,
+  // sprzedaż przedmiotów), więc jest wielokrotnie mniejsze, a zabójstwa w ogóle nie mają wiaderka.
+  ENF_REWARD_CAP_KILLS: 4,
+  ENF_REWARD_RATE_KILLS: 0.3,
 };
 
 const isObj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
@@ -258,9 +263,20 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   const ref = maxReward(ctx.monsters, baseLvl + P.LEVEL_LOOKAHEAD);
   const perExp = ref.exp * xpMul * P.REWARD_SAFETY, perGold = ref.gold * goldMul * P.REWARD_SAFETY;
   const refill = (tok, cap, rate) => Math.min(cap, (isNum(tok) ? Math.max(0, tok) : cap) + rate * dt);
-  let tKill = refill(sg.ke, P.KILL_CAP, P.KILL_RATE);
-  let tExp = refill(sg.xe, perExp * P.REWARD_CAP_KILLS, perExp * P.REWARD_RATE_KILLS);
-  let tGold = refill(sg.ge, perGold * P.REWARD_CAP_KILLS, perGold * P.REWARD_RATE_KILLS);
+  // kredyty przyznane przez serwer od ostatniego zapisu (cumulative earned - już rozliczone w _sg.acc; ep = epoka procesu serwera)
+  const enf = ctx.combat === 'enforce' && ctx.earned && !create;
+  const acc = enf && sg.ep === ctx.earned.ep && isObj(sg.acc) ? sg.acc : { xp: 0, gold: 0, kills: {} };
+  const accKills = isObj(acc.kills) ? acc.kills : {};
+  let cXp = enf ? Math.max(0, ctx.earned.xp - (Number(acc.xp) || 0)) : 0;
+  let cGold = enf ? Math.max(0, ctx.earned.gold - (Number(acc.gold) || 0)) : 0;
+  const cKills = {};
+  if (enf) for (const [k, n] of Object.entries(ctx.earned.kills)) cKills[k] = Math.max(0, n - (Number(accKills[k]) || 0));
+  const usedKills = {};
+  let usedXp = 0, usedGold = 0;
+  const capKills = enf ? P.ENF_REWARD_CAP_KILLS : P.REWARD_CAP_KILLS, rateKills = enf ? P.ENF_REWARD_RATE_KILLS : P.REWARD_RATE_KILLS;
+  let tKill = enf ? 0 : refill(sg.ke, P.KILL_CAP, P.KILL_RATE);
+  let tExp = refill(sg.xe, perExp * capKills, perExp * rateKills);
+  let tGold = refill(sg.ge, perGold * capKills, perGold * rateKills);
 
   // --- świat ---
   const w = cleanWorld(iw, sw, create, now, note);
@@ -274,8 +290,10 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
       if (!known.has(c)) { note('world.kills.' + String(c).slice(0, 24), iw.kills[c], null, 'nieznany potwór'); continue; }
       const want = toInt(iw.kills[c], 0, 1e6, 0), cur = kills[c] || 0;
       if (want <= cur) continue;
-      const use = Math.min(want - cur, Math.floor(tKill));
-      kills[c] = cur + use; tKill -= use;
+      const fromC = Math.min(want - cur, cKills[c] || 0);
+      if (fromC) { usedKills[c] = fromC; cKills[c] -= fromC; }
+      const use = fromC + Math.min(want - cur - fromC, Math.floor(tKill));
+      kills[c] = cur + use; tKill -= use - fromC;
       if (use < want - cur) note('world.kills.' + c, want, cur + use, 'zbyt szybki przyrost zabójstw');
     }
   }
@@ -290,12 +308,13 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
     const baseTotal = totalXp(baseLvl, baseExp), inTotal = totalXp(inLvl, inExp);
     if (inTotal <= baseTotal) { lvl = inLvl; exp = inExp; }
     else {
-      const delta = inTotal - baseTotal, allowed = tExp + questExp;
-      if (delta <= allowed) { lvl = inLvl; exp = inExp; tExp -= Math.max(0, delta - questExp); }
+      const delta = inTotal - baseTotal, allowed = tExp + questExp + cXp;
+      const nonQuest = Math.max(0, delta - questExp), fromC = Math.min(nonQuest, cXp);
+      if (delta <= allowed) { lvl = inLvl; exp = inExp; usedXp = fromC; tExp -= nonQuest - fromC; }
       else {
         const f = fromTotalXp(baseTotal + Math.floor(allowed));
-        note('hero.lvl/exp', `${inLvl}/${inExp}`, `${f.lvl}/${f.exp}`, 'zbyt szybki przyrost EXP');
-        lvl = f.lvl; exp = f.exp; tExp = 0;
+        note('hero.lvl/exp', `${inLvl}/${inExp}`, `${f.lvl}/${f.exp}`, enf ? 'EXP ponad nagrody przyznane przez serwer' : 'zbyt szybki przyrost EXP');
+        lvl = f.lvl; exp = f.exp; tExp = 0; usedXp = cXp;
       }
     }
   }
@@ -307,9 +326,10 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
     if (inGold <= baseGold) gold = inGold;
     else {
       const extra = w.newDone * G.QUEST_MAX.gold + Math.min(w.newChests, 100) * P.CHEST_GOLD;
-      const delta = inGold - baseGold, allowed = tGold + extra;
-      if (delta <= allowed) { gold = inGold; tGold -= Math.max(0, delta - extra); }
-      else { gold = baseGold + Math.floor(allowed); tGold = 0; note('hero.gold', inGold, gold, 'zbyt szybki przyrost złota'); }
+      const delta = inGold - baseGold, allowed = tGold + extra + cGold;
+      const nonExtra = Math.max(0, delta - extra), fromC = Math.min(nonExtra, cGold);
+      if (delta <= allowed) { gold = inGold; usedGold = fromC; tGold -= nonExtra - fromC; }
+      else { gold = baseGold + Math.floor(allowed); tGold = 0; usedGold = cGold; note('hero.gold', inGold, gold, enf ? 'złoto ponad nagrody przyznane przez serwer' : 'zbyt szybki przyrost złota'); }
     }
   }
 
@@ -402,6 +422,12 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   if (w.day !== undefined) world.day = w.day;
   const data = { account: row.username, charId: row.id, hero, world, settings: cleanSettings(inc.settings),
     _sg: { v: 1, t: now, ke: tKill, xe: tExp, ge: tGold } };
+  if (enf) {
+    const nk = { ...accKills };
+    for (const [k, n] of Object.entries(usedKills)) nk[k] = (Number(nk[k]) || 0) + n;
+    data._sg.ep = ctx.earned.ep;
+    data._sg.acc = { xp: (Number(acc.xp) || 0) + usedXp, gold: (Number(acc.gold) || 0) + usedGold, kills: nk };
+  } else if (isObj(sg.acc)) { data._sg.ep = sg.ep; data._sg.acc = sg.acc; }
 
   const killCodes = Object.keys(kills);
   return {
