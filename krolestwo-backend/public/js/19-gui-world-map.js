@@ -230,14 +230,3 @@ document.getElementById('btn-menu-bestiary').onclick=()=>safeOpen('modal-bestiar
 document.getElementById('btn-menu-ach').onclick=()=>safeOpen('modal-ach');
 document.getElementById('btn-menu-settings').onclick=()=>safeOpen('modal-settings');
 document.getElementById('btn-menu-help').onclick=()=>safeOpen('modal-help');
-window.addEventListener('keydown',e=>{
-  if(!gameRunning||!S||!S.hero) return;
-  if(e.target&&(e.target.tagName==='INPUT')) return;
-  const k=e.key.toLowerCase();
-  if(k==='h') quickPotion();
-  if(k==='c') toggleModal('modal-char');
-  if(k==='k') toggleModal('modal-skills');
-  if(k==='m') toggleMount();
-  if(k==='j') { if(!document.getElementById('modal-ach').classList.contains('hidden')) closeModal('modal-ach'); else safeOpen('modal-ach'); }
-  if(k==='b') { if(!document.getElementById('modal-bestiary').classList.contains('hidden')) closeModal('modal-bestiary'); else safeOpen('modal-bestiary'); }
-});

@@ -67,7 +67,7 @@ class Stable {
     const opts=document.getElementById('dlg-opts'); opts.innerHTML=''; const H=S.hero, e=ext(); if(!e.pets) e.pets={}; if(!e.mounts) e.mounts={};
     const add=(txt,fn,dis)=>{ const b=document.createElement('button'); b.textContent=txt; b.disabled=!!dis; b.onclick=fn; opts.appendChild(b); };
     const again=()=>this.open(npc), self=this;
-    let html='<p>Wierzchowce skracają podróże (klawisz <b>M</b> — dosiądź lub zsiądź; walka zrzuca z siodła). Towarzysze walczą u twego boku'+(netSrv()?' <span class="small">(tylko w grze offline)</span>':'')+'.</p>';
+    let html='<p>Wierzchowce skracają podróże (klawisz <b>V</b> — dosiądź lub zsiądź; walka zrzuca z siodła). Towarzysze walczą u twego boku'+(netSrv()?' <span class="small">(tylko w grze offline)</span>':'')+'.</p>';
     Object.keys(MOUNTS).forEach(id=>{ const d=MOUNTS[id], own=!!e.mounts[id], sel=e.mount===id; html+='<p class="small"><b>'+d.name+'</b> (poz. '+d.lvl+') — '+d.desc+(own?'':' Cena: '+d.price+' zł')+'</p>';
       if(own) add(sel?'✔ Wybrany: '+d.name:'Wybierz: '+d.name,()=>{ e.mount=id; self.mounts.dismount(true); save(); again(); },sel);
       else add('Kup: '+d.name+' — '+d.price+' zł',()=>{ if(H.lvl<d.lvl){ toast('Wymagany poziom '+d.lvl+'.'); return; } if(H.gold<d.price){ toast('Za mało złota.'); return; } H.gold-=d.price; e.mounts[id]=1; e.mount=id; toast('Kupiono: '+d.name); save(); renderTopHud(); again(); },H.gold<d.price||H.lvl<d.lvl); });

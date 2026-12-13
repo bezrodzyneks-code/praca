@@ -61,29 +61,6 @@ function tickCombatFX(dt){
 
 /* ---------------- HUD: skill bar, boss bar, hurt vignette ---------------- */
 /* ---------------- input wiring ---------------- */
-window.addEventListener('keydown',e=>{
-  if(!gameRunning||!S||!S.hero||!isAction()||e.repeat) return;
-  if(e.target&&e.target.tagName==='INPUT') return;
-  const k=e.key.toLowerCase();
-  if(k>='1'&&k<='6') useSkill(parseInt(k)-1);
-  else if(k==='shift') playerDodge();
-  else if(k===' '||k==='j') playerAttack();
-});
-canvas.addEventListener('mousedown',e=>{
-  if(e.button!==0||!gameRunning||!S||!S.hero||!isAction()||!canAct()) return;
-  const r=canvas.getBoundingClientRect(), cw=r.width, ch=r.height;
-  const wx=camera.x+(e.clientX-r.left-cw/2)/camera.zoom, wy=camera.y+(e.clientY-r.top-ch/2)/camera.zoom;
-  playerAttack(Math.atan2(wy/TILE-(player.y+.2),wx/TILE-player.x));
-});
-(function(){
-  const atk=document.getElementById('btn-touch-attack');
-  const on=(e)=>{ e.preventDefault(); touchAttackHeld=true; if(isAction()) playerAttack(); };
-  const off=(e)=>{ e.preventDefault(); touchAttackHeld=false; };
-  atk.addEventListener('touchstart',on,{passive:false}); atk.addEventListener('touchend',off,{passive:false}); atk.addEventListener('touchcancel',off,{passive:false});
-  [0,1,2,3,4,5].forEach(i=>{ const b=document.getElementById('btn-touch-s'+i); b.addEventListener('touchstart',e=>{ e.preventDefault(); useSkill(i); },{passive:false}); b.addEventListener('click',()=>useSkill(i)); });
-  const d=document.getElementById('btn-touch-dodge'); d.addEventListener('touchstart',e=>{ e.preventDefault(); playerDodge(); },{passive:false}); d.addEventListener('click',()=>playerDodge());
-})();
-
 /* ---------------- rendering helpers (called from renderWorld) ---------------- */
 function drawTele(t,prog){
   const z=camera.zoom, sp=worldToScreen(t.x*TILE+16,t.y*TILE+22);
