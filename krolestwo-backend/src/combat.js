@@ -87,7 +87,8 @@ function locate(c, id, now) {
   if (!spec) return { why: 'nieznany potwór na mapie' };
   if (Math.hypot(c.x - spec.x, c.y - spec.y) > spec.radius + P.RANGE_SLACK) return { why: 'zbyt daleko od potwora' };
   const inst = getInstance(c.realm.id, spec, now);
-  if (inst.deadAt) return { why: 'potwór czeka na odrodzenie', spec, inst };
+  // trafienia w potwora, który właśnie zginął (pociski w locie, obszar, kilka trafień naraz) są normalne — nie raportujemy ich
+  if (inst.deadAt) return { why: now - inst.deadAt < 4000 ? null : 'potwór czeka na odrodzenie', spec, inst };
   return { spec, inst };
 }
 

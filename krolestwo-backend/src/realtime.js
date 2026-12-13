@@ -221,7 +221,7 @@ function handle(c, m) {
       if (typeof m.id !== 'string' || m.id.length > 40) break;
       if (COMBAT_MODE !== 'off') {
         const r = combat.claimKill(c, m.id);
-        if (!r.ok) combatLog(c, 'odrzucone zabójstwo: ' + r.why, { monster: m.id });
+        if (!r.ok && r.why) combatLog(c, 'odrzucone zabójstwo: ' + r.why, { monster: m.id });
         if (COMBAT_MODE === 'enforce') {
           if (!r.ok || r.already) break;    // zabójstwo zalicza serwer (patrz settleKill); powtórka nic nie robi
           settleKill(c, m.id, r);
