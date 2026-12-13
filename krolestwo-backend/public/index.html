@@ -1017,7 +1017,7 @@ function gainExp(amount){
     S.hero.hp=S.hero.maxHp; S.hero.mp=S.hero.maxMp;
     leveled=true;
   }
-  if(leveled){ setTimeout(()=>{ try{ checkAch(); }catch(x){} },0); toast('Awans! Poziom '+S.hero.lvl+' — nowy punkt umiejętności! [K]'); if(typeof fxLevelUp==='function') fxLevelUp(S.hero.lvl); }
+  if(leveled){ sfx('level'); setTimeout(()=>{ try{ checkAch(); }catch(x){} },0); toast('Awans! Poziom '+S.hero.lvl+' — nowy punkt umiejętności! [K]'); if(typeof fxLevelUp==='function') fxLevelUp(S.hero.lvl); }
 }
 function addHistory(text){
   S.hero.history.unshift({t:Date.now(),text:text});
@@ -3446,7 +3446,7 @@ function eliteKills(){ return Object.keys(S.world.kills||{}).filter(t=>MONSTER_D
 function doneQuests(){ return Object.values(S.world.quests||{}).filter(q=>q.status==='done').length; }
 function checkAch(){
   if(netSrv()||!S||!S.hero||!S.world) return; const e=ext(); if(!e.ach) e.ach={};
-  ACHS.forEach(a=>{ if(e.ach[a.id]) return; let cur=0; try{ cur=a.cur(); }catch(x){} if(cur>=a.max){ e.ach[a.id]=1; if(a.gold) S.hero.gold+=a.gold; if(a.exp) gainExp(a.exp); toast('Osiągnięcie: '+a.name+(a.gold?' (+'+a.gold+' zł)':'')); addHistory('Osiągnięcie: '+a.name); } });
+  ACHS.forEach(a=>{ if(e.ach[a.id]) return; let cur=0; try{ cur=a.cur(); }catch(x){} if(cur>=a.max){ e.ach[a.id]=1; if(a.gold) S.hero.gold+=a.gold; if(a.exp) gainExp(a.exp); sfx('ach'); toast('Osiągnięcie: '+a.name+(a.gold?' (+'+a.gold+' zł)':'')); addHistory('Osiągnięcie: '+a.name); } });
 }
 function bestiaryMilestone(tpl,kills){ const e=ext(); if(!e.bm) e.bm={}; const got=e.bm[tpl]||0, d=MONSTER_DEFS[tpl]; const T=d.boss?[1,5,20]:(d.elite?[5,25,100]:[25,100,400]); const n=T[got]; if(n===undefined||kills<n) return null;
   return {n:n,idx:got,gold:Math.round((10+d.lvl*6)*(got+1)*(d.boss?4:(d.elite?2:1))),exp:Math.round(d.exp*(got+1)*3)}; }
@@ -3496,6 +3496,132 @@ function openCraftDialog(npc,mode){
   }
   add('Wróć',back);
 }
+/* ============================================================
+   TOWARZYSZE I WIERZCHOWCE (Stajenny w miastach). Stan w S.hero.ext: pets, pet (aktywny), mounts, mount (wybrany).
+   Towarzysz walczy tylko offline (online obrażenia przyznaje serwer); wierzchowiec przyspiesza ruch i znika przy walce.
+   ============================================================ */
+const PETS={
+  wolfpup:{name:'Wilczek',lvl:1,price:400,mul:.30,cd:1.0,desc:'Wierny wilczek: gryzie wrogów (30% twojego ataku co sekundę).',art:{draw:drawBeast,bodyColor:'#9a9ea8',accent:'#3a3d46',scale:.78}},
+  spiderling:{name:'Pająk Cienia',lvl:12,price:2500,mul:.42,cd:.9,desc:'Jadowity pomocnik: 42% ataku co 0,9 s.',art:{draw:drawSpider,bodyColor:'#4a2a6a',accent:'#1a0e28',accent2:'#ff6aff',scale:.62}},
+  wisp:{name:'Błędny Ognik',lvl:22,price:8000,mul:.26,cd:1.1,heal:.015,desc:'Duch-opiekun: 26% ataku i leczy 1,5% maks. HP co 4 s.',art:{draw:drawGhost,accent2:'#9ff0ff',scale:.62}},
+  drakeling:{name:'Smoczek',lvl:35,price:25000,mul:.72,cd:1.3,desc:'Młody smok: potężne ugryzienia (72% ataku co 1,3 s).',art:{draw:drawDragonish,bodyColor:'#c8582a',accent:'#4a1a0a',accent2:'#ffd060',scale:.5}},
+};
+const MOUNTS={
+  horse:{name:'Gniady Rumak',lvl:5,price:700,ms:.30,desc:'+30% szybkości ruchu.',art:{draw:drawBeast,bodyColor:'#8a5a32',accent:'#3a2412',scale:1.35}},
+  warg:{name:'Wilczy Rumak',lvl:20,price:5500,ms:.45,desc:'+45% szybkości ruchu.',art:{draw:drawBeast,bodyColor:'#3a3a48',accent:'#12121a',scale:1.45}},
+  ashhound:{name:'Popielny Ogar',lvl:35,price:20000,ms:.58,desc:'+58% szybkości ruchu.',art:{draw:drawBeast,bodyColor:'#a8402a',accent:'#2a0e08',scale:1.55}},
+};
+let PET=null;
+function petPetHit(m,dmg){ m.curHp-=dmg; m.hitFlashT=.2; addFloater(m.x,m.y-.8,String(dmg),'#9fe8a0',false); fxHit(m.x*TILE+16,m.y*TILE+10,'#9fe8a0',6,m.def.kind); if(m.state==='idle'||m.state==='patrol'||m.state==='return') aggro(m); if(m.curHp<=0) killMonster(m); }
+function petFree(x,y){ const d=world.def; return tileWalkable(d,x,y)&&!isBlockedByObject(d,x,y); }
+function updatePet(dt){
+  const id=(S.hero.ext||{}).pet, def=PETS[id];
+  if(!def||netSrv()||player.dead){ PET=null; return; }
+  if(!PET||PET.id!==id||PET.map!==world.currentId){ PET={id:id,map:world.currentId,x:player.x-1,y:player.y,cd:1,dir:'down',moving:false,heal:4}; }
+  let tgt=null, bd=7; world.monsters.forEach(m=>{ if(m.dead||(m.nightOnly&&!isNight())) return; if(!(m.state==='chase'||m.state==='windup'||m.state==='recover')) return;
+    const dp=Math.hypot(m.x-player.x,m.y-player.y); if(dp<bd){ bd=dp; tgt=m; } });
+  let gx,gy; if(tgt){ const a=Math.atan2(tgt.y-PET.y,tgt.x-PET.x); gx=tgt.x-Math.cos(a)*1.0; gy=tgt.y-Math.sin(a)*1.0; } else { const v=dirVec(player.dir); gx=player.x-v[0]*1.2+0.4; gy=player.y-v[1]*1.2+0.4; }
+  const dx=gx-PET.x, dy=gy-PET.y, dist=Math.hypot(dx,dy);
+  if(Math.hypot(player.x-PET.x,player.y-PET.y)>12){ PET.x=player.x; PET.y=player.y; }
+  PET.moving=dist>0.25;
+  if(PET.moving){ const sp=Math.min(dist,(tgt?6.5:5.2)*dt), nx=PET.x+dx/dist*sp, ny=PET.y+dy/dist*sp;
+    if(petFree(Math.round(nx),Math.round(PET.y))) PET.x=nx; if(petFree(Math.round(PET.x),Math.round(ny))) PET.y=ny;
+    if(Math.abs(dx)>Math.abs(dy)) PET.dir=dx>0?'right':'left'; else PET.dir=dy>0?'down':'up'; }
+  PET.cd-=dt;
+  if(tgt&&PET.cd<=0&&Math.hypot(tgt.x-PET.x,tgt.y-PET.y)<1.5){ PET.cd=def.cd; petPetHit(tgt,Math.max(1,Math.round(S.hero.atk*def.mul*(0.9+Math.random()*0.25)))); }
+  if(def.heal){ PET.heal-=dt; if(PET.heal<=0){ PET.heal=4; if(S.hero.hp<S.hero.maxHp) healPlayer(S.hero.maxHp*def.heal); } }
+}
+function drawPet(){
+  if(!PET) return; const def=PETS[PET.id]; if(!def) return; const z=camera.zoom, t=performance.now(), sp=worldToScreen(PET.x*TILE+TILE/2,PET.y*TILE+TILE);
+  const frame=PET.moving?frameForAnim(t/1000,7):0, fy=sp.y+(PET.id==='wisp'?Math.sin(t/300)*3*z-6*z:0);
+  def.art.draw(ctx,sp.x,fy,{...def.art,dir:PET.dir,frame,scale:def.art.scale*z*1.15,t});
+}
+function curMount(){ const id=(S&&S.hero&&S.hero.ext||{}).mount; return MOUNTS[id]||null; }
+function dismount(quiet){ if(player&&player.mounted){ player.mounted=false; if(!quiet) toast('Zsiadasz z wierzchowca.'); } }
+function toggleMount(){
+  if(!canAct()) return; if(player.mounted){ dismount(); return; }
+  const m=curMount(); if(!m){ toast('Nie masz wierzchowca — kup go u Stajennego w mieście.'); return; }
+  if(player.combatT>0){ toast('Nie możesz dosiąść wierzchowca podczas walki.'); return; }
+  player.mounted=true; toast('Dosiadasz: '+m.name+' ('+m.desc+')');
+}
+function openStableDialog(npc){
+  const opts=document.getElementById('dlg-opts'); opts.innerHTML=''; const H=S.hero, e=ext(); if(!e.pets) e.pets={}; if(!e.mounts) e.mounts={};
+  const add=(txt,fn,dis)=>{ const b=document.createElement('button'); b.textContent=txt; b.disabled=!!dis; b.onclick=fn; opts.appendChild(b); };
+  const again=()=>openStableDialog(npc);
+  let html='<p>Wierzchowce skracają podróże (klawisz <b>M</b> — dosiądź lub zsiądź; walka zrzuca z siodła). Towarzysze walczą u twego boku'+(netSrv()?' <span class="small">(tylko w grze offline)</span>':'')+'.</p>';
+  Object.keys(MOUNTS).forEach(id=>{ const d=MOUNTS[id], own=!!e.mounts[id], sel=e.mount===id; html+='<p class="small"><b>'+d.name+'</b> (poz. '+d.lvl+') — '+d.desc+(own?'':' Cena: '+d.price+' zł')+'</p>';
+    if(own) add(sel?'✔ Wybrany: '+d.name:'Wybierz: '+d.name,()=>{ e.mount=id; dismount(true); save(); again(); },sel);
+    else add('Kup: '+d.name+' — '+d.price+' zł',()=>{ if(H.lvl<d.lvl){ toast('Wymagany poziom '+d.lvl+'.'); return; } if(H.gold<d.price){ toast('Za mało złota.'); return; } H.gold-=d.price; e.mounts[id]=1; e.mount=id; toast('Kupiono: '+d.name); save(); renderTopHud(); again(); },H.gold<d.price||H.lvl<d.lvl); });
+  Object.keys(PETS).forEach(id=>{ const d=PETS[id], own=!!e.pets[id], act=e.pet===id; html+='<p class="small"><b>'+d.name+'</b> (poz. '+d.lvl+') — '+d.desc+(own?'':' Cena: '+d.price+' zł')+'</p>';
+    if(own) add(act?'✔ Przy tobie: '+d.name+' (odwołaj)':'Przywołaj: '+d.name,()=>{ e.pet=act?null:id; PET=null; save(); again(); });
+    else add('Kup: '+d.name+' — '+d.price+' zł',()=>{ if(H.lvl<d.lvl){ toast('Wymagany poziom '+d.lvl+'.'); return; } if(H.gold<d.price){ toast('Za mało złota.'); return; } H.gold-=d.price; e.pets[id]=1; e.pet=id; PET=null; toast('Kupiono: '+d.name); save(); renderTopHud(); again(); },H.gold<d.price||H.lvl<d.lvl); });
+  document.getElementById('dlg-lines').innerHTML=html;
+  add('Zamknij',()=>closeModal('modal-dialog'));
+}
+CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,9,13); def.npcs.push({id:'st_'+cid, name:'Stajenny', x:s.x,y:s.y, role:'stable', color:'#7a5a2a', lines:['Konie, wilki i inne zwierzaki — każdy znajdzie towarzysza.'], stable:true}); });
+/* ============================================================
+   DŹWIĘK: efekty i muzyka generowane na bieżąco (WebAudio), bez plików. Głośność: S.settings.sfx / S.settings.music (0..1).
+   ============================================================ */
+const SND={ctx:null,master:null,musicGain:null,theme:'',timer:0,step:0};
+const THEMES={ // skala (półtony od A2), tempo (s/nuta), barwa, ruch melodii
+  town:{sc:[0,2,4,7,9],bpm:2.4,wave:'triangle',oct:1,vol:.5},
+  forest:{sc:[0,3,5,7,10],bpm:2.8,wave:'sine',oct:1,vol:.5},
+  cemetery:{sc:[0,1,5,7,8],bpm:3.4,wave:'sine',oct:0,vol:.55},
+  dungeon:{sc:[0,1,3,6,7],bpm:3.0,wave:'sawtooth',oct:0,vol:.28},
+  desert:{sc:[0,1,4,5,7,8],bpm:2.6,wave:'triangle',oct:1,vol:.5},
+  snow:{sc:[0,2,3,7,9],bpm:3.2,wave:'sine',oct:2,vol:.45},
+  fire:{sc:[0,1,4,5,8],bpm:2.2,wave:'sawtooth',oct:0,vol:.26},
+  swamp:{sc:[0,2,3,6,8],bpm:3.2,wave:'sine',oct:0,vol:.5}
+};
+function sndInit(){
+  if(SND.ctx) return SND.ctx.state!=='closed';
+  try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return false; SND.ctx=new C(); SND.master=SND.ctx.createGain(); SND.master.connect(SND.ctx.destination);
+    SND.musicGain=SND.ctx.createGain(); SND.musicGain.connect(SND.master); sndVol(); }catch(e){ return false; }
+  return true;
+}
+function sndVol(){ if(!SND.ctx) return; const s=S&&S.settings?S.settings:{}; SND.master.gain.value=(s.sfx===undefined?.6:s.sfx); SND.musicGain.gain.value=(s.music===undefined?.35:s.music)*.5; }
+function tone(f,t0,dur,type,vol,dest,slide){
+  const c=SND.ctx, o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t0+dur);
+  g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur); o.connect(g); g.connect(dest||SND.master); o.start(t0); o.stop(t0+dur+0.05);
+}
+function noiseBurst(t0,dur,vol,freq){
+  const c=SND.ctx, n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource(); s.buffer=b; const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||1800; const g=c.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(SND.master); s.start(t0);
+}
+let sndLast={};
+function sfx(name){
+  if(!SND.ctx||SND.ctx.state==='closed') return; const s=S&&S.settings?S.settings:{}; if(s.sfx===0) return;
+  const now=performance.now(); if(sndLast[name]&&now-sndLast[name]<60) return; sndLast[name]=now; if(SND.ctx.state==='suspended') SND.ctx.resume();
+  const t=SND.ctx.currentTime;
+  switch(name){
+    case 'swing': noiseBurst(t,.12,.25,2600); break;
+    case 'hit': noiseBurst(t,.08,.4,1200); tone(150,t,.09,'square',.18,null,70); break;
+    case 'crit': noiseBurst(t,.12,.5,2000); tone(420,t,.14,'square',.2,null,160); break;
+    case 'hurt': tone(200,t,.18,'sawtooth',.25,null,80); break;
+    case 'kill': tone(330,t,.08,'triangle',.22); tone(220,t+.07,.14,'triangle',.22); break;
+    case 'loot': tone(880,t,.08,'sine',.2); tone(1320,t+.07,.12,'sine',.2); break;
+    case 'gold': tone(1200,t,.05,'square',.1); tone(1600,t+.05,.08,'square',.1); break;
+    case 'level': [523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.3,'triangle',.28)); break;
+    case 'skill': tone(300,t,.25,'sawtooth',.16,null,900); noiseBurst(t,.18,.2,3200); break;
+    case 'click': tone(700,t,.04,'square',.08); break;
+    case 'ach': [660,880,1100].forEach((f,i)=>tone(f,t+i*.09,.25,'sine',.25)); break;
+    case 'boss': tone(90,t,.9,'sawtooth',.3,null,45); break;
+  }
+}
+function musicTick(){
+  if(!SND.ctx||SND.ctx.state!=='running'||!S||!S.hero||!gameRunning) return; const s=S.settings||{}; if(s.music===0) return;
+  const key=(world&&world.def&&world.def.ambient)||'town', th=THEMES[key]||THEMES.forest;
+  const danger=world&&world.monsters&&world.monsters.some(m=>!m.dead&&(m.state==='chase'||m.state==='windup'));
+  const t=SND.ctx.currentTime+.05, base=110*Math.pow(2,(th.oct)/1)*0.5*(danger?1.0:1);
+  const n=th.sc[Math.floor(Math.random()*th.sc.length)], f=base*Math.pow(2,n/12);
+  tone(f,t,th.bpm*1.6,th.wave,th.vol*.5,SND.musicGain);
+  if(SND.step%4===0) tone(f/2,t,th.bpm*3.2,'sine',th.vol*.6,SND.musicGain);
+  if(Math.random()<.45) tone(f*Math.pow(2,th.sc[Math.floor(Math.random()*th.sc.length)]/12)*2,t+th.bpm*.5,th.bpm*1.2,'sine',th.vol*.25,SND.musicGain);
+  if(danger){ tone(f/2,t,.2,'square',th.vol*.25,SND.musicGain); tone(f/2,t+.3,.2,'square',th.vol*.25,SND.musicGain); }
+  SND.step++;
+}
+function startMusic(){ if(SND.timer) return; musicTick(); SND.timer=setInterval(musicTick,1100); }
+['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(sndInit()){ if(SND.ctx.state==='suspended') SND.ctx.resume(); startMusic(); } },{passive:true}));
 /* Mistrz Gildii w każdym mieście */
 CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,19,11); def.npcs.push({id:'gm_'+cid, name:'Mistrz Gildii', x:s.x,y:s.y, role:'guildmaster', color:'#b8862a', lines:['Gildie i klany dają siłę tym, którzy do nich należą.'], guild:true}); });
 
@@ -3890,6 +4016,7 @@ function updateWorld(dt){
   if(hitstop>0){ hitstop-=dt; dt*=0.12; }
   if(player.dead){ updateDeath(dt); updateCamera(dt); return; }
   updatePlayerMovement(dt);
+  updatePet(dt);
   updateCombatAction(dt);
   if(isAction()) updateMonstersAction(dt); else updateMonsters(dt);
   updateRegen(dt);
@@ -3917,7 +4044,7 @@ function updatePlayerMovement(dt){
     const dx=v[0], dy=v[1];
     if(Math.abs(dx)>Math.abs(dy)) player.dir=dx>0?'right':'left'; else if(Math.abs(dy)>0.01) player.dir=dy>0?'down':'up';
     player.aim=Math.atan2(dy,dx);
-    const slow=(player.status&&player.status.slow>0)?0.55:1, msb=(1+((S.hero&&S.hero.ms)||0))*((player.buffs&&player.buffs.ms>0)?(player.buffs.msMul||1):1);
+    const slow=(player.status&&player.status.slow>0)?0.55:1, msb=(1+((S.hero&&S.hero.ms)||0))*((player.buffs&&player.buffs.ms>0)?(player.buffs.msMul||1):1)*(player.mounted&&curMount()?1+curMount().ms:1);
     const step=player.speed*slow*msb*dt;
     const nx=player.x+dx*step, ny=player.y+dy*step;
     // separate-axis collision so sliding along walls feels smooth
@@ -4140,6 +4267,7 @@ function renderWorld(){
     list.push({y:m.y, draw:()=>{ drawMonster(m); }});
   });
   if(NET.online) Object.values(NET.others).forEach(o=>{ list.push({y:o.y, draw:()=>drawOtherPlayer(o)}); });
+  if(PET) list.push({y:PET.y, draw:drawPet});
   list.push({y:player.y, draw:()=>{ drawPlayer(); }});
   list.sort((a,b)=>a.y-b.y);
   list.forEach(e=>e.draw());
@@ -4193,7 +4321,9 @@ function drawPlayer(){
   const sp=worldToScreen(player.x*TILE+TILE/2+ox, player.y*TILE+TILE+oy);
   const frame=player.moving?frameForAnim(performance.now()/1000,6):0;
   ctx.save(); if(player.buffs&&player.buffs.inv>0) ctx.globalAlpha=.5+.25*Math.sin(performance.now()/40);
-  drawHumanoid(ctx, sp.x, sp.y, {...pal, dir:player.dir, frame, scale:camera.zoom*1.15});
+  const mnt=player.mounted?curMount():null;
+  if(mnt) mnt.art.draw(ctx,sp.x,sp.y,{...mnt.art,dir:player.dir,frame,scale:mnt.art.scale*camera.zoom,t:performance.now()});
+  drawHumanoid(ctx, sp.x, sp.y-(mnt?11*camera.zoom:0), {...pal, dir:player.dir, frame, scale:camera.zoom*1.15});
   ctx.restore(); drawPlayerEffects(sp);
   if(player.attackT>0) drawSwingArc(sp.x, sp.y, player.dir, 1-player.attackT/0.24, pal.weapon||'#fff');
   if(player.hitFlashT>0){
@@ -4429,6 +4559,7 @@ function openChest(chest){
 
 function pickupGroundItem(gi){
   if(!tryGive({...gi.item})){ toast('Torby są pełne!'); return; }
+  sfx('loot');
   toast('Podniesiono: '+gi.item.name);
   world.groundItems=world.groundItems.filter(g=>g!==gi);
   save();
@@ -4448,6 +4579,9 @@ function openNpcDialog(npc){
   }
   if(npc.guild){
     const b=document.createElement('button'); b.textContent='Gildia i klan'; b.onclick=()=>openGuildDialog(npc); opts.appendChild(b);
+  }
+  if(npc.stable){
+    const b=document.createElement('button'); b.textContent='Wierzchowce i towarzysze'; b.onclick=()=>openStableDialog(npc); opts.appendChild(b);
   }
   if(npc.teleport){
     const b=document.createElement('button'); b.textContent='Teleportacja do innego miasta'; b.onclick=()=>openTeleportList(npc); opts.appendChild(b);
@@ -4904,7 +5038,7 @@ function aggro(m){
   world.monsters.forEach(o=>{ if(o!==m&&!o.dead&&!o.boss&&(o.state==='idle'||o.state==='patrol')&&Math.hypot(o.x-m.x,o.y-m.y)<3.5&&!(o.nightOnly&&!isNight())) o.state='chase'; });
 }
 function hitMonster(m,res,o){
-  o=o||{}; if(m.dead) return;
+  o=o||{}; if(m.dead) return; sfx(res.crit?'crit':'hit');
   let dmg=res.dmg; if(specVal('opener')&&m.curHp>=m.def.hp) dmg=Math.round(dmg*(1+specVal('opener'))); const gapDn=Math.max(0,(m.def.lvl||0)-S.hero.lvl-2); if(gapDn>0){ dmg=Math.max(1,Math.round(dmg*Math.max(0.35,1-gapDn*0.05))); if(!m.gapHint){ m.gapHint=true; addFloater(m.x,m.y-1.2,'Zbyt silny przeciwnik!','#ff9a6a',false); } }
   if(m.affix==='armored') dmg=Math.max(1,Math.round(dmg*0.7)); if(m.status&&m.status.mark) dmg=Math.round(dmg*(1+m.status.mark.amp));
   if(m.affix==='thorny'&&S.hero.hp>1){ const rd=Math.max(1,Math.round(dmg*0.12)); S.hero.hp=Math.max(1,S.hero.hp-rd); addFloater(player.x,player.y-.5,'-'+rd,'#8aff6a',false); }
@@ -4926,7 +5060,7 @@ function hitMonster(m,res,o){
   if(m.curHp<=0) killMonster(m);
 }
 function killMonster(m){
-  if(m.dead) return; m.dead=true; m.curHp=0; m.tele=null;
+  if(m.dead) return; sfx(m.boss?'boss':'kill'); m.dead=true; m.curHp=0; m.tele=null;
   if(m.status&&m.status.mark&&m.status.mark.refund){ Object.keys(player.cd).forEach(k=>{ if(k!=='potion') player.cd[k]=0; }); S.hero.mp=Math.min(S.hero.maxMp,S.hero.mp+S.hero.maxMp*.2); addFloater(player.x,player.y-1,'ODNOWIENIE!','#ff8aa0',true); }
   corpses.push({def:m.def,x:m.x,y:m.y,dir:m.dir,t:0,life:.9,boss:m.boss});
   if(typeof netMonsterKill==='function') netMonsterKill(m);
@@ -4966,7 +5100,7 @@ function meleeHit(ang,range,arc,mult,o){
 function fxWhiff(ang){ const x=player.x*TILE+16+Math.cos(ang)*26, y=player.y*TILE+14+Math.sin(ang)*26; for(let i=0;i<4;i++) pEmit({type:'spark',x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,g:0,life:.2,size:1.2,col:'#cfd6e8'}); }
 function playerAttack(angOverride){
   if(!canAct()||player.cd.atk>0) return false;
-  const B=BASIC_ATTACK[S.hero.cls]; player.atkSeq=((player.atkSeq||0)+1)&0xffff;
+  dismount(true); sfx('swing'); const B=BASIC_ATTACK[S.hero.cls]; player.atkSeq=((player.atkSeq||0)+1)&0xffff;
   const ang=(angOverride!=null)?angOverride:aimAngle(B.ranged?8:B.range+0.9);
   faceAngle(ang); const bcd=B.cd*(player.buffs.berserk>0?.55:1)*(player.buffs.aspd>0?(1-(player.buffs.aspdV||0)):1); player.cd.atk=bcd; player.cdMax.atk=bcd; player.attackT=0.24; player.combatT=Math.max(player.combatT,4);
   player.pending.push({t:0.1,fn:()=>{
@@ -5015,12 +5149,13 @@ function updateProjectiles(dt){
 function damagePlayer(raw,src,o){
   o=o||{}; if(player.dead) return false;
   if(player.buffs.inv>0){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
+  dismount(true);
   if(specVal('dodge')&&Math.random()<specVal('dodge')){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
   const mlv=(src&&src.def&&src.def.lvl)||S.hero.lvl, pd=pDef(), mit=Math.min(0.6,pd/(pd+5*mlv+25)), gapUp=1+Math.min(1,Math.max(0,mlv-S.hero.lvl-2)*0.06);
   let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)*(1-mit)*gapUp*gTakenMul()));
   if(player.buffs.shield>0&&player.buffs.shieldAmt>0){ const ab=Math.min(player.buffs.shieldAmt,dmg); player.buffs.shieldAmt-=ab; dmg-=ab; addFloater(player.x,player.y-.9,'Tarcza -'+ab,'#8fd0ff',false); if(player.buffs.shieldAmt<=0) player.buffs.shield=0;
     if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
-  if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2);
+  if(dmg>0){ sfx('hurt'); S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2);
     if(specVal('reflect')&&src&&src.curHp!==undefined&&!src.dead){ const rd=Math.max(1,Math.round(dmg*specVal('reflect'))); src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } }
   player.hitFlashT=.3; player.combatT=6; hurtFlash=Math.min(.6,.22+dmg/S.hero.maxHp); shake(Math.min(7,2+dmg/S.hero.maxHp*14),.2);
   fxHit(player.x*TILE+16,player.y*TILE+10,'#ff5a5a',8,'human');
@@ -5509,6 +5644,7 @@ function useSkill(i){
   const r=skillRank(d.id);
   if(r<1){ toast('Nie nauczono: '+d.name+'. Wydaj punkt w księdze umiejętności [K].'); return false; }
   if(player.cd['s'+i]>0) return false;
+  dismount(true); sfx('skill');
   const p=d.p(r);
   const mpc=Math.max(1,Math.round(p.mp*(1-specVal('mpCost'))));
   if(S.hero.mp<mpc){ toast('Za mało many!'); return false; }
@@ -6391,6 +6527,8 @@ function renderSettings(){
   const cb=document.createElement('button'); cb.style.cssText='padding:6px 12px;font-size:.78em;'; cb.textContent=S.settings.combatMode==='turn'?'Turowy (okno walki)':'Akcji (czas rzeczywisty)';
   cb.onclick=()=>{ S.settings.combatMode=S.settings.combatMode==='turn'?'action':'turn'; toast(S.settings.combatMode==='turn'?'Walka turowa: kontakt z potworem otwiera okno walki.':'Walka akcji: Spacja = atak, 1-3 umiejętności, Shift = unik.'); applySettings(); save(); renderSettings(); };
   cr.appendChild(cb); list.appendChild(cr);
+  [['sfx','Głośność efektów',.6],['music','Głośność muzyki',.35]].forEach(([k,l,df])=>{ const r=document.createElement('div'); r.className='itemrow'; r.innerHTML='<span>'+l+'</span>'; const inp=document.createElement('input'); inp.type='range'; inp.min=0; inp.max=100; inp.value=Math.round((S.settings[k]===undefined?df:S.settings[k])*100); inp.style.width='140px';
+    inp.oninput=()=>{ S.settings[k]=inp.value/100; sndInit(); sndVol(); }; inp.onchange=()=>{ save(); sfx('click'); }; r.appendChild(inp); list.appendChild(r); });
   const zr=document.createElement('div'); zr.className='itemrow'; zr.innerHTML='<span>Zoom kamery</span>';
   const zb=document.createElement('button'); zb.style.cssText='padding:6px 12px;font-size:.78em;'; zb.textContent='Resetuj zoom'; zb.onclick=()=>{ camera.zoom=1; toast('Zoom zresetowany.'); };
   zr.appendChild(zb); list.appendChild(zr);
@@ -6410,6 +6548,7 @@ window.addEventListener('keydown',e=>{
   if(k==='h') quickPotion();
   if(k==='c') toggleModal('modal-char');
   if(k==='k') toggleModal('modal-skills');
+  if(k==='m') toggleMount();
   if(k==='j') { if(!document.getElementById('modal-ach').classList.contains('hidden')) closeModal('modal-ach'); else safeOpen('modal-ach'); }
   if(k==='b') { if(!document.getElementById('modal-bestiary').classList.contains('hidden')) closeModal('modal-bestiary'); else safeOpen('modal-bestiary'); }
 });

@@ -133,6 +133,17 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - **Rzadkość widać w kształcie:** zwykłe są proste, rzadkie mają ozdoby i kamień, epickie świecące runy, skrzydlate jelce, orby i iskry. Kolor kamienia zależy od przedmiotu, więc dwa przedmioty tej samej rzadkości różnią się barwą akcentu.
 - Te same ikony są w ekwipunku, sklepie, skrzyniach i na ziemi w świecie gry.
 
+## Etapy N–S: balans, wysokie poziomy, rzemiosło, nowe systemy
+
+- **Krzywa EXP (N):** bez zastoju po 15 poziomie; w bazie `db/08_balance.sql` (istniejące bazy: uruchom ten plik), potwory twardsze na wysokich poziomach.
+- **Ekwipunek wysokich poziomów (O):** tiery 4–7, wymagania poziomu, komplety z premiami (2 i 4 części), legendarne drop z bossów od 40 poziomu; `db/09_highgear.sql`.
+- **Rzemiosło (P):** kowal rozbija przedmioty na złom/esencję/kryształy, wytwarza i przekuwa afiksy. Tylko tryb offline. Materiały w `hero.ext.mats`.
+- **Specjalizacje (Q):** od 10 poziomu wybór jednej z dwóch ścieżek klasy (zmiana za złoto), klawisz K.
+- **Zadania dzienne, osiągnięcia, nagrody bestiariusza (R):** klawisz J / menu; nagrody tylko offline.
+- **Towarzysze i wierzchowce (S):** Stajenny w miastach; klawisz M dosiada/zsiada; towarzysze walczą tylko offline.
+- **Dźwięk:** efekty i muzyka generowane w przeglądarce (WebAudio), głośność w Ustawieniach.
+- Nowe dane postaci trafiają do `hero.ext` (walidowane w `saveGuard.js`).
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie
