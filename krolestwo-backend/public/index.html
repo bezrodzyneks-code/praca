@@ -788,8 +788,8 @@ function myGear(it){ return (it&&S&&S.hero&&!netSrv())?clsVariant(it,S.hero.cls)
 function shopIds(ids){
   const out=[]; const add=id=>{ if(!out.includes(id)) out.push(id); };
   ids.forEach(id=>{ const it=itemById(id); if(!it) return; add(id);
-    if(!netSrv()&&itemCls(it)&&GEAR_SLOTS.includes(it.slot)) ITEM_POOL.filter(o=>o.slot===it.slot&&o.rarity===it.rarity&&o.cls).forEach(o=>add(o.id)); });
-  return netSrv()?out:out.filter(id=>canUse(itemById(id)));
+    if(itemCls(it)&&GEAR_SLOTS.includes(it.slot)) ITEM_POOL.filter(o=>o.slot===it.slot&&o.rarity===it.rarity&&o.cls).forEach(o=>add(o.id)); });
+  return out.filter(id=>canUse(itemById(id)));
 }
 
 const DIFF=[

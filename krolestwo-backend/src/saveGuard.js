@@ -398,6 +398,15 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
     if (isObj(ih.equip)) {
       equipOut = {};
       for (const slot of G.EQUIP_SLOTS) equipOut[slot] = cleanItem(ih.equip[slot], ctx, lvl, note, 'hero.equip.' + slot);
+      // ekwipunek klasowy: założony przedmiot innej klasy wraca do torby (brak miejsca = przepada), bonusy z niego nie liczą się do limitów
+      for (const slot of G.EQUIP_SLOTS) {
+        const it = equipOut[slot], need = it && G.ITEMS[it.id] && G.ITEMS[it.id].cls;
+        if (!need || need === cls) continue;
+        let placed = false;
+        for (const b of bagsOut) { const i = b.items.indexOf(null); if (i >= 0) { b.items[i] = it; placed = true; break; } }
+        equipOut[slot] = null;
+        note('hero.equip.' + slot, it.id, placed ? 'w torbie' : null, 'przedmiot klasy ' + need + ' (postać: ' + cls + ')');
+      }
     }
     if (Array.isArray(ih.inventory)) legacy = ih.inventory.slice(0, 60).map((x, i) => cleanItem(x, ctx, lvl, note, 'hero.inventory[' + i + ']')).filter(Boolean);
   }

@@ -9,16 +9,26 @@
 const express = require('express');
 const W = require('./worlddata.json');
 const G = require('./gamedata');
-const { HttpError } = require('./common');
+const { HttpError, CODE_TO_CLS } = require('./common');
 const combat = require('./combat');
 
 const sellPrice = (it) => Math.max(1, Math.round((Number(it.price) || 10) * 0.45 * (1 + 0.3 * ((it.affixes || []).length) + 0.25 * (Number(it.up) || 0))));
 
+// Ekwipunek klasowy: do każdego klasowego przedmiotu sklepu dochodzą jego odpowiedniki (ten sam slot i rzadkość) dla pozostałych klas,
+// tak samo jak w kliencie (shopIds w index.html). Kupić można tylko przedmiot swojej klasy lub wspólny.
+const GEAR_SLOTS = ['weapon', 'chest', 'head', 'boots'];
 function shopOf(npcId) {
   const out = new Set();
   for (const m of Object.values(W.maps)) if (m.shops[npcId]) m.shops[npcId].forEach((id) => out.add(id));
+  for (const id of [...out]) {
+    const it = G.ITEMS[id];
+    if (it && it.cls && GEAR_SLOTS.includes(it.slot)) {
+      for (const [oid, o] of Object.entries(G.ITEMS)) if (o.cls && o.slot === it.slot && o.rarity === it.rarity) out.add(oid);
+    }
+  }
   return out;
 }
+const usable = (item, cls) => { const c = G.ITEMS[item] && G.ITEMS[item].cls; return !c || c === cls; };
 
 // Złoto, którym gracz dysponuje według serwera: ostatni zapis + kredyty niezaksięgowane − wydatki niezaksięgowane.
 function knownGold(saveData, rowGold, charId) {
@@ -40,7 +50,7 @@ function createShopRouter({ pool, auth, wrap, limit, getDbPrice }) {
     if (!Number.isSafeInteger(id) || id <= 0) throw new HttpError(400, 'Nieprawidłowa postać.');
     return id;
   };
-  const SELECT = `SELECT ch.id, ch.gold, ch.save_data FROM characters ch
+  const SELECT = `SELECT ch.id, ch.gold, ch.save_data, (SELECT cl.code FROM classes cl WHERE cl.id = ch.class_id) AS cls_code FROM characters ch
                    WHERE ch.id = $1 AND ch.account_id = $2 AND ch.deleted_at IS NULL`;
 
   r.post('/buy', wrap(async (req, res) => {
@@ -49,6 +59,7 @@ function createShopRouter({ pool, auth, wrap, limit, getDbPrice }) {
     if (!shopOf(npc).has(item) || !G.ITEMS[item]) throw new HttpError(400, 'Ten sprzedawca nie oferuje takiego przedmiotu.');
     const { rows } = await pool.query(SELECT, [id, req.user.id]);
     if (!rows[0]) throw new HttpError(404, 'Nie znaleziono postaci.');
+    if (!usable(item, CODE_TO_CLS[rows[0].cls_code])) throw new HttpError(400, 'Ten przedmiot jest dla innej klasy.');
     const db = Number(await getDbPrice(item)) || 0;
     const price = db > 0 ? db : G.ITEMS[item].price;
     // od tego miejsca synchronicznie: dwa równoległe zakupy nie wydadzą tych samych pieniędzy

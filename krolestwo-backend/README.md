@@ -123,7 +123,9 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - 18 nowych przedmiotów, każdy w trzech rzadkościach tam, gdzie to ma sens. Mają własne ikony, a hełm, broń i szata zmieniają też wygląd postaci.
 - **Sklepy offline** pokazują ekwipunek Twojej klasy, **drop z potworów** też jest dobierany do klasy. Przedmiot z klasą innej klasy z **skrzyni, nagrody za zadanie albo instancji** zamienia się na odpowiednik tej samej rzadkości dla Twojej klasy.
 - **Stare zapisy:** założone przedmioty innej klasy wracają do torby przy wczytaniu (statystyki są cofane).
-- Serwer: `gamedata.js` zna nowe przedmioty, drop online jest dobierany do klasy zabójcy, a `db/07_classgear.sql` dodaje je do bazy (po `02_seed.sql`). Online sklepy w bazie nie mają jeszcze nowych przedmiotów, a serwer nie wymusza ograniczenia klasowego przy zapisie.
+- Serwer: `gamedata.js` zna nowe przedmioty, a drop online jest dobierany do klasy zabójcy. `db/07_classgear.sql` dodaje je do bazy (po `02_seed.sql`).
+- **Sklepy online:** serwer rozszerza ofertę NPC tak samo jak klient (odpowiedniki tej samej rzadkości dla pozostałych klas), a zakup przedmiotu innej klasy kończy się błędem. Klasa postaci pochodzi z bazy, nie od klienta.
+- **Zapis (`saveGuard`):** założony przedmiot innej klasy wraca do torby (brak miejsca = przepada), a zmiana trafia do logu korekt z powodem „przedmiot klasy …”.
 
 ## Ważne ograniczenia
 
