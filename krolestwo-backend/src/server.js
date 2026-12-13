@@ -81,11 +81,28 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.use(express.json({ limit: '1mb' }));
+// Duży limit body (1 MB) tylko dla zapisu/tworzenia postaci; wszędzie indziej 100 KB.
+const jsonBig = express.json({ limit: '1mb' });
+const jsonSmall = express.json({ limit: '100kb' });
+app.use((req, res, next) => {
+  const big = req.method === 'POST' && /^\/api\/characters(\/\d+\/save)?$/.test(req.path);
+  (big ? jsonBig : jsonSmall)(req, res, next);
+});
 
 // ---------- CORS ----------
+// CORS_ORIGIN: "*" albo jeden lub kilka originów rozdzielonych przecinkami (np. https://a.pl,https://b.io).
+const CORS_LIST = String(process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim()).filter(Boolean);
+const CORS_ANY = CORS_LIST.includes('*');
+if (CORS_ANY && process.env.NODE_ENV === 'production') {
+  console.warn('[config] OSTRZEŻENIE: CORS_ORIGIN=* w produkcji — wpisz adres swojej strony z grą.');
+}
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+  if (CORS_ANY) res.setHeader('Access-Control-Allow-Origin', '*');
+  else {
+    res.setHeader('Vary', 'Origin');
+    if (CORS_LIST.includes(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+  }
+  res.setHeader('Access-Control-Max-Age', '600');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -108,6 +125,23 @@ function limit(max, windowMs, keyFn) {
   };
 }
 setInterval(() => hits.clear(), 10 * 60 * 1000).unref();
+
+// Ogólny limit zapytań API na adres IP (zapas dla wielu graczy za jednym NAT/proxy); odpowiedzi API nigdy nie lądują w cache.
+const API_RATE = Math.max(60, Number(process.env.API_RATE_PER_MIN) || 1200);
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+app.use('/api', limit(API_RATE, 60_000, (req) => 'api:' + req.ip));
+
+// Słabe hasła: takie samo jak login, same takie same znaki albo z listy najczęstszych.
+const COMMON_PASSWORDS = new Set(['123456', '1234567', '12345678', '123456789', '1234567890', 'qwerty', 'qwerty123', 'qwertyuiop',
+  'password', 'password1', 'haslo', 'haslo123', 'admin', 'admin123', 'abc123', '111111', '000000', '123123', 'iloveyou', 'monkey', 'dragon', 'letmein']);
+function checkPassword(pw, username) {
+  if (typeof pw !== 'string' || pw.length < 6 || pw.length > 72) return 'Hasło musi mieć od 6 do 72 znaków.';
+  const l = pw.toLowerCase();
+  if (COMMON_PASSWORDS.has(l) || (username && l === String(username).toLowerCase()) || /^(.)\1+$/.test(pw)) {
+    return 'To hasło jest zbyt łatwe do odgadnięcia. Wybierz inne.';
+  }
+  return null;
+}
 
 // Prosty cache TTL w pamięci (współdzieli trwające zapytanie, nie cache'uje błędów,
 // liczba kluczy ograniczona — najstarszy wpis wypada pierwszy).
@@ -162,6 +196,13 @@ async function createSession(accountId, req) {
     'INSERT INTO sessions (account_id, token_hash, ip_address, user_agent) VALUES ($1,$2,$3,$4)',
     [accountId, sha256(token), req.ip || null, String(req.get('user-agent') || '').slice(0, 300)]
   );
+  // Maksymalnie 10 aktywnych sesji na konto — najstarsze są unieważniane (zapomniane/wykradzione tokeny nie zalegają).
+  pool.query(
+    `UPDATE sessions SET revoked_at = now()
+      WHERE account_id = $1 AND revoked_at IS NULL
+        AND id NOT IN (SELECT id FROM sessions WHERE account_id = $1 AND revoked_at IS NULL ORDER BY id DESC LIMIT 10)`,
+    [accountId]
+  ).catch((e) => console.error('[pg] limit sesji:', e.message));
   return token;
 }
 
@@ -349,9 +390,8 @@ app.post('/api/register', limit(10, 60_000), wrap(async (req, res) => {
   if (typeof username !== 'string' || !/^[A-Za-z0-9_-]{3,24}$/.test(username)) {
     throw new HttpError(400, 'Login: 3–24 znaków (litery, cyfry, _ oraz -).');
   }
-  if (typeof password !== 'string' || password.length < 6 || password.length > 72) {
-    throw new HttpError(400, 'Hasło musi mieć od 6 do 72 znaków.');
-  }
+  const pwErr = checkPassword(password, username);
+  if (pwErr) throw new HttpError(400, pwErr);
   if (!(await cfg.get()).server.registration_open) throw new HttpError(403, 'Rejestracja nowych kont jest tymczasowo wyłączona.');
   const hash = await bcrypt.hash(password, 12);
   let id;
@@ -419,12 +459,11 @@ app.get('/api/me', auth, wrap(async (req, res) => {
 }));
 
 // Edycja profilu (display_name, bio, avatar_url) i zmiana hasła
-app.post('/api/me', auth, wrap(async (req, res) => {
+app.post('/api/me', auth, limit(10, 15 * 60_000, (req) => 'me:' + req.user.id), wrap(async (req, res) => {
   const { display_name, bio, avatar_url, old_password, new_password } = req.body || {};
   if (new_password !== undefined) {
-    if (typeof new_password !== 'string' || new_password.length < 6 || new_password.length > 72) {
-      throw new HttpError(400, 'Nowe hasło musi mieć od 6 do 72 znaków.');
-    }
+    const npErr = checkPassword(new_password, req.user.username);
+    if (npErr) throw new HttpError(400, npErr.replace(/^Hasło/, 'Nowe hasło'));
     const { rows } = await pool.query('SELECT password_hash FROM accounts WHERE id = $1', [req.user.id]);
     if (!(await bcrypt.compare(String(old_password || ''), rows[0].password_hash))) {
       throw new HttpError(403, 'Stare hasło jest nieprawidłowe.');
@@ -493,7 +532,7 @@ app.get('/api/characters/:id', auth, wrap(async (req, res) => {
   res.json({ id: c.id, name: c.name, cls: CODE_TO_CLS[c.cls_code], data });
 }));
 
-app.post('/api/characters', auth, wrap(async (req, res) => {
+app.post('/api/characters', auth, limit(20, 60_000, (req) => 'cc:' + req.user.id), wrap(async (req, res) => {
   const { realm, name, cls, data } = req.body || {};
   const clsCode = CLS_TO_CODE[cls];
   if (!clsCode) throw new HttpError(400, 'Nieznana klasa postaci.');
@@ -593,7 +632,14 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 const server = http.createServer(app);
-realtime.attach(server, { pool, auth: authFromToken });
+const proxyAddr = require('proxy-addr');
+const ipOf = (req) => proxyAddr(req, app.get('trust proxy fn'));
+realtime.attach(server, { pool, auth: authFromToken, ipOf, origins: CORS_ANY ? null : CORS_LIST });
+
+// Limity czasu połączeń HTTP (ochrona przed powolnymi klientami typu slowloris).
+server.headersTimeout = 15_000;
+server.requestTimeout = 30_000;
+server.keepAliveTimeout = 5_000;
 
 const pruneLogs = () => pool.query("DELETE FROM system_logs WHERE created_at < now() - interval '30 days'").catch(() => {});
 pruneLogs();
@@ -634,6 +680,9 @@ server.listen(PORT, HOST, () => {
     }
   }
 });
+
+process.on('unhandledRejection', (e) => { console.error('[unhandledRejection]', e); });
+process.on('uncaughtException', (e) => { console.error('[uncaughtException]', e); setTimeout(() => process.exit(1), 100).unref(); });
 
 const shutdown = () => { server.close(() => pool.end().then(() => process.exit(0))); setTimeout(() => process.exit(0), 5000).unref(); };
 process.on('SIGINT', shutdown);

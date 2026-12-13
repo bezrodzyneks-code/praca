@@ -4,6 +4,8 @@ const { WebSocketServer } = require('ws');
 const { CODE_TO_CLS } = require('./common');
 const cfg = require('./config');
 
+const MAX_CONN_PER_IP = 10;           // jednoczesne połączenia WebSocket z jednego adresu
+const MAX_DEAD_PER_REALM = 500;      // limit wpisów o zabitych potworach (ochrona pamięci)
 const clients = new Set();           // zalogowani (po 'join') gracze
 const deadMonsters = new Map();      // realmId -> Map(monsterId -> timestamp śmierci)
 let deps = null;
@@ -145,12 +147,16 @@ function handle(c, m) {
     }
     case 'look': {
       if (!m.look || typeof m.look !== 'object' || JSON.stringify(m.look).length > 2000) break;
+      if (Date.now() - c.lastLook < 2000) break;   // rozsyłane do wszystkich — nie częściej niż co 2 s
+      c.lastLook = Date.now();
       c.look = m.look;
       for (const o of clients) if (o !== c && o.realm.id === c.realm.id) send(o, { t: 'look', i: c.id, look: c.look });
       break;
     }
     case 'chat': onChat(c, m.text); break;
     case 'who':
+      if (Date.now() - c.lastWho < 1000) break;
+      c.lastWho = Date.now();
       send(c, { t: 'who', list: [...clients].filter((o) => o.realm.id === c.realm.id)
         .map((o) => ({ n: o.name, c: o.cls, l: o.level, m: o.map })) });
       break;
@@ -164,7 +170,9 @@ function handle(c, m) {
     case 'mkill': {
       if (typeof m.id !== 'string' || m.id.length > 40) break;
       if (!deadMonsters.has(c.realm.id)) deadMonsters.set(c.realm.id, new Map());
-      deadMonsters.get(c.realm.id).set(m.id, Date.now());
+      const dmap = deadMonsters.get(c.realm.id);
+      if (!dmap.has(m.id) && dmap.size >= MAX_DEAD_PER_REALM) dmap.delete(dmap.keys().next().value);
+      dmap.set(m.id, Date.now());
       for (const o of clients) if (o !== c && sameMap(o, c)) send(o, { t: 'mkill', id: m.id, by: c.name });
       break;
     }
@@ -174,10 +182,20 @@ function handle(c, m) {
 
 function attach(server, d) {
   deps = d;
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8 * 1024 });
+  // Origin: gdy CORS_ORIGIN wskazuje konkretne adresy, strona z innego adresu nie otworzy połączenia.
+  // Brak nagłówka Origin (klienty spoza przeglądarki) przepuszczamy — i tak wymagają ważnego tokenu.
+  const verifyClient = ({ origin }) => !deps.origins || !origin || deps.origins.includes(origin);
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8 * 1024, verifyClient });
+  const perIp = new Map(); // ip -> liczba otwartych połączeń
 
-  wss.on('connection', (ws) => {
-    const c = { ws, joined: false, lastChat: 0, alive: true, burst: 0, burstAt: Date.now() };
+  wss.on('connection', (ws, req) => {
+    const ip = deps.ipOf ? deps.ipOf(req) : req.socket.remoteAddress;
+    const n = (perIp.get(ip) || 0) + 1;
+    if (n > MAX_CONN_PER_IP) return ws.close(4008, 'too many connections');
+    perIp.set(ip, n);
+    ws.on('close', () => { const k = (perIp.get(ip) || 1) - 1; if (k > 0) perIp.set(ip, k); else perIp.delete(ip); });
+
+    const c = { ws, joined: false, lastChat: 0, lastLook: 0, lastWho: 0, alive: true, burst: 0, burstAt: Date.now() };
     const joinTimer = setTimeout(() => { if (!c.joined) ws.close(4000, 'timeout'); }, 10_000);
 
     ws.on('pong', () => { c.alive = true; });

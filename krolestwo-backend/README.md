@@ -43,7 +43,7 @@ i ustaw `DATABASE_URL` w `.env`.
 | Ranking | `GET /api/ranking?realm=cienie` |
 | Multiplayer: pozycje, czat (`/g`, `/w nick`), lista graczy, wspólne walki | WebSocket `/ws` |
 
-Limity: logowanie 15 prób/min, rejestracja 10/min na IP; czat max 1 wiadomość na 0,7 s.
+Limity: logowanie 15 prób/min, rejestracja 10/min na IP, ogólnie 1200 zapytań/min na IP, zmiana hasła 10/15 min, tworzenie postaci 20/min na konto; maks. 10 aktywnych sesji na konto, 10 połączeń WebSocket na IP; Origin WebSocket sprawdzany względem `CORS_ORIGIN`; czat max 1 wiadomość na 0,7 s.
 
 ## Ważne ograniczenia
 
