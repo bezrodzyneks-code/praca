@@ -48,7 +48,7 @@ const QUEST_STATUS = ['available', 'active', 'done'];
 const DIRS = ['up', 'down', 'left', 'right'];
 
 // ----- EXP: ta sama krzywa co w kliencie (xpNeeded) i w tabeli level_exp. exp w grze jest liczony NA POZIOM. -----
-const xpNeeded = (l) => Math.floor(40 * Math.pow(1.35, l - 1));
+const xpNeeded = (l) => Math.floor(Math.min(40 * Math.pow(1.35, l - 1), 9 * Math.pow(l, 2.1)));
 function totalXp(lvl, exp) { let t = exp; for (let i = 1; i < lvl; i++) t += xpNeeded(i); return t; }
 function fromTotalXp(total) {
   let l = 1, t = total;

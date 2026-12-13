@@ -913,13 +913,13 @@ const MONSTER_DEFS = {
 };
 
 /* ---- balans trudności potworów (lustro: src/combat.js, stała BAL — zmieniaj w obu miejscach) ---- */
-const BAL={hpBase:3.6,hpSlope:0.03,atkBase:3.2,atkSlope:0.024,expMul:1.3};
+const BAL={hpBase:3.6,hpSlope:0.015,atkBase:3.2,atkSlope:0.012,expMul:1.3};
 // na początku gry łagodniej (rampa: pierwsze poziomy), potem pełny mnożnik malejący z poziomem
 function balHpMul(lv){ return Math.min(Math.max(1.6,BAL.hpBase-BAL.hpSlope*lv),1.5+0.2*lv); }
 function balAtkMul(lv){ return Math.min(Math.max(1.4,BAL.atkBase-BAL.atkSlope*lv),1.4+0.18*lv); }
 // EXP zależny od różnicy poziomów: "szare" potwory dają mało, silniejsze trochę więcej (lustro: expGapMul w src/combat.js)
 function expGapMul(heroLvl,monLvl){ const d=monLvl-heroLvl; return d>=0?Math.min(1.5,1+0.05*d):Math.max(0.1,1+0.12*d); }
-function xpNeeded(lvl){ return Math.floor(40*Math.pow(1.35,lvl-1)); }
+function xpNeeded(lvl){ return Math.floor(Math.min(40*Math.pow(1.35,lvl-1),9*Math.pow(lvl,2.1))); }
 
 function newHero(name,cls){
   const b=CLASS_BASE[cls];

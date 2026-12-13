@@ -32,7 +32,7 @@ const P = {
 };
 
 // Balans trudności — lustro stałej BAL i funkcji balHpMul / expGapMul z public/index.html (zmieniaj w obu miejscach).
-const BAL = { hpBase: 3.6, hpSlope: 0.03, expMul: 1.3 };
+const BAL = { hpBase: 3.6, hpSlope: 0.015, expMul: 1.3 };
 const balHpMul = (lv) => Math.min(Math.max(1.6, BAL.hpBase - BAL.hpSlope * lv), 1.5 + 0.2 * lv);
 // EXP zależny od różnicy poziomów postaci i potwora
 const expGapMul = (heroLvl, monLvl) => { const d = monLvl - heroLvl; return d >= 0 ? Math.min(1.5, 1 + 0.05 * d) : Math.max(0.1, 1 + 0.12 * d); };
