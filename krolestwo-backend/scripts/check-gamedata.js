@@ -1,7 +1,7 @@
 'use strict';
 // Sprawdza, czy src/gamedata.js (dane używane przez ochronę zapisu) zgadza się z tabelami w public/index.html.
 // Uruchom po każdej zmianie przedmiotów, potworów, umiejętności, afiksów lub questów w grze:
-//   node scripts/check-gamedata.js [ścieżka/do/index.html]
+//   node scripts/check-gamedata.js [ścieżka/do/pliku]   (domyślnie: index.html + public/js/*.js)
 // Kod wyjścia 0 = zgodne, 1 = rozbieżności (wypisane poniżej).
 const fs = require('fs');
 const path = require('path');
@@ -9,8 +9,8 @@ const vm = require('vm');
 const G = require('../src/gamedata');
 const { xpNeeded } = require('../src/saveGuard');
 
-const file = process.argv[2] || path.join(__dirname, '..', 'public', 'index.html');
-const src = fs.readFileSync(file, 'utf8').replace(/\r/g, '');
+const client = require('./lib/client');
+const src = (process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : client.readClient()).replace(/\r/g, '');
 const problems = [];
 const bad = (m) => problems.push(m);
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -76,4 +76,4 @@ try {
 } catch (e) { bad('nie udało się odczytać SKILL_DEFS z klienta: ' + e.message); }
 
 if (problems.length) { console.error(`NIEZGODNOŚĆ gamedata.js z ${path.basename(file)} (${problems.length}):\n - ` + problems.join('\n - ')); process.exit(1); }
-console.log(`OK: gamedata.js zgadza się z ${path.basename(file)} (${Object.keys(items).length} przedmiotów, ${Object.keys(mons).length} potworów, ${Object.keys(aff).length} afiksów, umiejętności klas, krzywa EXP, nagrody questów).`);
+console.log(`OK: gamedata.js zgadza się z kodem klienta (${Object.keys(items).length} przedmiotów, ${Object.keys(mons).length} potworów, ${Object.keys(aff).length} afiksów, umiejętności klas, krzywa EXP, nagrody questów).`);

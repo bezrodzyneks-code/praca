@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+const html = require('./lib/client').readClient();
 
 const start = html.indexOf('const MONSTER_DEFS = {');
 if (start < 0) throw new Error('Nie znaleziono MONSTER_DEFS');

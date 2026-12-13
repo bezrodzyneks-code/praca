@@ -144,6 +144,10 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - **Dźwięk:** efekty i muzyka generowane w przeglądarce (WebAudio), głośność w Ustawieniach.
 - Nowe dane postaci trafiają do `hero.ext` (walidowane w `saveGuard.js`).
 
+## Struktura kodu klienta (Etap U)
+
+Klient to `public/index.html` (HTML i style) oraz 21 plików `public/js/NN-nazwa.js`, ładowanych zwykłymi `<script src>` w tej kolejności (zachowują wspólny zakres globalny jak wcześniej). Gra nadal działa po otwarciu samego `index.html` z dysku, ale folder `js/` musi leżeć obok. Narzędzia (`check-gamedata`, `extract-world`, `gen-maps`) czytają całość przez `scripts/lib/client.js`. Kolejny krok to stopniowe przechodzenie na klasy i obiekty, moduł po module.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie

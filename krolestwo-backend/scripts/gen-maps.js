@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const HTML = path.join(__dirname, '..', 'public', 'index.html');
+const CLIENT = require('./lib/client');
 const SQL = path.join(__dirname, '..', 'db', '06_world.sql');
 
 // ---------------------------------------------------------------- narzędzia
@@ -370,18 +370,21 @@ CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,11,1
 const genMaps = header + '\n\n' + mapCode.join('\n\n') + '\n' + footer;
 
 // ---------------------------------------------------------------- zapis do index.html
-let html = fs.readFileSync(HTML, 'utf8');
-const crlf = html.includes('\r\n'); if (crlf) html = html.replace(/\r\n/g, '\n');
+// Bloki GEN leżą w plikach public/js/*.js; każdy blok jest szukany i zapisywany w swoim pliku.
 function replaceBlock(name, body) {
   const b = `/* BEGIN GEN ${name} */`, e = `/* END GEN ${name} */`;
-  const i = html.indexOf(b), j = html.indexOf(e);
-  if (i < 0 || j < 0) throw new Error('Brak znaczników GEN ' + name + ' w index.html');
-  html = html.slice(0, i + b.length) + '\n' + body + '\n' + html.slice(j);
+  for (const file of [CLIENT.INDEX, ...CLIENT.scriptFiles()]) {
+    let html = fs.readFileSync(file, 'utf8'); const crlf = html.includes('\r\n'); if (crlf) html = html.replace(/\r\n/g, '\n');
+    const i = html.indexOf(b), j = html.indexOf(e);
+    if (i < 0 || j < 0) continue;
+    html = html.slice(0, i + b.length) + '\n' + body + '\n' + html.slice(j);
+    fs.writeFileSync(file, crlf ? html.replace(/\n/g, '\r\n') : html); return;
+  }
+  throw new Error('Brak znaczników GEN ' + name + ' w kodzie klienta');
 }
 replaceBlock('MONSTERS', OUT.monsters.join('\n'));
 replaceBlock('QUESTS', OUT.quests.join('\n'));
 replaceBlock('MAPS', genMaps);
-fs.writeFileSync(HTML, crlf ? html.replace(/\n/g, '\r\n') : html);
 
 // ---------------------------------------------------------------- SQL: nowe potwory w tabeli monsters
 const rows = MONSTERS.map((m) => {
