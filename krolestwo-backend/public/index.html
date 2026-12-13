@@ -3188,6 +3188,75 @@ function freeSpotNear(def,x,y){
 CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,12,12); def.npcs.push({id:'tp_'+cid, name:'Mistrz Portali', x:s.x,y:s.y, role:'teleporter', color:'#6a4ac8', lines:['Mogę przenieść cię do każdego miasta, które już odwiedziłeś.'], teleport:true}); });
 /* END GEN MAPS */
 
+/* ============================================================
+   GILDIE I KLAN
+   - Gildia (jedna naraz): reputacja zbierana za zabójstwa i zlecenia daje rangi, a rangi stałe premie.
+   - Klan: własny klan gracza (nazwa + tag), poziom rośnie od darowizn złota; daje małe stałe premie.
+   Złoto za zlecenia i premie do złota/cen działają tylko offline (online złoto liczy serwer).
+   ============================================================ */
+const GUILDS={
+  warriors:{name:'Bractwo Stali',color:'#d0703a',desc:'Najemnicy i wojownicy. Cenią siłę ciosu.',perk:'+3% zadawanych obrażeń na rangę'},
+  mages:{name:'Krąg Arkanum',color:'#7a8aff',desc:'Magowie i uczeni. Uczą, jak trafiać w słabe punkty.',perk:'+2% szansy na krytyk na rangę'},
+  rogues:{name:'Cienie Nocy',color:'#9a6ad0',desc:'Łotrzy i zwiadowcy. Unikają ciosów.',perk:'−3% otrzymywanych obrażeń na rangę'},
+  merchants:{name:'Liga Kupców',color:'#d0b83a',desc:'Kupcy i karawaniarze. Znają każdą cenę.',perk:'−3% cen w sklepach i +4% złota z potworów na rangę (offline)'}
+};
+const GUILD_RANKS=['Nowicjusz','Rekrut','Członek','Weteran','Mistrz','Arcymistrz'], GUILD_REP=[0,40,120,300,650,1100];
+function ensureGuild(){ const w=S.world; if(!w.guild) w.guild={id:null,rep:{warriors:0,mages:0,rogues:0,merchants:0},contract:null}; return w.guild; }
+function guildRankOf(rep){ let r=0; GUILD_REP.forEach((t,i)=>{ if(rep>=t) r=i; }); return r; }
+function guildRank(){ const g=S&&S.world&&S.world.guild; return g&&g.id?guildRankOf(g.rep[g.id]||0):0; }
+function guildIs(id){ const g=S&&S.world&&S.world.guild; return !!(g&&g.id===id); }
+function clanLvl(){ const c=S&&S.world&&S.world.clan; return c?Math.min(10,1+Math.floor(Math.sqrt((c.donated||0)/150))):0; }
+function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl()); }
+function gCritBonus(){ return guildIs('mages')?0.02*guildRank():0; }
+function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl()); }
+function gGoldMul(){ return guildIs('merchants')?1+0.04*guildRank():1; }
+function shopPrice(it){ return (netSrv()||!guildIs('merchants'))?it.price:Math.max(1,Math.round(it.price*(1-0.03*guildRank()))); }
+function guildAddRep(n){ const g=ensureGuild(); if(!g.id) return; const before=guildRankOf(g.rep[g.id]||0); g.rep[g.id]=Math.min(20000,(g.rep[g.id]||0)+n); const after=guildRankOf(g.rep[g.id]); if(after>before){ toast('Awans w gildii: '+GUILD_RANKS[after]+'!'); addHistory('Ranga w gildii '+GUILDS[g.id].name+': '+GUILD_RANKS[after]); } }
+function guildOnKill(mr){
+  const g=S.world.guild; if(!g||!g.id) return;
+  guildAddRep(1+Math.floor((mr.def.lvl||1)/15)+(mr.elite?2:0)+(mr.boss?8:0));
+  const c=g.contract; if(c&&c.progress<c.need&&mr.tpl===c.tpl){ c.progress++; toast('Zlecenie gildii: '+c.progress+'/'+c.need+' — '+MONSTER_DEFS[c.tpl].name); }
+}
+function newGuildContract(){
+  const lvl=S.hero.lvl; let pool=Object.keys(MONSTER_DEFS).filter(k=>{ const d=MONSTER_DEFS[k]; return !d.boss&&!d.elite&&d.lvl>=lvl-6&&d.lvl<=lvl+3; });
+  if(!pool.length) pool=Object.keys(MONSTER_DEFS).filter(k=>!MONSTER_DEFS[k].boss&&!MONSTER_DEFS[k].elite).sort((a,b)=>Math.abs(MONSTER_DEFS[a].lvl-lvl)-Math.abs(MONSTER_DEFS[b].lvl-lvl)).slice(0,4);
+  const tpl=pool[Math.floor(Math.random()*pool.length)], need=5+Math.floor(Math.random()*6), d=MONSTER_DEFS[tpl];
+  return {tpl,need,progress:0,rep:8+need*2,gold:Math.round(need*(8+d.lvl*1.5))};
+}
+function guildLines(html){ document.getElementById('dlg-lines').innerHTML=html; }
+function openGuildDialog(npc){
+  const g=ensureGuild(), opts=document.getElementById('dlg-opts'); opts.innerHTML='';
+  const addBtn=(txt,fn,dis)=>{ const b=document.createElement('button'); b.textContent=txt; b.disabled=!!dis; b.onclick=fn; opts.appendChild(b); return b; };
+  const again=()=>openGuildDialog(npc);
+  let html='';
+  if(!g.id){
+    html+='<p>Wybierz gildię. Możesz należeć tylko do jednej naraz, ale zebrana reputacja zostaje, jeśli ją opuścisz.</p>';
+    Object.keys(GUILDS).forEach(id=>{ const d=GUILDS[id], rk=guildRankOf(g.rep[id]||0); html+='<p class="small"><b style="color:'+d.color+'">'+d.name+'</b> — '+d.desc+' Premia: '+d.perk+(g.rep[id]?' (Twoja ranga: '+GUILD_RANKS[rk]+')':'')+'</p>'; addBtn('Dołącz: '+d.name,()=>{ g.id=id; toast('Dołączyłeś do gildii: '+d.name); addHistory('Dołączono do gildii: '+d.name); save(); again(); }); });
+  } else {
+    const d=GUILDS[g.id], rep=g.rep[g.id]||0, rk=guildRankOf(rep), next=GUILD_REP[rk+1];
+    html+='<p><b style="color:'+d.color+'">'+d.name+'</b> — ranga: <b>'+GUILD_RANKS[rk]+'</b> ('+rep+' pkt reputacji'+(next!==undefined?', do następnej rangi: '+(next-rep):', ranga maksymalna')+')</p><p class="small">Premia: '+d.perk+' (obecnie ranga '+rk+').</p>';
+    const c=g.contract;
+    if(c){ const done=c.progress>=c.need; html+='<p class="small">Zlecenie: pokonaj '+c.need+'× '+MONSTER_DEFS[c.tpl].name+' ('+Math.min(c.progress,c.need)+'/'+c.need+'). Nagroda: '+c.rep+' pkt reputacji'+(!netSrv()?' i '+c.gold+' zł':'')+'.</p>';
+      if(done) addBtn('Odbierz nagrodę za zlecenie',()=>{ guildAddRep(c.rep); if(!netSrv()) S.hero.gold+=c.gold; g.contract=null; toast('Zlecenie wykonane: +'+c.rep+' reputacji'); save(); renderTopHud(); again(); });
+      addBtn('Porzuć zlecenie',()=>{ g.contract=null; save(); again(); });
+    } else addBtn('Weź zlecenie gildii',()=>{ g.contract=newGuildContract(); toast('Nowe zlecenie gildii'); save(); again(); });
+    addBtn('Darowizna 100 zł (+10 reputacji)',()=>{ if(S.hero.gold<100){ toast('Za mało złota.'); return; } S.hero.gold-=100; guildAddRep(10); save(); renderTopHud(); again(); },S.hero.gold<100);
+    addBtn('Opuść gildię',()=>{ if(confirm('Opuścić gildię '+d.name+'? Reputacja zostanie zachowana, ale premie przestaną działać.')){ g.id=null; g.contract=null; save(); again(); } });
+  }
+  // klan
+  const cl=S.world.clan;
+  if(!cl){ html+='<p class="small"><b>Klan</b> — załóż własny klan (nazwa i 2–4 znakowy tag przy imieniu). Koszt: 300 zł. Poziom klanu rośnie od darowizn i daje do +10% obrażeń zadawanych i −10% otrzymywanych.</p>';
+    addBtn('Załóż klan (300 zł)',()=>{ if(S.hero.gold<300){ toast('Za mało złota.'); return; } const name=(prompt('Nazwa klanu (3–16 znaków):')||'').trim().slice(0,16); const tag=(prompt('Tag klanu (2–4 litery lub cyfry):')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase(); if(name.length<3||tag.length<2){ toast('Nieprawidłowa nazwa lub tag.'); return; } S.hero.gold-=300; S.world.clan={name:name.replace(/[<>&]/g,''),tag,donated:0}; toast('Założono klan: '+name+' ['+tag+']'); addHistory('Założono klan: '+name); save(); renderTopHud(); again(); },S.hero.gold<300);
+  } else { const lv=clanLvl(), nxt=lv<10?Math.ceil(150*lv*lv):null; html+='<p><b>Klan '+cl.name+' ['+cl.tag+']</b> — poziom '+lv+'/10, wpłacono '+cl.donated+' zł'+(nxt?' (następny poziom od '+nxt+' zł)':'')+'. Premia: +'+lv+'% obrażeń zadawanych, −'+lv+'% otrzymywanych.</p>';
+    addBtn('Wpłać 200 zł do skarbca klanu',()=>{ if(S.hero.gold<200){ toast('Za mało złota.'); return; } S.hero.gold-=200; cl.donated+=200; toast('Skarbiec klanu: '+cl.donated+' zł (poziom '+clanLvl()+')'); save(); renderTopHud(); again(); },S.hero.gold<200||lv>=10);
+    addBtn('Rozwiąż klan',()=>{ if(confirm('Rozwiązać klan '+cl.name+'? Wpłacone złoto przepada.')){ S.world.clan=null; save(); renderTopHud(); again(); } });
+  }
+  guildLines(html);
+  addBtn('Zamknij',()=>closeModal('modal-dialog'));
+}
+/* Mistrz Gildii w każdym mieście */
+CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,18,12); def.npcs.push({id:'gm_'+cid, name:'Mistrz Gildii', x:s.x,y:s.y, role:'guildmaster', color:'#b8862a', lines:['Gildie i klany dają siłę tym, którzy do nich należą.'], guild:true}); });
+
 const MAP_ORDER=['town','farm','cemetery','crypt','forest','grove','swamp','witchhut','ruins','dunes','mine','mountains','icecitadel','cave','demonlands','forge','fortress','shadowrealm'].concat(GEN_ORDER);
 
 
@@ -4094,6 +4163,9 @@ function openNpcDialog(npc){
   if(npc.shop){
     const b=document.createElement('button'); b.textContent='Otwórz sklep'; b.onclick=()=>openShop(npc); opts.appendChild(b);
   }
+  if(npc.guild){
+    const b=document.createElement('button'); b.textContent='Gildia i klan'; b.onclick=()=>openGuildDialog(npc); opts.appendChild(b);
+  }
   if(npc.teleport){
     const b=document.createElement('button'); b.textContent='Teleportacja do innego miasta'; b.onclick=()=>openTeleportList(npc); opts.appendChild(b);
   }
@@ -4153,10 +4225,10 @@ document.getElementById('shop-tab-sell').onclick=()=>{ shopCtx.mode='sell'; docu
 /* zakup/sprzedaż/wyrzucenie: online (serwer rozlicza walkę) przez API serwera, offline lokalnie */
 function bagsFull(){ return !S.hero.bags.some(bg=>bg.items.some(x=>!x)); }
 async function buyItem(it,btn){
-  if(S.hero.gold<it.price) return;
+  if(S.hero.gold<shopPrice(it)) return;
   if(it.bag){ if(S.hero.bags.length>=MAX_BAGS){ toast('Masz już maksymalną liczbę toreb.'); return; } }
   else if(bagsFull()){ toast('Torby są pełne!'); return; }
-  let price=it.price;
+  let price=shopPrice(it);
   if(netSrv()){
     if(btn) btn.disabled=true;
     try{ const r=await api('/api/shop/buy','POST',{charId:NET.charId,npc:shopCtx.npc.id,item:it.id}); price=r.price; }
@@ -4180,9 +4252,9 @@ function renderShop(){
     shopCtx.npc.shop.forEach(id=>{
       const it=itemById(id); if(!it) return;
       const row=document.createElement('div'); row.className='itemrow';
-      row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+'</span><span class="small">'+it.price+' zł</span>';
+      row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+'</span><span class="small">'+shopPrice(it)+' zł'+(shopPrice(it)<it.price?' <s>'+it.price+'</s>':'')+'</span>';
       const b=document.createElement('button'); b.textContent='Kup'; b.style.padding='6px 10px'; b.style.fontSize='.78em';
-      b.disabled=S.hero.gold<it.price;
+      b.disabled=S.hero.gold<shopPrice(it);
       b.onclick=()=>buyItem(it,b);
       row.appendChild(b); list.appendChild(row);
     });
@@ -4520,9 +4592,9 @@ function initCombatState(){
   player.aim=dirAngle(player.dir||'down'); resetCombatField();
 }
 function shake(a,t){ shakeAmp=Math.max(shakeAmp,a); shakeT=Math.max(shakeT,t); }
-function pAtk(){ return S.hero.atk*(player.buffs.atk>0?(player.buffs.atkMul||1.3):1); }
+function pAtk(){ return S.hero.atk*(player.buffs.atk>0?(player.buffs.atkMul||1.3):1)*gDmgMul(); }
 function pDef(){ return S.hero.def*(player.buffs.def>0?(player.buffs.defMul||1.4):1); }
-function pCrit(){ return (S.hero.crit===undefined?0.08:S.hero.crit)+(S.hero.cls==='Łotr'?0.1:0)+(player.buffs.critB>0?(player.buffs.critBV||0):0); }
+function pCrit(){ return gCritBonus()+(S.hero.crit===undefined?0.08:S.hero.crit)+(S.hero.cls==='Łotr'?0.1:0)+(player.buffs.critB>0?(player.buffs.critBV||0):0); }
 function canAct(){ return gameRunning&&player&&!player.dead&&!player.dash&&!anyModalOpen(); }
 function liveTargets(){ return world.monsters.filter(m=>!m.dead&&!(m.nightOnly&&!isNight())); }
 function nearestTarget(range){ let best=null,bd=range; liveTargets().forEach(m=>{ const d=Math.hypot(m.x-player.x,m.y-player.y); if(d<bd){ bd=d; best=m; } }); return best; }
@@ -4582,7 +4654,8 @@ function killMonster(m){
 }
 function netSrv(){ return typeof NET!=='undefined'&&NET.online&&NET.connected&&NET.combat==='enforce'; } // serwer sam przyznaje nagrody za walkę
 function resolveKill(mr){
-  const tpl=mr.def; if(!netSrv()){ gainExp(Math.max(1,Math.round(tpl.exp*expGapMul(S.hero.lvl,tpl.lvl)))); S.hero.gold+=Math.round(tpl.gold*goldMul()); }
+  const tpl=mr.def; if(!netSrv()){ gainExp(Math.max(1,Math.round(tpl.exp*expGapMul(S.hero.lvl,tpl.lvl)))); S.hero.gold+=Math.round(tpl.gold*goldMul()*gGoldMul()); }
+  guildOnKill(mr);
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
   const drop=netSrv()?null:randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1))); // online: drop losuje serwer (wiadomość 'reward')
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
@@ -4659,7 +4732,7 @@ function damagePlayer(raw,src,o){
   o=o||{}; if(player.dead) return false;
   if(player.buffs.inv>0){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
   const mlv=(src&&src.def&&src.def.lvl)||S.hero.lvl, pd=pDef(), mit=Math.min(0.6,pd/(pd+5*mlv+25)), gapUp=1+Math.min(1,Math.max(0,mlv-S.hero.lvl-2)*0.06);
-  let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)*(1-mit)*gapUp));
+  let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)*(1-mit)*gapUp*gTakenMul()));
   if(player.buffs.shield>0&&player.buffs.shieldAmt>0){ const ab=Math.min(player.buffs.shieldAmt,dmg); player.buffs.shieldAmt-=ab; dmg-=ab; addFloater(player.x,player.y-.9,'Tarcza -'+ab,'#8fd0ff',false); if(player.buffs.shieldAmt<=0) player.buffs.shield=0;
     if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
   if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2); }
@@ -6239,7 +6312,7 @@ window.addEventListener('keydown',e=>{
 function renderTopHud(){
   if(!S||!S.hero) return;
   const h=S.hero;
-  document.getElementById('hud-heroname').textContent=h.name;
+  document.getElementById('hud-heroname').textContent=(S.world&&S.world.clan?'['+S.world.clan.tag+'] ':'')+h.name;
   document.getElementById('hud-lvl').textContent=h.lvl;
   document.getElementById('hud-hp').style.width=(100*h.hp/h.maxHp)+'%';
   document.getElementById('hud-mp').style.width=(100*h.mp/h.maxMp)+'%';

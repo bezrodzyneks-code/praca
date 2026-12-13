@@ -153,6 +153,27 @@ function passiveBonus(skills) {
 }
 
 // ----- Świat (struktury, które klient tylko DOPISUJE; cofnięcie = próba odnowienia nagród) -----
+// Gildie i klan (public/index.html: GUILDS, ensureGuild). Nagrody gildii to reputacja i rangi, więc wystarczy ograniczyć zakresy.
+const GUILD_IDS = ['warriors', 'mages', 'rogues', 'merchants'];
+function cleanGuild(inc, st) {
+  const src = isObj(inc.guild) ? inc.guild : (isObj(st.guild) ? st.guild : null);
+  if (!src) return null;
+  const g = { id: GUILD_IDS.includes(src.id) ? src.id : null, rep: {}, contract: null };
+  for (const id of GUILD_IDS) g.rep[id] = toInt(isObj(src.rep) ? src.rep[id] : 0, 0, 20000, 0);
+  const c = src.contract;
+  if (isObj(c) && typeof c.tpl === 'string' && KEY.test(c.tpl)) {
+    g.contract = { tpl: c.tpl, need: toInt(c.need, 1, 50, 5), progress: toInt(c.progress, 0, 50, 0), rep: toInt(c.rep, 0, 200, 10), gold: toInt(c.gold, 0, 5000, 0) };
+  }
+  return g;
+}
+function cleanClan(inc, st) {
+  const src = isObj(inc.clan) ? inc.clan : (isObj(st.clan) ? st.clan : null);
+  if (!src) return null;
+  const name = cleanStr(src.name, 16), tag = String(src.tag || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase();
+  if (name.length < 3 || tag.length < 2) return null;
+  return { name, tag, donated: toInt(src.donated, 0, 10000000, 0) };
+}
+
 function cleanWorld(inc, st, create, now, note) {
   const w = {};
   const stMap = KEY.test(String(st.map)) ? st.map : 'town';
@@ -218,6 +239,7 @@ function cleanWorld(inc, st, create, now, note) {
   const day = toInt(inc.day, 0, 1000000, toInt(st.day, 0, 1000000, undefined));
   if (day !== undefined) w.day = day;
   w.tracked = typeof inc.tracked === 'string' && KEY.test(inc.tracked) ? inc.tracked : null;
+  if (!create) { w.guild = cleanGuild(inc, st); w.clan = cleanClan(inc, st); }
   return w;
 }
 
@@ -471,6 +493,8 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   const world = { map: w.map, x: w.x, y: w.y, dir: w.dir, fog: w.fog, visitedMaps: w.visitedMaps, openedChests: w.openedChests,
     deadMonsters: w.deadMonsters, quests: w.quests, clock: w.clock, flags: w.flags, kills: w.kills, tracked: w.tracked };
   if (w.day !== undefined) world.day = w.day;
+  if (w.guild) world.guild = w.guild;
+  if (w.clan) world.clan = w.clan;
   const data = { account: row.username, charId: row.id, hero, world, settings: cleanSettings(inc.settings),
     _sg: { v: 1, t: now, ke: tKill, xe: tExp, ge: tGold } };
   if (enf) {

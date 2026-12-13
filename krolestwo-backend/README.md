@@ -100,6 +100,16 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
   potem uruchom `npm run extract-world`. Na istniejącej bazie wczytaj `db/06_world.sql`.
 - Maksymalna nagroda za pojedynczy quest (`QUEST_MAX` w `gamedata.js`) jest liczona automatycznie z questów w grze; quest na Tytana Pustkowi daje najwięcej.
 
+## Gildie i klan (Etap J)
+
+- **Mistrz Gildii** stoi w każdym mieście. Są 4 gildie (jedna naraz): *Bractwo Stali* (+3% obrażeń na rangę), *Krąg Arkanum* (+2% krytyka),
+  *Cienie Nocy* (−3% otrzymywanych obrażeń), *Liga Kupców* (−3% cen i +4% złota z potworów, tylko offline). Rangi (Nowicjusz → Arcymistrz) zależą od reputacji
+  zbieranej za zabójstwa, zlecenia gildii i darowizny; reputacja każdej gildii jest pamiętana osobno.
+- **Zlecenia gildii:** powtarzalne zadania „pokonaj N potworów” dobrane do poziomu postaci (reputacja, offline także złoto).
+- **Klan:** własny klan gracza (nazwa + tag widoczny przy imieniu), poziom 1–10 od darowizn złota, do +10% obrażeń zadawanych i −10% otrzymywanych.
+- Stan gildii i klanu leży w `world.guild` / `world.clan` zapisu; `saveGuard` ogranicza zakresy. **Klany wieloosobowe** (wspólna lista członków, czat klanu)
+  wymagałyby tabel i API na serwerze — obecny klan jest lokalny dla postaci.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie
