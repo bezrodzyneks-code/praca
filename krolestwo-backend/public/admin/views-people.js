@@ -129,8 +129,8 @@ KC.views.users = async (view) => {
       onSubmit: async (v) => {
         const r = await api('/users/' + u.id + '/reset-password', 'POST', { password: v.password });
         modal({ title: 'Hasło zresetowane', size: 'sm',
-          body: html`<p style="margin-top:0" class="dim">Nowe hasło dla <b>${u.username}</b> (pokazane tylko raz):</p><input value="${r.password}" readonly onfocus="this.select()" style="font-family:monospace;font-size:16px;text-align:center">`,
-          footer: html`<button class="btn gold" onclick="navigator.clipboard&&navigator.clipboard.writeText('${r.password}');toast('Skopiowano.','ok')">Kopiuj</button>` });
+          body: html`<p style="margin-top:0" class="dim">Nowe hasło dla <b>${u.username}</b> (pokazane tylko raz):</p><input value="${r.password}" readonly data-pw="${r.password}" onfocus="this.select()" style="font-family:monospace;font-size:16px;text-align:center">`,
+          footer: html`<button class="btn gold" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('.modal,[role=dialog],body').querySelector('[data-pw]').value);toast('Skopiowano.','ok')">Kopiuj</button>` });
       },
     }); },
     ban: (ds) => { const u = byId(ds.id); formModal({

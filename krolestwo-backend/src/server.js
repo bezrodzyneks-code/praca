@@ -489,7 +489,7 @@ app.post('/api/me', auth, limit(10, 15 * 60_000, (req) => 'me:' + req.user.id), 
     [req.user.id,
      typeof display_name === 'string' ? display_name.slice(0, 40) : null,
      typeof bio === 'string' ? bio.slice(0, 500) : null,
-     typeof avatar_url === 'string' ? avatar_url.slice(0, 500) : null]
+     typeof avatar_url === 'string' && /^https:\/\/[^\s"'<>]{1,480}$/i.test(avatar_url.trim()) ? avatar_url.trim() : (avatar_url === '' ? '' : null)]
   );
   res.json({ ok: true });
 }));
@@ -685,7 +685,7 @@ pruneSessions();
 setInterval(pruneSessions, 6 * 60 * 60 * 1000).unref();
 cfg.log('info', 'server', 'Serwer uruchomiony', { port: PORT });
 
-const HOST = process.env.HOST || '0.0.0.0'; // 0.0.0.0 = dostępny w całej sieci lokalnej
+const HOST = process.env.HOST || '127.0.0.1'; // domyślnie tylko ten komputer; 0.0.0.0 (HOST w .env) = dostępny w całej sieci
 server.listen(PORT, HOST, () => {
   console.log('⚔️  Królestwo Cieni — serwer działa');
   console.log(`   Na tym komputerze:      http://localhost:${PORT}`);
