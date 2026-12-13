@@ -146,7 +146,7 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 
 ## Struktura kodu klienta (Etap U)
 
-Klient to `public/index.html` (HTML i style) oraz 21 plików `public/js/NN-nazwa.js`, ładowanych zwykłymi `<script src>` w tej kolejności (zachowują wspólny zakres globalny jak wcześniej). Gra nadal działa po otwarciu samego `index.html` z dysku, ale folder `js/` musi leżeć obok. Narzędzia (`check-gamedata`, `extract-world`, `gen-maps`) czytają całość przez `scripts/lib/client.js`. Kolejny krok to stopniowe przechodzenie na klasy i obiekty, moduł po module.
+Klient to `public/index.html` (HTML i style) oraz 21 plików `public/js/NN-nazwa.js`, ładowanych zwykłymi `<script src>` w tej kolejności (zachowują wspólny zakres globalny jak wcześniej). Gra nadal działa po otwarciu samego `index.html` z dysku, ale folder `js/` musi leżeć obok. Narzędzia (`check-gamedata`, `extract-world`, `gen-maps`) czytają całość przez `scripts/lib/client.js`. Etap V: dźwięk, towarzysze/wierzchowce, rzemiosło i postęp (dzienne, osiągnięcia) mają własne pliki (`audio.js`, `companions.js`, `crafting.js`, `progress.js`). Dźwięk i towarzysze/wierzchowce/stajenny są już klasami (`AudioEngine`, `CompanionSystem`, `MountSystem`, `Stable`), a rzemiosło i postęp przeniesiono jeszcze jako funkcje. Kolejne moduły przejdą na klasy etapami.
 
 ## Ważne ograniczenia
 

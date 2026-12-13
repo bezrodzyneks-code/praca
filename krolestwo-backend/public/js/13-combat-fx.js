@@ -130,7 +130,7 @@ function renderWorld(){
     list.push({y:m.y, draw:()=>{ drawMonster(m); }});
   });
   if(NET.online) Object.values(NET.others).forEach(o=>{ list.push({y:o.y, draw:()=>drawOtherPlayer(o)}); });
-  if(PET) list.push({y:PET.y, draw:drawPet});
+  if(COMPANION.active) list.push({y:COMPANION.y, draw:()=>COMPANION.draw()});
   list.push({y:player.y, draw:()=>{ drawPlayer(); }});
   list.sort((a,b)=>a.y-b.y);
   list.forEach(e=>e.draw());
