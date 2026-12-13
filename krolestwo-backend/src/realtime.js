@@ -105,7 +105,7 @@ async function join(c, m) {
 
   Object.assign(c, {
     joined: true, accountId: user.id, charId, id: String(charId),
-    name: r.name, cls: CODE_TO_CLS[r.cls] || r.cls, level: r.level, atk: Number(r.atk) || 0,
+    name: r.name, cls: CODE_TO_CLS[r.cls] || r.cls, level: r.level, lvl: Number(r.level) || 0, atk: Number(r.atk) || 0,
     map: r.current_map, x: 0, y: 0, d: 'down', v: 0, a: 0, look: null, hadOthers: false, role: user.role,
     realm: { id: r.realm_id, name: r.rname, rules },
   });
@@ -160,7 +160,9 @@ function settleKill(c, id, r) {
   for (const p of r.rewards) {
     const o = [...clients].find((x) => x.charId === p.charId && x.realm.id === c.realm.id);
     if (!o) continue;
-    const exp = Math.round(p.exp * p.share), gold = Math.round(p.gold * p.share);
+    // mało EXP za potwory dużo słabsze od postaci, trochę więcej za silniejsze (poziom postaci znany z bazy/zapisu, nie od klienta)
+    const gap = o.lvl ? combat.expGapMul(o.lvl, r.lvl) : 1;
+    const exp = Math.max(1, Math.round(p.exp * p.share * gap)), gold = Math.round(p.gold * p.share);
     // drop dostaje tylko zabójca; przedmiot jest przyznany serwerowi (kredyt), klient dolosowuje tylko afiksy
     const drop = p.share === 1 ? combat.rollDrop(r.boss, r.elite, c.realm.rules.drop) : null;
     combat.credit(p.charId, r.tpl, exp, gold, c.realm.rules, drop ? [drop] : []);
@@ -169,7 +171,7 @@ function settleKill(c, id, r) {
 }
 
 function setStats(charId, st) {
-  for (const c of clients) if (c.charId === Number(charId) && st.atk > 0) c.atk = st.atk;
+  for (const c of clients) if (c.charId === Number(charId)) { if (st.atk > 0) c.atk = st.atk; if (st.lvl > 0) c.lvl = st.lvl; }
 }
 
 function handle(c, m) {

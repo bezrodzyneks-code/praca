@@ -289,6 +289,129 @@
    "exp": 1200,
    "gold": 900,
    "boss": true
+  },
+  "scorpion": {
+   "name": "Pustynny Skorpion",
+   "kind": "spider",
+   "lvl": 19,
+   "hp": 84,
+   "atk": 14,
+   "exp": 62,
+   "gold": 28
+  },
+  "dunebandit": {
+   "name": "Bandyta z Wydm",
+   "kind": "goblin",
+   "lvl": 20,
+   "hp": 88,
+   "atk": 15,
+   "exp": 66,
+   "gold": 30
+  },
+  "sandwraith": {
+   "name": "Widmo Piasków",
+   "kind": "ghost",
+   "lvl": 21,
+   "hp": 80,
+   "atk": 16,
+   "exp": 70,
+   "gold": 32
+  },
+  "sandgolem": {
+   "name": "Piaskowy Golem",
+   "kind": "orc",
+   "lvl": 21,
+   "hp": 330,
+   "atk": 22,
+   "exp": 280,
+   "gold": 150,
+   "elite": true
+  },
+  "pharaoh": {
+   "name": "Faraon Piasków",
+   "kind": "skeleton",
+   "lvl": 22,
+   "hp": 620,
+   "atk": 27,
+   "exp": 560,
+   "gold": 320,
+   "boss": true
+  },
+  "icewraith": {
+   "name": "Lodowe Widmo",
+   "kind": "ghost",
+   "lvl": 28,
+   "hp": 150,
+   "atk": 24,
+   "exp": 114,
+   "gold": 54
+  },
+  "frostgoblin": {
+   "name": "Mroźny Goblin",
+   "kind": "goblin",
+   "lvl": 29,
+   "hp": 158,
+   "atk": 25,
+   "exp": 118,
+   "gold": 56
+  },
+  "yeti": {
+   "name": "Yeti Cytadeli",
+   "kind": "orc",
+   "lvl": 30,
+   "hp": 560,
+   "atk": 32,
+   "exp": 450,
+   "gold": 240,
+   "elite": true
+  },
+  "frostqueen": {
+   "name": "Królowa Mrozu",
+   "kind": "dragon",
+   "lvl": 32,
+   "hp": 1100,
+   "atk": 40,
+   "exp": 900,
+   "gold": 520,
+   "boss": true
+  },
+  "lavaimp": {
+   "name": "Lawowy Diablik",
+   "kind": "demon",
+   "lvl": 38,
+   "hp": 240,
+   "atk": 38,
+   "exp": 178,
+   "gold": 84
+  },
+  "forgeguard": {
+   "name": "Strażnik Kuźni",
+   "kind": "skeleton",
+   "lvl": 40,
+   "hp": 290,
+   "atk": 41,
+   "exp": 198,
+   "gold": 94
+  },
+  "magmagolem": {
+   "name": "Magmowy Golem",
+   "kind": "orc",
+   "lvl": 41,
+   "hp": 720,
+   "atk": 49,
+   "exp": 540,
+   "gold": 270,
+   "elite": true
+  },
+  "forgelord": {
+   "name": "Pan Kuźni",
+   "kind": "demon",
+   "lvl": 42,
+   "hp": 1600,
+   "atk": 60,
+   "exp": 1150,
+   "gold": 720,
+   "boss": true
   }
  },
  "maps": {
@@ -1246,6 +1369,274 @@
     }
    ],
    "shops": {}
+  },
+  "dunes": {
+   "levelRange": [
+    18,
+    22
+   ],
+   "spawns": [
+    {
+     "id": "du_sc1",
+     "tpl": "scorpion",
+     "x": 8,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "du_sc2",
+     "tpl": "scorpion",
+     "x": 8,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "du_sc3",
+     "tpl": "scorpion",
+     "x": 15,
+     "y": 17,
+     "radius": 3
+    },
+    {
+     "id": "du_ban1",
+     "tpl": "dunebandit",
+     "x": 22,
+     "y": 6,
+     "radius": 3
+    },
+    {
+     "id": "du_ban2",
+     "tpl": "dunebandit",
+     "x": 16,
+     "y": 9,
+     "radius": 2
+    },
+    {
+     "id": "du_sw1",
+     "tpl": "sandwraith",
+     "x": 26,
+     "y": 8,
+     "radius": 3
+    },
+    {
+     "id": "du_gol1",
+     "tpl": "sandgolem",
+     "x": 24,
+     "y": 17,
+     "radius": 2
+    },
+    {
+     "id": "du_boss",
+     "tpl": "pharaoh",
+     "x": 25,
+     "y": 3,
+     "radius": 0
+    }
+   ],
+   "chests": [
+    {
+     "id": "du_chest1",
+     "x": 3,
+     "y": 3,
+     "loot": [
+      "helm2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "du_chest2",
+     "x": 27,
+     "y": 19,
+     "loot": [
+      "ring2",
+      "cloak1"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "karawaniarz": [
+     "potion1",
+     "potion2",
+     "helm2",
+     "boots2"
+    ]
+   }
+  },
+  "icecitadel": {
+   "levelRange": [
+    28,
+    32
+   ],
+   "spawns": [
+    {
+     "id": "ic_wr1",
+     "tpl": "icewraith",
+     "x": 9,
+     "y": 7,
+     "radius": 2
+    },
+    {
+     "id": "ic_wr2",
+     "tpl": "icewraith",
+     "x": 16,
+     "y": 7,
+     "radius": 2
+    },
+    {
+     "id": "ic_fg1",
+     "tpl": "frostgoblin",
+     "x": 9,
+     "y": 14,
+     "radius": 2
+    },
+    {
+     "id": "ic_fg2",
+     "tpl": "frostgoblin",
+     "x": 16,
+     "y": 14,
+     "radius": 2
+    },
+    {
+     "id": "ic_fg3",
+     "tpl": "frostgoblin",
+     "x": 3,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "ic_yeti",
+     "tpl": "yeti",
+     "x": 13,
+     "y": 10,
+     "radius": 2
+    },
+    {
+     "id": "ic_boss",
+     "tpl": "frostqueen",
+     "x": 13,
+     "y": 4,
+     "radius": 0
+    }
+   ],
+   "chests": [
+    {
+     "id": "ic_chest1",
+     "x": 22,
+     "y": 18,
+     "loot": [
+      "ring2",
+      "amulet1"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "ic_chest2",
+     "x": 13,
+     "y": 3,
+     "loot": [
+      "blade1",
+      "potion2"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {}
+  },
+  "forge": {
+   "levelRange": [
+    38,
+    42
+   ],
+   "spawns": [
+    {
+     "id": "fg_imp1",
+     "tpl": "lavaimp",
+     "x": 7,
+     "y": 5,
+     "radius": 3
+    },
+    {
+     "id": "fg_imp2",
+     "tpl": "lavaimp",
+     "x": 7,
+     "y": 15,
+     "radius": 3
+    },
+    {
+     "id": "fg_imp3",
+     "tpl": "lavaimp",
+     "x": 14,
+     "y": 3,
+     "radius": 2
+    },
+    {
+     "id": "fg_gd1",
+     "tpl": "forgeguard",
+     "x": 14,
+     "y": 16,
+     "radius": 3
+    },
+    {
+     "id": "fg_gd2",
+     "tpl": "forgeguard",
+     "x": 14,
+     "y": 10,
+     "radius": 2
+    },
+    {
+     "id": "fg_gol",
+     "tpl": "magmagolem",
+     "x": 22,
+     "y": 12,
+     "radius": 2
+    },
+    {
+     "id": "fg_boss",
+     "tpl": "forgelord",
+     "x": 23,
+     "y": 4,
+     "radius": 0
+    }
+   ],
+   "chests": [
+    {
+     "id": "fg_chest1",
+     "x": 2,
+     "y": 18,
+     "loot": [
+      "ring2",
+      "potion2"
+     ],
+     "epic": false,
+     "quest": null
+    },
+    {
+     "id": "fg_chest2",
+     "x": 25,
+     "y": 17,
+     "loot": [
+      "cloak1",
+      "blade1"
+     ],
+     "epic": true,
+     "quest": null
+    }
+   ],
+   "shops": {
+    "kowalognia": [
+     "sword2",
+     "armor2",
+     "helm2",
+     "boots2",
+     "blade1"
+    ]
+   }
   }
  },
  "quests": {
@@ -1282,6 +1673,27 @@
     "gold": 320,
     "exp": 480,
     "item": "helm2"
+   }
+  },
+  "q_dunes": {
+   "reward": {
+    "gold": 260,
+    "exp": 420,
+    "item": "helm2"
+   }
+  },
+  "q_ice": {
+   "reward": {
+    "gold": 480,
+    "exp": 820,
+    "item": "cloak1"
+   }
+  },
+  "q_forge": {
+   "reward": {
+    "gold": 1100,
+    "exp": 1900,
+    "item": "blade1"
    }
   },
   "q_shadowlord": {

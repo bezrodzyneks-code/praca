@@ -799,8 +799,31 @@ const MONSTER_DEFS = {
   shadowknight:{name:'Rycerz Cienia',      kind:'demon',   lvl:48, hp:520, atk:56, exp:340, gold:170, elite:true},
   voidking:   {name:'Cień Pradawny',       kind:'dragon',  lvl:50, hp:2600,atk:80, exp:2500,gold:1500,boss:true},
   shadowlord: {name:'Władca Cieni',         kind:'dragon',  lvl:50, hp:1400,atk:70, exp:1200,gold:900, boss:true},
+  // --- Wydmy Skorpionów (18-22)
+  scorpion:   {name:'Pustynny Skorpion',   kind:'spider',  lvl:19, hp:84,  atk:14, exp:62,  gold:28},
+  dunebandit: {name:'Bandyta z Wydm',      kind:'goblin',  lvl:20, hp:88,  atk:15, exp:66,  gold:30},
+  sandwraith: {name:'Widmo Piasków',       kind:'ghost',   lvl:21, hp:80,  atk:16, exp:70,  gold:32},
+  sandgolem:  {name:'Piaskowy Golem',      kind:'orc',     lvl:21, hp:330, atk:22, exp:280, gold:150, elite:true},
+  pharaoh:    {name:'Faraon Piasków',      kind:'skeleton',lvl:22, hp:620, atk:27, exp:560, gold:320, boss:true},
+  // --- Lodowa Cytadela (28-32)
+  icewraith:  {name:'Lodowe Widmo',        kind:'ghost',   lvl:28, hp:150, atk:24, exp:114, gold:54},
+  frostgoblin:{name:'Mroźny Goblin',       kind:'goblin',  lvl:29, hp:158, atk:25, exp:118, gold:56},
+  yeti:       {name:'Yeti Cytadeli',       kind:'orc',     lvl:30, hp:560, atk:32, exp:450, gold:240, elite:true},
+  frostqueen: {name:'Królowa Mrozu',       kind:'dragon',  lvl:32, hp:1100,atk:40, exp:900, gold:520, boss:true},
+  // --- Wulkaniczne Kuźnie (38-42)
+  lavaimp:    {name:'Lawowy Diablik',      kind:'demon',   lvl:38, hp:240, atk:38, exp:178, gold:84},
+  forgeguard: {name:'Strażnik Kuźni',      kind:'skeleton',lvl:40, hp:290, atk:41, exp:198, gold:94},
+  magmagolem: {name:'Magmowy Golem',       kind:'orc',     lvl:41, hp:720, atk:49, exp:540, gold:270, elite:true},
+  forgelord:  {name:'Pan Kuźni',           kind:'demon',   lvl:42, hp:1600,atk:60, exp:1150,gold:720, boss:true},
 };
 
+/* ---- balans trudności potworów (lustro: src/combat.js, stała BAL — zmieniaj w obu miejscach) ---- */
+const BAL={hpBase:3.6,hpSlope:0.03,atkBase:3.2,atkSlope:0.024,expMul:1.3};
+// na początku gry łagodniej (rampa: pierwsze poziomy), potem pełny mnożnik malejący z poziomem
+function balHpMul(lv){ return Math.min(Math.max(1.6,BAL.hpBase-BAL.hpSlope*lv),1.5+0.2*lv); }
+function balAtkMul(lv){ return Math.min(Math.max(1.4,BAL.atkBase-BAL.atkSlope*lv),1.4+0.18*lv); }
+// EXP zależny od różnicy poziomów: "szare" potwory dają mało, silniejsze trochę więcej (lustro: expGapMul w src/combat.js)
+function expGapMul(heroLvl,monLvl){ const d=monLvl-heroLvl; return d>=0?Math.min(1.5,1+0.05*d):Math.max(0.1,1+0.12*d); }
 function xpNeeded(lvl){ return Math.floor(40*Math.pow(1.35,lvl-1)); }
 
 function newHero(name,cls){
@@ -1682,7 +1705,7 @@ function fxLevelUp(lvl){
 }
 function nightFactor(){ const m=S&&S.world?Math.floor(S.world.clock)%1440:600; if(m<240||m>=1200) return 1; if(m<360) return 1-(m-240)/120; if(m>=1080) return (m-1080)/120; return 0; }
 function warmFactor(){ const m=S&&S.world?Math.floor(S.world.clock)%1440:600; if(m>=1020&&m<1200) return 1-Math.abs(m-1110)/90; if(m>=300&&m<420) return 1-Math.abs(m-360)/60; return 0; }
-const AMBIENT_TINT={forest:'rgba(20,60,25,.13)',swamp:'rgba(40,80,30,.20)',cemetery:'rgba(40,40,80,.17)',grove:'rgba(70,20,90,.16)',mountains:'rgba(180,215,255,.09)',demonlands:'rgba(140,25,0,.18)',fortress:'rgba(50,25,70,.15)',shadowrealm:'rgba(70,0,110,.22)',crypt:'rgba(15,15,45,.12)',cave:'rgba(15,10,40,.10)',mine:'rgba(40,25,10,.10)',hut:'rgba(60,30,10,.10)',farm:'rgba(255,220,120,.05)',town:'rgba(255,230,170,.04)',ruins:'rgba(90,80,60,.07)'};
+const AMBIENT_TINT={dunes:'rgba(230,170,60,.10)',icecitadel:'rgba(150,200,255,.11)',forge:'rgba(200,60,10,.16)',forest:'rgba(20,60,25,.13)',swamp:'rgba(40,80,30,.20)',cemetery:'rgba(40,40,80,.17)',grove:'rgba(70,20,90,.16)',mountains:'rgba(180,215,255,.09)',demonlands:'rgba(140,25,0,.18)',fortress:'rgba(50,25,70,.15)',shadowrealm:'rgba(70,0,110,.22)',crypt:'rgba(15,15,45,.12)',cave:'rgba(15,10,40,.10)',mine:'rgba(40,25,10,.10)',hut:'rgba(60,30,10,.10)',farm:'rgba(255,220,120,.05)',town:'rgba(255,230,170,.04)',ruins:'rgba(90,80,60,.07)'};
 function viewRect(){
   const cw=canvas.width/devicePixelRatio, ch=canvas.height/devicePixelRatio, z=camera.zoom;
   return {x0:camera.x-cw/2/z, y0:camera.y-ch/2/z, x1:camera.x+cw/2/z, y1:camera.y+ch/2/z};
@@ -1699,9 +1722,9 @@ function emitAmbient(dt){
   else if(a==='grove'){ if(roll(2.2)) spawn('firefly',{life:7,size:1.8,ph:Math.random()*6,col:'#c88aff'}); if(roll(.35)) spawn('mist',{vx:6,vy:0,life:12,size:50+Math.random()*30,col:'160,110,200'}); }
   else if(a==='swamp'){ if(roll(.55)) spawn('mist',{vx:5,vy:0,life:12,size:50+Math.random()*30,col:'130,170,120'}); if(roll(1.2)) spawn('bubble',{vx:0,vy:-8,life:2.4,size:2+Math.random()*2}); if(roll(1+night*2)) spawn('firefly',{life:6,size:1.5,ph:Math.random()*6,col:'#9affb0'}); }
   else if(a==='cemetery'){ if(roll(.5)) spawn('mist',{vx:4,vy:0,life:14,size:56+Math.random()*30,col:'150,160,200'}); if(roll(.5)) spawn('mote',{vx:3,vy:-4,life:6,size:1.4,col:'#b8c4ff'}); }
-  else if(a==='crypt'||a==='cave'||a==='mine'||a==='ruins'){ if(roll(1.6)) spawn('mote',{vx:(Math.random()-.5)*5,vy:-3,life:6,size:1.2,col:'#d8d0c0'}); }
-  else if(a==='mountains'){ if(roll(15)) spawn('snow',{vx:-14+Math.random()*10,vy:34+Math.random()*26,life:7,size:1.2+Math.random()*1.4}); }
-  else if(a==='demonlands'){ if(roll(9)) spawn('ember',{vx:(Math.random()-.5)*12,vy:-18-Math.random()*20,life:3.4,size:1.5+Math.random()*1.4,col:'#ff8a2a'}); }
+  else if(a==='crypt'||a==='cave'||a==='mine'||a==='ruins'||a==='dunes'){ if(roll(1.6)) spawn('mote',{vx:(Math.random()-.5)*5,vy:-3,life:6,size:1.2,col:'#d8d0c0'}); }
+  else if(a==='mountains'||a==='icecitadel'){ if(roll(15)) spawn('snow',{vx:-14+Math.random()*10,vy:34+Math.random()*26,life:7,size:1.2+Math.random()*1.4}); }
+  else if(a==='demonlands'||a==='forge'){ if(roll(9)) spawn('ember',{vx:(Math.random()-.5)*12,vy:-18-Math.random()*20,life:3.4,size:1.5+Math.random()*1.4,col:'#ff8a2a'}); }
   else if(a==='fortress'){ if(roll(1.4)) spawn('ember',{vx:(Math.random()-.5)*8,vy:-12,life:3.4,size:1.4,col:'#b88aff'}); if(roll(1)) spawn('mote',{vx:3,vy:-3,life:6,size:1.2,col:'#c8b8ff'}); }
   else if(a==='shadowrealm'){ if(roll(6)) spawn('ember',{vx:(Math.random()-.5)*10,vy:-16-Math.random()*14,life:4,size:1.6,col:'#b050ff'}); if(roll(.5)) spawn('mist',{vx:6,vy:0,life:12,size:60+Math.random()*30,col:'110,40,170'}); }
   else if(a==='farm'||a==='town'){ if(roll(.9)) spawn('mote',{vx:6+Math.random()*6,vy:-2,life:7,size:1.2,col:'#fff2b8'}); if(a==='farm'&&roll(.6)) spawn('leaf',{vx:12,vy:12,life:6,size:2.4,rot:Math.random()*6,col:'#b0a040'}); }
@@ -2011,6 +2034,7 @@ const WORLD_MAPS={}; // id -> map def
   scatterObjects(objects,rngFor('ruins-wall'),1,1,w-2,h-2,'wall',24,(x,y)=>ground[y][x]!=='stone'||(x>6&&x<24&&y>6&&y<17));
   scatterObjects(objects,rngFor('ruins-rock'),1,1,w-2,h-2,'rock',10,(x,y)=>objects.some(o=>o.x===x&&o.y===y));
   objects.push({x:14,y:11,type:'statue'});
+  for(let i=objects.length-1;i>=0;i--){ if(objects[i].x<=3&&objects[i].y>=8&&objects[i].y<=13) objects.splice(i,1); }
   WORLD_MAPS.ruins={
     id:'ruins', name:'Zapomniane Ruiny', levelRange:[21,25], width:w, height:h, ground, objects,
     ambient:'ruins',
@@ -2026,6 +2050,7 @@ const WORLD_MAPS={}; // id -> map def
       {x:12,y:21,w:5,h:1,targetMap:'cemetery',spawnX:14,spawnY:1,label:'Cmentarzysko'},
       {x:12,y:0,w:5,h:1,targetMap:'mountains',spawnX:14,spawnY:19,label:'Góry'},
       {x:29,y:10,w:1,h:3,targetMap:'mine',spawnX:2,spawnY:10,label:'Opuszczona Kopalnia'},
+      {x:0,y:9,w:1,h:4,targetMap:'dunes',spawnX:28,spawnY:11,label:'Wydmy Skorpionów'},
     ],
     spawn:{x:14,y:14},
   };
@@ -2040,6 +2065,7 @@ const WORLD_MAPS={}; // id -> map def
   pathLine(ground,14,11,29,11,'dirt',3);
   const objects=[];
   scatterObjects(objects,rngFor('mtn-rock'),1,1,w-2,h-2,'rock',36,(x,y)=>Math.abs(x-14)<2&&y>0||Math.abs(y-11)<2&&x>13);
+  for(let i=objects.length-1;i>=0;i--){ if(objects[i].x<=3&&objects[i].y>=8&&objects[i].y<=13) objects.splice(i,1); }
   WORLD_MAPS.mountains={
     id:'mountains', name:'Mroźne Szczyty', levelRange:[26,30], width:w, height:h, ground, objects,
     ambient:'mountains',
@@ -2054,6 +2080,7 @@ const WORLD_MAPS={}; // id -> map def
       {x:12,y:21,w:5,h:1,targetMap:'ruins',spawnX:14,spawnY:1,label:'Ruiny'},
       {x:12,y:0,w:5,h:1,targetMap:'demonlands',spawnX:14,spawnY:19,label:'Ziemie Demonów'},
       {x:29,y:9,w:1,h:4,targetMap:'cave',spawnX:1,spawnY:8,label:'Jaskinia'},
+      {x:0,y:9,w:1,h:4,targetMap:'icecitadel',spawnX:24,spawnY:10,label:'Lodowa Cytadela'},
     ],
     spawn:{x:14,y:14},
   };
@@ -2090,6 +2117,7 @@ const WORLD_MAPS={}; // id -> map def
   const objects=[];
   scatterObjects(objects,rngFor('dl-rock'),1,1,w-2,h-2,'rock',18,(x,y)=>ground[y][x]==='lava');
   objects.push({x:14,y:9,type:'altar'}); objects.push({x:10,y:9,type:'crystal'}); objects.push({x:18,y:9,type:'crystal'});
+  for(let i=objects.length-1;i>=0;i--){ if(objects[i].x>=24&&objects[i].y>=7&&objects[i].y<=12) objects.splice(i,1); }
   WORLD_MAPS.demonlands={
     id:'demonlands', name:'Ziemie Demonów', levelRange:[36,40], width:w, height:h, ground, objects,
     ambient:'demonlands',
@@ -2103,6 +2131,7 @@ const WORLD_MAPS={}; // id -> map def
     portals:[
       {x:12,y:19,w:5,h:1,targetMap:'mountains',spawnX:14,spawnY:1,label:'Góry'},
       {x:12,y:0,w:5,h:1,targetMap:'fortress',spawnX:14,spawnY:19,label:'Twierdza Cieni'},
+      {x:27,y:8,w:1,h:4,targetMap:'forge',spawnX:1,spawnY:10,label:'Wulkaniczne Kuźnie'},
     ],
     spawn:{x:14,y:14},
   };
@@ -2296,7 +2325,96 @@ const WORLD_MAPS={}; // id -> map def
   };
 })();
 
-const MAP_ORDER=['town','farm','cemetery','crypt','forest','grove','swamp','witchhut','ruins','mine','mountains','cave','demonlands','fortress','shadowrealm'];
+/* ---------------- DUNES (lvl 18-22) ---------------- */
+(function(){
+  const w=30,h=22;
+  const ground=makeGround(w,h,'sand');
+  pathLine(ground,0,11,29,11,'path',3);
+  fillRect(ground,13,2,6,4,'water'); fillRect(ground,12,1,8,6,'grass'); fillRect(ground,13,2,6,4,'water');
+  fillRect(ground,20,14,8,6,'stone'); fillRect(ground,2,15,5,4,'dirt');
+  const objects=[];
+  [[21,15],[26,15],[21,18],[26,18]].forEach(([x,y])=>objects.push({x,y,type:'column'}));
+  objects.push({x:23,y:16,type:'statue'}); objects.push({x:7,y:8,type:'torch'});
+  scatterObjects(objects,rngFor('dunes-rock'),1,1,w-2,h-2,'rock',16,(x,y)=>Math.abs(y-11)<2||ground[y][x]==='water'||ground[y][x]==='stone'||(x>=12&&x<=20&&y<=7));
+  scatterObjects(objects,rngFor('dunes-rubble'),1,1,w-2,h-2,'rubble',14,(x,y)=>Math.abs(y-11)<2||ground[y][x]==='water'||objects.some(o=>o.x===x&&o.y===y));
+  [[15,17],[22,6],[8,5],[8,17],[16,9],[26,8],[24,17],[25,3],[4,9],[3,3],[27,19]].forEach(([x,y])=>{ for(let i=objects.length-1;i>=0;i--){ if(objects[i].x===x&&objects[i].y===y&&objects[i].type==='rubble') objects.splice(i,1); } });
+  WORLD_MAPS.dunes={
+    id:'dunes', name:'Wydmy Skorpionów', levelRange:[18,22], width:w, height:h, ground, objects,
+    ambient:'dunes',
+    npcs:[{id:'karawaniarz', name:'Karawaniarz Hassan', x:4,y:9, role:'alchemist', color:'#a8742c',
+      lines:['Skorpiony rozpędzają moje wielbłądy. Pomóż, a hojnie zapłacę.'], shop:['potion1','potion2','helm2','boots2'], quest:'q_dunes'}],
+    monsterSpawns:[
+      {id:'du_sc1',tpl:'scorpion',x:8,y:5,radius:3},{id:'du_sc2',tpl:'scorpion',x:8,y:17,radius:3},{id:'du_sc3',tpl:'scorpion',x:15,y:17,radius:3},
+      {id:'du_ban1',tpl:'dunebandit',x:22,y:6,radius:3},{id:'du_ban2',tpl:'dunebandit',x:16,y:9,radius:2},
+      {id:'du_sw1',tpl:'sandwraith',x:26,y:8,radius:3},
+      {id:'du_gol1',tpl:'sandgolem',x:24,y:17,radius:2},
+      {id:'du_boss',tpl:'pharaoh',x:25,y:3,radius:0, boss:true},
+    ],
+    chests:[{id:'du_chest1',x:3,y:3,loot:['helm2','potion2']},{id:'du_chest2',x:27,y:19,loot:['ring2','cloak1'], epic:true}],
+    portals:[{x:29,y:9,w:1,h:4,targetMap:'ruins',spawnX:1,spawnY:11,label:'Zapomniane Ruiny'}],
+    spawn:{x:27,y:11},
+  };
+})();
+
+/* ---------------- ICE CITADEL (lvl 28-32) ---------------- */
+(function(){
+  const w=26,h=22;
+  const ground=makeGround(w,h,'snow');
+  fillRect(ground,6,2,14,15,'stone'); fillRect(ground,2,15,5,5,'water'); pathLine(ground,25,10,12,10,'stone',3);
+  const objects=[];
+  for(let x=6;x<20;x++){ if(x<11||x>14) objects.push({x,y:16,type:'wall'}); }
+  for(let y=2;y<16;y++){ if(y<8||y>12){ objects.push({x:6,y,type:'wall'}); objects.push({x:19,y,type:'wall'}); } }
+  for(let x=6;x<20;x++) objects.push({x,y:2,type:'wall'});
+  [[9,5],[16,5],[9,13],[16,13]].forEach(([x,y])=>objects.push({x,y,type:'column'}));
+  [[13,6],[13,14]].forEach(([x,y])=>objects.push({x,y,type:'crystal'}));
+  [[8,9],[8,11],[18,9],[18,11]].forEach(([x,y])=>objects.push({x,y,type:'torch'}));
+  scatterObjects(objects,rngFor('ice-rock'),1,1,w-2,h-2,'rock',14,(x,y)=>(x>=5&&x<=20&&y>=1&&y<=17)||ground[y][x]==='water'||Math.abs(y-10)<2);
+  WORLD_MAPS.icecitadel={
+    id:'icecitadel', name:'Lodowa Cytadela', levelRange:[28,32], width:w, height:h, ground, objects,
+    ambient:'icecitadel', darkness:0.2,
+    npcs:[{id:'lowca', name:'Łowca Skarbów Ragnar', x:22,y:12, role:'quest', color:'#6a8aa8',
+      lines:['Mróz zamienia dusze w widma. Ktoś musi je rozproszyć.'], quest:'q_ice'}],
+    monsterSpawns:[
+      {id:'ic_wr1',tpl:'icewraith',x:9,y:7,radius:2},{id:'ic_wr2',tpl:'icewraith',x:16,y:7,radius:2},
+      {id:'ic_fg1',tpl:'frostgoblin',x:9,y:14,radius:2},{id:'ic_fg2',tpl:'frostgoblin',x:16,y:14,radius:2},
+      {id:'ic_fg3',tpl:'frostgoblin',x:3,y:5,radius:3},
+      {id:'ic_yeti',tpl:'yeti',x:13,y:10,radius:2},
+      {id:'ic_boss',tpl:'frostqueen',x:13,y:4,radius:0, boss:true},
+    ],
+    chests:[{id:'ic_chest1',x:22,y:18,loot:['ring2','amulet1']},{id:'ic_chest2',x:13,y:3,loot:['blade1','potion2'], epic:true}],
+    portals:[{x:25,y:9,w:1,h:4,targetMap:'mountains',spawnX:1,spawnY:11,label:'Mroźne Szczyty'}],
+    spawn:{x:23,y:10},
+  };
+})();
+
+/* ---------------- FORGE (lvl 38-42) ---------------- */
+(function(){
+  const w=28,h=20;
+  const ground=makeGround(w,h,'ash');
+  fillRect(ground,10,0,2,6,'lava'); fillRect(ground,10,14,2,6,'lava'); fillRect(ground,17,6,2,8,'lava'); fillRect(ground,3,2,3,3,'lava'); fillRect(ground,3,15,3,3,'lava');
+  pathLine(ground,0,10,27,10,'stone',3); fillRect(ground,20,1,7,6,'stone');
+  const objects=[];
+  [[22,2],[25,2],[22,5],[25,5]].forEach(([x,y])=>objects.push({x,y,type:'column'}));
+  objects.push({x:23,y:3,type:'altar'}); objects.push({x:6,y:8,type:'torch'}); objects.push({x:6,y:12,type:'torch'});
+  scatterObjects(objects,rngFor('forge-rock'),1,1,w-2,h-2,'rock',16,(x,y)=>Math.abs(y-10)<2||ground[y][x]==='lava'||(x>=20&&y<=6)||objects.some(o=>o.x===x&&o.y===y));
+  WORLD_MAPS.forge={
+    id:'forge', name:'Wulkaniczne Kuźnie', levelRange:[38,42], width:w, height:h, ground, objects,
+    ambient:'forge',
+    npcs:[{id:'kowalognia', name:'Kowal Ognia Brakk', x:3,y:8, role:'blacksmith', color:'#c25a1a',
+      lines:['Pan Kuźni zniszczył mój piec. Przynieś mi jego głowę.'], shop:['sword2','armor2','helm2','boots2','blade1'], quest:'q_forge'}],
+    monsterSpawns:[
+      {id:'fg_imp1',tpl:'lavaimp',x:7,y:5,radius:3},{id:'fg_imp2',tpl:'lavaimp',x:7,y:15,radius:3},{id:'fg_imp3',tpl:'lavaimp',x:14,y:3,radius:2},
+      {id:'fg_gd1',tpl:'forgeguard',x:14,y:16,radius:3},{id:'fg_gd2',tpl:'forgeguard',x:14,y:10,radius:2},
+      {id:'fg_gol',tpl:'magmagolem',x:22,y:12,radius:2},
+      {id:'fg_boss',tpl:'forgelord',x:23,y:4,radius:0, boss:true},
+    ],
+    chests:[{id:'fg_chest1',x:2,y:18,loot:['ring2','potion2']},{id:'fg_chest2',x:25,y:17,loot:['cloak1','blade1'], epic:true}],
+    portals:[{x:0,y:8,w:1,h:4,targetMap:'demonlands',spawnX:26,spawnY:10,label:'Ziemie Demonów'}],
+    spawn:{x:2,y:10},
+  };
+})();
+
+const MAP_ORDER=['town','farm','cemetery','crypt','forest','grove','swamp','witchhut','ruins','dunes','mine','mountains','icecitadel','cave','demonlands','forge','fortress','shadowrealm'];
 
 
 /* ---------- extra decoration (stalls, banners, campfires, minecarts ...) ---------- */
@@ -2373,6 +2491,12 @@ const QUESTS={
     type:'kill', targetKinds:['bogwraith','ghost'], count:4, reward:{gold:160,exp:220,item:'amulet1'}},
   q_mine:{id:'q_mine', giver:'gornik', name:'Orkowie w Sztolniach', desc:'Pokonaj 5 orków kopaczy w Opuszczonej Kopalni.',
     type:'kill', targetKinds:['mineorc'], count:5, reward:{gold:320,exp:480,item:'helm2'}},
+  q_dunes:{id:'q_dunes', giver:'karawaniarz', name:'Żądła Pustyni', desc:'Pokonaj 5 pustynnych skorpionów na Wydmach Skorpionów.',
+    type:'kill', targetKinds:['scorpion'], count:5, reward:{gold:260,exp:420,item:'helm2'}},
+  q_ice:{id:'q_ice', giver:'lowca', name:'Lodowe Widma', desc:'Pokonaj 5 lodowych widm w Lodowej Cytadeli.',
+    type:'kill', targetKinds:['icewraith'], count:5, reward:{gold:480,exp:820,item:'cloak1'}},
+  q_forge:{id:'q_forge', giver:'kowalognia', name:'Serce Kuźni', desc:'Pokonaj Pana Kuźni w Wulkanicznych Kuźniach.',
+    type:'boss', monsterId:'fg_boss', count:1, reward:{gold:1100,exp:1900,item:'blade1'}},
   q_shadowlord:{id:'q_shadowlord', giver:'straznik', name:'Władca Cieni', desc:'Wkrocz do Twierdzy Cieni i pokonaj Władcę Cieni.',
     type:'boss', monsterId:'ft_boss', count:1, reward:{gold:900,exp:1200,item:'cloak1'}},
 };
@@ -2436,9 +2560,9 @@ function spawnMonsterRuntime(mapId,spawnDef){
   }
   const zr=WORLD_MAPS[mapId].levelRange, mid=(zr[0]+zr[1])/2, hv=hash2(spawnDef.x,spawnDef.y,5);
   let lv=tpl.lvl; if(!isBoss&&tpl.lvl<mid-1) lv=Math.round(mid-1+hv*2);
-  const k=1+(lv-tpl.lvl)*0.1;
-  const sdef=lv===tpl.lvl?tpl:{...tpl,lvl:lv,hp:Math.round(tpl.hp*k),atk:Math.round(tpl.atk*k),exp:Math.round(tpl.exp*k),gold:Math.round(tpl.gold*k)};
-  const affixes=['swift','armored','vampiric','explosive','frenzied'];
+  const k=lv===tpl.lvl?1:1+(lv-tpl.lvl)*0.1, roleAtk=isBoss?0.8:(tpl.elite?0.9:1);
+  const sdef={...tpl,lvl:lv,hp:Math.round(tpl.hp*k*balHpMul(lv)),atk:Math.round(tpl.atk*k*balAtkMul(lv)*roleAtk),exp:Math.round(tpl.exp*k*BAL.expMul),gold:Math.round(tpl.gold*k)};
+  const affixes=['swift','armored','vampiric','explosive','frenzied','thorny','chilling'];
   return {
     id:spawnDef.id, tpl:spawnDef.tpl, def:sdef,
     x:spawnDef.x, y:spawnDef.y, homeX:spawnDef.x, homeY:spawnDef.y,
@@ -2446,7 +2570,7 @@ function spawnMonsterRuntime(mapId,spawnDef){
     state:'idle', moveT:0, dead:false, curHp:sdef.hp, respawnMs,
     elite:tpl.elite, boss:tpl.boss, nightOnly:tpl.nightOnly,
     status:{stun:0,slow:0,burn:null,poison:null}, cdT:0,
-    affix:(tpl.elite&&!isBoss)?affixes[Math.floor(hv*5)%5]:null,
+    affix:(tpl.elite&&!isBoss)?affixes[Math.floor(hv*affixes.length)%affixes.length]:null,
   };
 }
 function loadMapMonsters(mapId){
@@ -3513,7 +3637,7 @@ function finishInstance(cleared){
    telegraphed monster attacks, elite affixes, statuses, death & respawn
    ============================================================ */
 const BASIC_ATTACK={ Wojownik:{range:1.8,arc:2.0,cd:.5,mult:1.0}, Mag:{ranged:true,cd:.55,mult:1.0,speed:10}, 'Łotr':{range:1.5,arc:1.7,cd:.3,mult:.85} };
-const AFFIX_LABEL={swift:'Szybki',armored:'Opancerzony',vampiric:'Wampiryczny',explosive:'Wybuchowy',frenzied:'Szalony'};
+const AFFIX_LABEL={swift:'Szybki',armored:'Opancerzony',vampiric:'Wampiryczny',explosive:'Wybuchowy',frenzied:'Szalony',thorny:'Cierniowy',chilling:'Mroźny'};
 const MON_ATK={
   rat:{k:'melee',range:1.3,wind:.45,cd:1.3,dmg:1,spd:1.9,arc:2.2},
   goblin:{k:'melee',range:1.35,wind:.5,cd:1.4,dmg:1,spd:1.7,arc:2.0},
@@ -3571,7 +3695,9 @@ function aggro(m){
 }
 function hitMonster(m,res,o){
   o=o||{}; if(m.dead) return;
-  let dmg=res.dmg; if(m.affix==='armored') dmg=Math.max(1,Math.round(dmg*0.7)); if(m.status&&m.status.mark) dmg=Math.round(dmg*(1+m.status.mark.amp));
+  let dmg=res.dmg; const gapDn=Math.max(0,(m.def.lvl||0)-S.hero.lvl-2); if(gapDn>0){ dmg=Math.max(1,Math.round(dmg*Math.max(0.35,1-gapDn*0.05))); if(!m.gapHint){ m.gapHint=true; addFloater(m.x,m.y-1.2,'Zbyt silny przeciwnik!','#ff9a6a',false); } }
+  if(m.affix==='armored') dmg=Math.max(1,Math.round(dmg*0.7)); if(m.status&&m.status.mark) dmg=Math.round(dmg*(1+m.status.mark.amp));
+  if(m.affix==='thorny'&&S.hero.hp>1){ const rd=Math.max(1,Math.round(dmg*0.12)); S.hero.hp=Math.max(1,S.hero.hp-rd); addFloater(player.x,player.y-.5,'-'+rd,'#8aff6a',false); }
   m.curHp-=dmg; m.hitFlashT=.25; player.combatT=6; if(typeof netMonsterDamage==='function') netMonsterDamage(m,dmg);
   const kb=(o.kb!=null?o.kb:0.35)*(m.boss?0.15:1);
   if(kb>0){ const a=Math.atan2(m.y-player.y,m.x-player.x); knock(m,Math.cos(a)*kb,Math.sin(a)*kb); }
@@ -3602,7 +3728,7 @@ function killMonster(m){
 }
 function netSrv(){ return typeof NET!=='undefined'&&NET.online&&NET.connected&&NET.combat==='enforce'; } // serwer sam przyznaje nagrody za walkę
 function resolveKill(mr){
-  const tpl=mr.def; if(!netSrv()){ gainExp(tpl.exp); S.hero.gold+=Math.round(tpl.gold*goldMul()); }
+  const tpl=mr.def; if(!netSrv()){ gainExp(Math.max(1,Math.round(tpl.exp*expGapMul(S.hero.lvl,tpl.lvl)))); S.hero.gold+=Math.round(tpl.gold*goldMul()); }
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
   const drop=netSrv()?null:randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1))); // online: drop losuje serwer (wiadomość 'reward')
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
@@ -3611,7 +3737,7 @@ function resolveKill(mr){
   if(!netSrv()) S.world.kills[mr.tpl]=(S.world.kills[mr.tpl]||0)+1;
   if(mr.boss){ S.world.flags[mr.id]=true; toast('Boss pokonany! Zapieczętowane przejścia mogą się otworzyć.'); }
   checkAllKillQuestsOnMonsterDeath(mr.tpl);
-  if(mr.boss) progressQuest('q_shadowlord','boss',mr.id);
+  if(mr.boss) Object.keys(QUESTS).forEach(qid=>{ if(QUESTS[qid].type==='boss') progressQuest(qid,'boss',mr.id); });
   return {exp:tpl.exp,gold:tpl.gold,drop:drop};
 }
 
@@ -3678,7 +3804,8 @@ function updateProjectiles(dt){
 function damagePlayer(raw,src,o){
   o=o||{}; if(player.dead) return false;
   if(player.buffs.inv>0){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
-  let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)-pDef()*0.5));
+  const mlv=(src&&src.def&&src.def.lvl)||S.hero.lvl, pd=pDef(), mit=Math.min(0.6,pd/(pd+5*mlv+25)), gapUp=1+Math.min(1,Math.max(0,mlv-S.hero.lvl-2)*0.06);
+  let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)*(1-mit)*gapUp));
   if(player.buffs.shield>0&&player.buffs.shieldAmt>0){ const ab=Math.min(player.buffs.shieldAmt,dmg); player.buffs.shieldAmt-=ab; dmg-=ab; addFloater(player.x,player.y-.9,'Tarcza -'+ab,'#8fd0ff',false); if(player.buffs.shieldAmt<=0) player.buffs.shield=0;
     if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
   if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2); }
@@ -3699,11 +3826,12 @@ function playerDie(src){
 }
 function respawnPlayer(){
   const lost=Math.floor(S.hero.gold*((typeof NET!=='undefined'&&NET.rules&&NET.rules.death!=null)?NET.rules.death:0.1)); S.hero.gold-=lost;
+  const lostXp=Math.floor(S.hero.exp*0.25); S.hero.exp-=lostXp;
   S.hero.hp=Math.max(1,Math.round(S.hero.maxHp*.5)); S.hero.mp=S.hero.maxMp;
   player.status={burn:null,poison:null,slow:0}; player.buffs={atk:0,def:0,shield:0,shieldAmt:0,poison:0,inv:1.2}; player.dead=false; player.dash=null;
   const ts=WORLD_MAPS.town.spawn; enterMap('town',ts.x,ts.y);
   const el=document.getElementById('death-overlay'); if(el) el.classList.remove('show');
-  toast('Odradzasz się w mieście. Straciłeś '+lost+' zł.'); save();
+  toast('Odradzasz się w mieście. Straciłeś '+lost+' zł'+(lostXp?' i '+lostXp+' EXP':'')+'.'); save();
 }
 
 /* ---------------- monster AI (action mode) ---------------- */
@@ -3767,7 +3895,7 @@ function strike(m){
   const px=m.x*TILE+16, py=m.y*TILE+16;
   if(P.k==='melee'){
     const dx=player.x-m.x, dy=player.y-m.y, d=Math.hypot(dx,dy);
-    if(d<=P.range+0.3&&(d<0.8||angDiff(Math.atan2(dy,dx),m.atkAng)<=P.arc/2)) damagePlayer(base,m,{drain:P.drain,slow:P.slow});
+    if(d<=P.range+0.3&&(d<0.8||angDiff(Math.atan2(dy,dx),m.atkAng)<=P.arc/2)) damagePlayer(base,m,{drain:P.drain,slow:P.slow||m.affix==='chilling'});
     for(let i=0;i<8;i++){ const a=m.atkAng+(Math.random()-.5)*P.arc, sp=60+Math.random()*60; pEmit({type:'spark',x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:0,life:.2,size:1.6,col:'#ffd0c0'}); }
   } else if(P.k==='lunge'){ m.dash={vx:Math.cos(m.atkAng)*8.5,vy:Math.sin(m.atkAng)*8.5,t:.3,hit:false,base:base}; }
   else if(P.k==='slam'){
@@ -4682,6 +4810,7 @@ const MAP_NODES={
   ruins:{x:60,y:60}, mine:{x:88,y:60},
   mountains:{x:60,y:46}, cave:{x:88,y:46},
   demonlands:{x:60,y:32}, fortress:{x:60,y:18}, shadowrealm:{x:60,y:5},
+  dunes:{x:34,y:60}, icecitadel:{x:34,y:46}, forge:{x:88,y:32},
 };
 let mapSel=null, questTab='active';
 
@@ -5164,7 +5293,7 @@ function netRemoteKill(id,by,silent){
   if(contributed&&!silent){
     const exp=Math.round(m.def.exp*0.6*(NET.rules.xp||1)), gold=Math.round(m.def.gold*0.6*goldMul());
     gainExp(Math.round(m.def.exp*0.6)); S.hero.gold+=gold; S.world.kills[m.tpl]=(S.world.kills[m.tpl]||0)+1;
-    if(m.boss){ S.world.flags[m.id]=true; progressQuest('q_shadowlord','boss',m.id); }
+    if(m.boss){ S.world.flags[m.id]=true; Object.keys(QUESTS).forEach(qid=>{ if(QUESTS[qid].type==='boss') progressQuest(qid,'boss',m.id); }); }
     checkAllKillQuestsOnMonsterDeath(m.tpl);
     addFloater(m.x,m.y-1.3,'+'+exp+' EXP (współpraca)','#7fd0ff',false); toast((by||'Gracz')+' pokonał '+m.def.name+' — dostajesz udział w nagrodzie!');
     addHistory('Wspólnie pokonano: '+m.def.name); renderTopHud(); save();

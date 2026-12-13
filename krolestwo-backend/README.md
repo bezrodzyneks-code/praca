@@ -26,6 +26,8 @@ createdb krolestwo
 psql -d krolestwo -f db/01_schema.sql
 psql -d krolestwo -f db/02_seed.sql
 psql -d krolestwo -f db/03_migration.sql
+psql -d krolestwo -f db/04_admin.sql
+psql -d krolestwo -f db/05_content.sql
 ```
 i ustaw `DATABASE_URL` w `.env`.
 
@@ -71,6 +73,19 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - Czego to jeszcze NIE obejmuje: ruch/AI potworów i obrażenia gracza w świecie liczy klient; afiksy i poziom ulepszenia (kowal) losuje klient
   (ograniczone zakresami w `saveGuard`); kredyty i wydatki trzymane są w pamięci procesu, więc po restarcie serwera niezapisane jeszcze
   zakupy/nagrody przepadają (klient zapisuje grę zaraz po każdej transakcji). Warunki ukończenia questów i otwarcia skrzyń (np. odległość) nie są weryfikowane — to jednorazowe nagrody.
+
+## Trudność i nowa zawartość (Etap H)
+
+- **Potwory są ok. 3× wytrzymalsze i ok. 3× groźniejsze** niż wcześniej (mnożniki HP i ataku zależą od poziomu potwora — stała `BAL` w `public/index.html`
+  i lustro w `src/combat.js`; zmieniaj w obu miejscach). Bossowie bija o 20%, elity o 10% słabiej niż zwykłe potwory tego samego poziomu.
+- **Pancerz działa procentowo** (maks. 60% redukcji, zależnie od poziomu potwora), a nie jako stałe odjęcie od obrażeń.
+- **Różnica poziomów:** potwór silniejszy o 3+ poziomy zadaje graczowi do +100% obrażeń, a gracz zadaje mu do −65% (komunikat „Zbyt silny przeciwnik!").
+  EXP za potwory dużo słabsze od postaci spada nawet do 10%, za silniejsze rośnie do +50% (serwer liczy to w `settleKill` z poziomu zapisanego w bazie).
+- **Śmierć** zabiera 10% złota (jak dotąd) oraz 25% EXP z bieżącego poziomu (poziomu nie traci się).
+- **Nowe afiksy elit:** *Cierniowy* (odbija część obrażeń w gracza) i *Mroźny* (jego ataki zwalniają).
+- **Nowe lokacje:** Wydmy Skorpionów (18–22, od Ruin), Lodowa Cytadela (28–32, od Mroźnych Szczytów), Wulkaniczne Kuźnie (38–42, od Ziem Demonów) —
+  każda z bossem, elitą, skrzyniami, NPC i questem. Po zmianie potworów/map w kliencie uruchom `npm run extract-world`,
+  a na istniejącej bazie wczytaj `db/05_content.sql` (nowe potwory muszą być w tabeli `monsters`, żeby Wieża Prób mogła je zapisać w historii).
 
 ## Ważne ograniczenia
 

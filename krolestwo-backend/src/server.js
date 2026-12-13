@@ -370,7 +370,7 @@ async function applySave(db, charId, accountId, data, opts = {}) {
       [charId, `Awans na poziom ${v.lvl}!`]
     );
   }
-  realtime.setStats(charId, { atk: v.atk });
+  realtime.setStats(charId, { atk: v.atk, lvl: v.lvl });
   return { adjusted };
 }
 

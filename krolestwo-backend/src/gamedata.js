@@ -60,7 +60,11 @@ const MONSTERS = {
 };
 
 // Największa jednorazowa nagroda za quest (public/index.html, QUESTS): do limitu przy przejściu quest -> 'done'.
+// Potwory i questy dodane w grze (public/index.html -> npm run extract-world -> worlddata.json) uzupełniają tabelę automatycznie.
+const WORLD = require('./worlddata.json');
+for (const [code, m] of Object.entries(WORLD.monsters)) if (!MONSTERS[code]) MONSTERS[code] = { lvl: m.lvl, exp: m.exp, gold: m.gold };
 const QUEST_MAX = { gold: 900, exp: 1200 };
+for (const q of Object.values(WORLD.quests)) { QUEST_MAX.gold = Math.max(QUEST_MAX.gold, q.reward.gold || 0); QUEST_MAX.exp = Math.max(QUEST_MAX.exp, q.reward.exp || 0); }
 
 // Zakres afiksów (AFFIX_POOL): v losowane w [min, max]; afiksy "płaskie" rosną z poziomem postaci (x(1+(lvl-1)*0.07)).
 const AFFIXES = {

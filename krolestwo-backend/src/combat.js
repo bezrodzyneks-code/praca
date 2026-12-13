@@ -31,6 +31,12 @@ const P = {
   MAX_EARNED: 5000,
 };
 
+// Balans trudności — lustro stałej BAL i funkcji balHpMul / expGapMul z public/index.html (zmieniaj w obu miejscach).
+const BAL = { hpBase: 3.6, hpSlope: 0.03, expMul: 1.3 };
+const balHpMul = (lv) => Math.min(Math.max(1.6, BAL.hpBase - BAL.hpSlope * lv), 1.5 + 0.2 * lv);
+// EXP zależny od różnicy poziomów postaci i potwora
+const expGapMul = (heroLvl, monLvl) => { const d = monLvl - heroLvl; return d >= 0 ? Math.min(1.5, 1 + 0.05 * d) : Math.max(0.1, 1 + 0.12 * d); };
+
 // Ten sam skrót co hash2() w kliencie (deterministyczny los poziomu potwora).
 function hash2(x, y, s) {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul((s || 0) + 1, 2147483647)) | 0;
@@ -55,8 +61,8 @@ function spawnSpec(mapId, spawnId) {
     const k = lv === tpl.lvl ? 1 : 1 + (lv - tpl.lvl) * 0.1;
     spec = {
       id: sd.id, tpl: sd.tpl, map: mapId, x: sd.x, y: sd.y, radius: sd.radius || 3, lvl: lv, boss, elite, nightOnly: !!tpl.nightOnly,
-      hp: lv === tpl.lvl ? tpl.hp : Math.round(tpl.hp * k),
-      exp: lv === tpl.lvl ? tpl.exp : Math.round(tpl.exp * k),
+      hp: Math.round(tpl.hp * k * balHpMul(lv)),
+      exp: Math.round(tpl.exp * k * BAL.expMul),
       gold: lv === tpl.lvl ? tpl.gold : Math.round(tpl.gold * k),
       respawnMs: boss ? 10 * 60000 : (elite ? 4 * 60000 : 40000),
     };
@@ -145,7 +151,7 @@ function finish(killer, spec, inst, now) {
     if (charId !== killer.charId && dmg >= inst.max * P.ASSIST_MIN) parts.push({ charId, share: P.ASSIST_SHARE });
   }
   inst.by = new Map();
-  return { killed: true, tpl: spec.tpl, boss: spec.boss, elite: spec.elite, rewards: parts.map((p) => ({ ...p, exp: spec.exp, gold: spec.gold })) };
+  return { killed: true, tpl: spec.tpl, lvl: spec.lvl, boss: spec.boss, elite: spec.elite, rewards: parts.map((p) => ({ ...p, exp: spec.exp, gold: spec.gold })) };
 }
 
 // Przyznaje kredyt (EXP/złoto/zabójstwo) postaci. rules = mnożniki świata (tak samo jak w kliencie: round(kwota * mnożnik)).
@@ -185,4 +191,4 @@ function earnedFor(charId) {
 // Po wyjściu postaci z gry sprzątamy wiaderko obrażeń (kredyty zostają do końca procesu).
 const forget = (charId) => buckets.delete(charId);
 
-module.exports = { hit, claimKill, credit, creditItems, creditGold, spend, rollDrop, earnedFor, forget, spawnSpec, maxHit, P, BOOT };
+module.exports = { expGapMul, hit, claimKill, credit, creditItems, creditGold, spend, rollDrop, earnedFor, forget, spawnSpec, maxHit, P, BOOT };

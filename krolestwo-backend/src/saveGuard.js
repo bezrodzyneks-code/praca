@@ -25,6 +25,7 @@ const P = {
   REWARD_CAP_KILLS: 12,    // zapas EXP/złota = tyle "zabójstw najlepiej płatnego potwora z zasięgu poziomu"
   REWARD_RATE_KILLS: 2.0,  // tyle takich zabójstw odnawia się na sekundę
   LEVEL_LOOKAHEAD: 8,      // potwory do (poziom + 8) liczą się do limitu nagród
+  EXP_BAL: 1.95,           // premia EXP z balansu potworów (x1.3) i za silniejsze potwory (do x1.5) — tylko dla starego wiaderka bez enforce
   REWARD_SAFETY: 1.5,      // margines na skalowanie nagród w instancjach, eventy itp.
   CHEST_GOLD: 60,          // limit złota za jedną nowo otwartą skrzynię (gra daje 8-27)
   MAX_DT: 3600,            // maks. czas (s) uwzględniany przy odnawianiu wiaderek
@@ -264,7 +265,7 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   const dt = Math.min(P.MAX_DT, Math.max(0, (now - t0) / 1000));
   const xpMul = Math.max(1, Number(ctx.xpMul) || 1), goldMul = Math.max(1, Number(ctx.goldMul) || 1);
   const ref = maxReward(ctx.monsters, baseLvl + P.LEVEL_LOOKAHEAD);
-  const perExp = ref.exp * xpMul * P.REWARD_SAFETY, perGold = ref.gold * goldMul * P.REWARD_SAFETY;
+  const perExp = ref.exp * xpMul * P.REWARD_SAFETY * P.EXP_BAL, perGold = ref.gold * goldMul * P.REWARD_SAFETY;
   const refill = (tok, cap, rate) => Math.min(cap, (isNum(tok) ? Math.max(0, tok) : cap) + rate * dt);
   // kredyty przyznane przez serwer od ostatniego zapisu (cumulative earned - już rozliczone w _sg.acc; ep = epoka procesu serwera)
   const enf = ctx.combat === 'enforce' && ctx.earned && !create;
