@@ -175,6 +175,28 @@ function cleanClan(inc, st) {
   return { name, tag, donated: toInt(src.donated, 0, 10000000, 0) };
 }
 
+// Rozszerzenia postaci (materiały rzemiosła, specjalizacja, osiągnięcia, zadania dzienne, bestiariusz, towarzysz...): wolna struktura,
+// ale ograniczona: klucze [a-z0-9_], głębokość 3, liczby 0..1e7, krótkie napisy, najwyżej 300 pól.
+function cleanExt(v) {
+  let budget = 300;
+  const walk = (x, depth) => {
+    if (typeof x === 'number') return Number.isFinite(x) ? Math.max(0, Math.min(1e7, Math.floor(x))) : 0;
+    if (typeof x === 'boolean') return x;
+    if (typeof x === 'string') return x.replace(/[^A-Za-z0-9_ ./:+-]/g, '').slice(0, 32);
+    if (!isObj(x) || depth > 3) return undefined;
+    const out = {};
+    for (const k of Object.keys(x)) {
+      if (budget <= 0) break;
+      if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) continue;
+      budget--;
+      const r = walk(x[k], depth + 1);
+      if (r !== undefined) out[k] = r;
+    }
+    return out;
+  };
+  return isObj(v) ? walk(v, 0) : null;
+}
+
 function cleanWorld(inc, st, create, now, note) {
   const w = {};
   const stMap = KEY.test(String(st.map)) ? st.map : 'town';
@@ -367,6 +389,7 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   // --- hero: tożsamość z serwera ---
   const hero = { name: row.name, cls };
   hero.lvl = lvl; hero.exp = exp; hero.gold = gold;
+  if (!create) { const ex = cleanExt(isObj(ih.ext) ? ih.ext : (isObj(sh.ext) ? sh.ext : null)); if (ex) hero.ext = ex; }
 
   // --- umiejętności (suma rang <= poziom) ---
   let skills = null;

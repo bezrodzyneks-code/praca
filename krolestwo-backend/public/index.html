@@ -630,8 +630,18 @@ button.primary:hover:not(:disabled){box-shadow:0 8px 26px rgba(205,64,84,.5),ins
       <button class="wmodal-close" data-close="modal-skills">Zamknij</button>
       <h3>Księga umiejętności</h3>
       <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0;"><span class="small" id="sk-points"></span><button id="btn-sk-reset" style="padding:6px 10px;font-size:.75em;"></button></div>
+      <div id="skill-spec" class="item-detail" style="margin:0 0 8px;"></div>
       <div id="skill-detail" class="item-detail" style="margin:0 0 8px;"></div>
       <div id="skill-grid" class="skill-grid"></div>
+    </div>
+  </div>
+
+  <!-- achievements / daily modal -->
+  <div id="modal-ach" class="wmodal hidden">
+    <div class="wmodal-box inv-box">
+      <button class="wmodal-close" data-close="modal-ach">Zamknij</button>
+      <h3>Zadania dzienne i osiągnięcia</h3>
+      <div id="ach-body"></div>
     </div>
   </div>
 
@@ -687,6 +697,7 @@ button.primary:hover:not(:disabled){box-shadow:0 8px 26px rgba(205,64,84,.5),ins
         <button id="btn-menu-save">Zapisz teraz</button>
         <button id="btn-menu-who" class="hidden">Gracze online</button>
         <button id="btn-menu-bestiary">Bestiariusz [B]</button>
+        <button id="btn-menu-ach">Dzienne i osiągnięcia [J]</button>
         <button id="btn-menu-settings">Ustawienia</button>
         <button id="btn-menu-help">Sterowanie</button>
         <button id="btn-menu-logout">Wyloguj</button>
@@ -1006,7 +1017,7 @@ function gainExp(amount){
     S.hero.hp=S.hero.maxHp; S.hero.mp=S.hero.maxMp;
     leveled=true;
   }
-  if(leveled){ toast('Awans! Poziom '+S.hero.lvl+' — nowy punkt umiejętności! [K]'); if(typeof fxLevelUp==='function') fxLevelUp(S.hero.lvl); }
+  if(leveled){ setTimeout(()=>{ try{ checkAch(); }catch(x){} },0); toast('Awans! Poziom '+S.hero.lvl+' — nowy punkt umiejętności! [K]'); if(typeof fxLevelUp==='function') fxLevelUp(S.hero.lvl); }
 }
 function addHistory(text){
   S.hero.history.unshift({t:Date.now(),text:text});
@@ -3321,9 +3332,9 @@ function setName(id){ const it=ITEM_POOL.find(i=>i.set===id); return it?'Komplet
 function setInfoHTML(it){ const b=itemById(it.id)||it; if(!b.set) return ''; const c=setCounts()[b.set]||0, tb=SET_BONUS[+b.set.slice(1)]; if(!tb) return '';
   const txt=(x)=>[x.dmg?'+'+Math.round(x.dmg*100)+'% obrażeń':'',x.crit?'+'+Math.round(x.crit*100)+'% krytyka':'',x.taken?'−'+Math.round(x.taken*100)+'% otrzymywanych':''].filter(Boolean).join(', ');
   return '<div class="small" style="margin-top:6px;color:#ffcf6a">'+setName(b.set)+' ('+c+'/4)</div>'+[2,4].map(k=>'<div class="small" style="color:'+(c>=k?'#7fe08a':'#8a8498')+'">('+k+') '+txt(tb[k])+'</div>').join(''); }
-function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+setBonus().dmg); }
+function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+setBonus().dmg)*(1+specVal('dmg'))*((specVal('rage')&&S.hero.hp<S.hero.maxHp*0.4)?1+specVal('rage'):1); }
 function gCritBonus(){ return (guildIs('mages')?0.02*guildRank():0)+setBonus().crit; }
-function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-setBonus().taken); }
+function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-setBonus().taken)*(1-specVal('taken')); }
 function gGoldMul(){ return guildIs('merchants')?1+0.04*guildRank():1; }
 function shopPrice(it){ return (netSrv()||!guildIs('merchants'))?it.price:Math.max(1,Math.round(it.price*(1-0.03*guildRank()))); }
 function guildAddRep(n){ const g=ensureGuild(); if(!g.id) return; const before=guildRankOf(g.rep[g.id]||0); g.rep[g.id]=Math.min(20000,(g.rep[g.id]||0)+n); const after=guildRankOf(g.rep[g.id]); if(after>before){ toast('Awans w gildii: '+GUILD_RANKS[after]+'!'); addHistory('Ranga w gildii '+GUILDS[g.id].name+': '+GUILD_RANKS[after]); } }
@@ -3368,6 +3379,122 @@ function openGuildDialog(npc){
   }
   guildLines(html);
   addBtn('Zamknij',()=>closeModal('modal-dialog'));
+}
+/* ============================================================
+   RZEMIOSŁO: rozbijanie przedmiotów na materiały, wytwarzanie ekwipunku, przekuwanie afiksów (tylko offline).
+   Materiały leżą w S.hero.ext.mats (ext to wspólne, ograniczone przez saveGuard miejsce na dane rozszerzeń postaci).
+   ============================================================ */
+function ext(){ const h=S.hero; if(!h.ext) h.ext={}; return h.ext; }
+const MAT_NAMES={scrap:'Złom',essence:'Esencja',crystal:'Kryształ'};
+function mats(){ const e=ext(); if(!e.mats) e.mats={scrap:0,essence:0,crystal:0}; return e.mats; }
+function matsText(m){ m=m||mats(); return 'Złom '+m.scrap+' • Esencja '+m.essence+' • Kryształy '+m.crystal; }
+const CRAFT_SLOTS=['weapon','chest','head','boots','amulet','ring','cloak'];
+function salvageYield(it){ const t=itemTier(it), R=({common:0,rare:1,epic:2,legendary:4})[it.rarity]||0;
+  return {scrap:Math.round(1+t*1.5)+(it.up||0)*2, essence:R+(it.affixes||[]).length, crystal:t>=5?t-4:0}; }
+function craftCost(d){ const t=itemTier(d); return {scrap:t*5+(d.slot==='weapon'?5:0), essence:({common:0,rare:2,epic:5,legendary:12})[d.rarity]||0, crystal:t>=5?(t-4)*2:0, gold:Math.round((d.price||20)*0.6)}; }
+function canPay(c){ const m=mats(); return S.hero.gold>=c.gold&&m.scrap>=c.scrap&&m.essence>=c.essence&&m.crystal>=c.crystal; }
+function pay(c){ const m=mats(); S.hero.gold-=c.gold; m.scrap-=c.scrap; m.essence-=c.essence; m.crystal-=c.crystal; }
+function costText(c){ return [c.scrap?c.scrap+' złomu':'',c.essence?c.essence+' esencji':'',c.crystal?c.crystal+' kryształów':'',c.gold+' zł'].filter(Boolean).join(', '); }
+function craftableList(){ const h=S.hero; const all=ITEM_POOL.filter(i=>CRAFT_SLOTS.includes(i.slot)&&(!i.cls||i.cls===h.cls)&&reqLvl(i)<=h.lvl);
+  const best=Math.max(1,...all.map(itemTier)); return all.filter(i=>itemTier(i)>=best-1).sort((a,b)=>itemTier(a)-itemTier(b)||CRAFT_SLOTS.indexOf(a.slot)-CRAFT_SLOTS.indexOf(b.slot)); }
+/* ============================================================
+   ZADANIA DZIENNE, OSIĄGNIĘCIA, NAGRODY BESTIARIUSZA (nagrody tylko offline; stan w S.hero.ext)
+   ============================================================ */
+function todayKey(){ const d=new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+function ensureDaily(){
+  const e=ext(), k=todayKey(); if(e.daily&&e.daily.day===k) return e.daily;
+  const L=S.hero.lvl; const win=Object.keys(MONSTER_DEFS).filter(t=>{ const d=MONSTER_DEFS[t]; return !d.boss&&!d.elite&&d.lvl>=L-6&&d.lvl<=L+3; });
+  const pool=win.length?win:Object.keys(MONSTER_DEFS).filter(t=>!MONSTER_DEFS[t].boss&&!MONSTER_DEFS[t].elite).sort((a,b)=>Math.abs(MONSTER_DEFS[a].lvl-L)-Math.abs(MONSTER_DEFS[b].lvl-L)).slice(0,4);
+  let h=k; for(const ch of (S.hero.name||'')) h=(h*31+ch.charCodeAt(0))|0; const r=mulberry32(h);
+  const tpl=pool[Math.floor(r()*pool.length)], base=Math.max(40,Math.round(xpNeeded(L)*0.05));
+  e.daily={day:k,q:[
+    {k:'any',need:20+Math.floor(L/3),prog:0,exp:base,gold:L*20,mat:'scrap',n:6,claimed:0},
+    {k:'tpl',tpl:tpl,need:8+Math.floor(r()*5),prog:0,exp:Math.round(base*1.6),gold:L*30,mat:'essence',n:1,claimed:0},
+    {k:'elite',need:1,prog:0,exp:Math.round(base*2.4),gold:L*50,mat:L>=25?'crystal':'essence',n:L>=25?1:2,claimed:0}]};
+  return e.daily;
+}
+function dailyText(q){ return q.k==='any'?'Pokonaj '+q.need+' potworów':(q.k==='tpl'?'Pokonaj '+q.need+'× '+MONSTER_DEFS[q.tpl].name:'Pokonaj elitę lub bossa'); }
+function dailyOnKill(mr){ const d=ensureDaily(); d.q.forEach(q=>{ if(q.prog>=q.need) return; if(q.k==='any'||(q.k==='tpl'&&q.tpl===mr.tpl)||(q.k==='elite'&&(mr.elite||mr.boss))){ q.prog++; if(q.prog>=q.need) toast('Zadanie dzienne wykonane: '+dailyText(q)); } }); }
+const ACHS=[
+  {id:'k100',name:'Łowca',desc:'Pokonaj 100 potworów',cur:()=>totalKills(),max:100,gold:150,exp:0},
+  {id:'k1000',name:'Rzeźnik',desc:'Pokonaj 1000 potworów',cur:()=>totalKills(),max:1000,gold:1200,exp:0},
+  {id:'k5000',name:'Zmora Królestwa',desc:'Pokonaj 5000 potworów',cur:()=>totalKills(),max:5000,gold:6000,exp:0},
+  {id:'b1',name:'Pogromca Bossa',desc:'Pokonaj bossa',cur:()=>bossKills(),max:1,gold:300,exp:200},
+  {id:'b5',name:'Pogromca Wielu',desc:'Pokonaj 5 bossów',cur:()=>bossKills(),max:5,gold:1500,exp:1500},
+  {id:'e25',name:'Łowca Elit',desc:'Pokonaj 25 elit',cur:()=>eliteKills(),max:25,gold:800,exp:600},
+  {id:'l10',name:'Doświadczony',desc:'Osiągnij 10 poziom',cur:()=>S.hero.lvl,max:10,gold:200,exp:0},
+  {id:'l25',name:'Weteran',desc:'Osiągnij 25 poziom',cur:()=>S.hero.lvl,max:25,gold:1500,exp:0},
+  {id:'l40',name:'Mistrz',desc:'Osiągnij 40 poziom',cur:()=>S.hero.lvl,max:40,gold:5000,exp:0},
+  {id:'l50',name:'Legenda',desc:'Osiągnij 50 poziom',cur:()=>S.hero.lvl,max:50,gold:15000,exp:0},
+  {id:'m10',name:'Wędrowiec',desc:'Odwiedź 10 lokacji',cur:()=>S.world.visitedMaps.length,max:10,gold:300,exp:300},
+  {id:'m25',name:'Podróżnik',desc:'Odwiedź 25 lokacji',cur:()=>S.world.visitedMaps.length,max:25,gold:1500,exp:1500},
+  {id:'mall',name:'Kartograf',desc:'Odwiedź wszystkie lokacje',cur:()=>S.world.visitedMaps.length,get max(){ return MAP_ORDER.length; },gold:6000,exp:6000},
+  {id:'q10',name:'Pomocnik',desc:'Wykonaj 10 zadań',cur:()=>doneQuests(),max:10,gold:600,exp:500},
+  {id:'q30',name:'Bohater Ludu',desc:'Wykonaj 30 zadań',cur:()=>doneQuests(),max:30,gold:3500,exp:3500},
+  {id:'cr5',name:'Rzemieślnik',desc:'Wytwórz 5 przedmiotów',cur:()=>(ext().stat||{}).crafted||0,max:5,gold:400,exp:300},
+  {id:'sv20',name:'Złomiarz',desc:'Rozbij 20 przedmiotów',cur:()=>(ext().stat||{}).salvaged||0,max:20,gold:400,exp:300},
+  {id:'leg',name:'Legendarny Łup',desc:'Załóż legendarny przedmiot',cur:()=>Object.values(S.hero.equip||{}).some(i=>i&&i.rarity==='legendary')?1:0,max:1,gold:2500,exp:2500},
+  {id:'set4',name:'Pełny Komplet',desc:'Załóż 4 części jednego kompletu',cur:()=>Math.max(0,...Object.values(setCounts())),max:4,gold:2000,exp:2000},
+  {id:'spec',name:'Wybrana Ścieżka',desc:'Wybierz specjalizację',cur:()=>curSpec()?1:0,max:1,gold:500,exp:400},
+  {id:'gld',name:'Dostojnik Gildii',desc:'Osiągnij 4 rangę w gildii',cur:()=>guildRank(),max:4,gold:2000,exp:2000},
+  {id:'cln',name:'Wódz Klanu',desc:'Rozwiń klan do 5 poziomu',cur:()=>clanLvl(),max:5,gold:2000,exp:2000},
+  {id:'rich',name:'Skarbnik',desc:'Miej 20000 zł jednocześnie',cur:()=>S.hero.gold,max:20000,gold:0,exp:5000},
+];
+function totalKills(){ return Object.values(S.world.kills||{}).reduce((a,b)=>a+b,0); }
+function bossKills(){ return Object.keys(S.world.kills||{}).filter(t=>MONSTER_DEFS[t]&&MONSTER_DEFS[t].boss).reduce((a,t)=>a+S.world.kills[t],0); }
+function eliteKills(){ return Object.keys(S.world.kills||{}).filter(t=>MONSTER_DEFS[t]&&MONSTER_DEFS[t].elite&&!MONSTER_DEFS[t].boss).reduce((a,t)=>a+S.world.kills[t],0); }
+function doneQuests(){ return Object.values(S.world.quests||{}).filter(q=>q.status==='done').length; }
+function checkAch(){
+  if(netSrv()||!S||!S.hero||!S.world) return; const e=ext(); if(!e.ach) e.ach={};
+  ACHS.forEach(a=>{ if(e.ach[a.id]) return; let cur=0; try{ cur=a.cur(); }catch(x){} if(cur>=a.max){ e.ach[a.id]=1; if(a.gold) S.hero.gold+=a.gold; if(a.exp) gainExp(a.exp); toast('Osiągnięcie: '+a.name+(a.gold?' (+'+a.gold+' zł)':'')); addHistory('Osiągnięcie: '+a.name); } });
+}
+function bestiaryMilestone(tpl,kills){ const e=ext(); if(!e.bm) e.bm={}; const got=e.bm[tpl]||0, d=MONSTER_DEFS[tpl]; const T=d.boss?[1,5,20]:(d.elite?[5,25,100]:[25,100,400]); const n=T[got]; if(n===undefined||kills<n) return null;
+  return {n:n,idx:got,gold:Math.round((10+d.lvl*6)*(got+1)*(d.boss?4:(d.elite?2:1))),exp:Math.round(d.exp*(got+1)*3)}; }
+function claimBestiary(tpl,ms){ if(netSrv()) return; const e=ext(); e.bm[tpl]=ms.idx+1; S.hero.gold+=ms.gold; gainExp(ms.exp); toast('Nagroda bestiariusza: +'+ms.gold+' zł, +'+ms.exp+' EXP'); save(); renderTopHud(); renderBestiary(); checkAch(); }
+function renderAch(){
+  const box=document.getElementById('ach-body'); const e=ext(), dq=ensureDaily(); if(!e.ach) e.ach={};
+  let html='<div class="nm" style="margin:6px 0">Zadania dzienne <span class="small">(odnawiają się o północy; nagrody tylko offline)</span></div>';
+  dq.q.forEach((q,i)=>{ const done=q.prog>=q.need; html+='<div class="itemrow"><span>'+dailyText(q)+' <span class="small">('+Math.min(q.prog,q.need)+'/'+q.need+')</span><br><span class="small">Nagroda: '+q.exp+' EXP, '+q.gold+' zł, '+q.n+' '+({scrap:'złomu',essence:'esencji',crystal:'kryształ.'})[q.mat]+'</span></span>'+(q.claimed?'<b class="small" style="color:#7fe08a">Odebrano</b>':'<button data-dq="'+i+'" style="padding:6px 10px;font-size:.76em" '+((!done||netSrv())?'disabled':'')+'>Odbierz</button>')+'</div>'; });
+  const got=ACHS.filter(a=>e.ach[a.id]).length;
+  html+='<div class="nm" style="margin:12px 0 6px">Osiągnięcia ('+got+'/'+ACHS.length+')</div>';
+  ACHS.forEach(a=>{ const ok=!!e.ach[a.id]; let cur=0; try{ cur=a.cur(); }catch(x){} html+='<div class="itemrow" style="opacity:'+(ok?1:.75)+'"><span><b style="color:'+(ok?'#7fe08a':'#e8e2d6')+'">'+(ok?'✔ ':'')+a.name+'</b> <span class="small">— '+a.desc+'</span>'+(ok?'':'<br><span class="small">'+Math.min(cur,a.max)+' / '+a.max+'</span>')+'</span><span class="small">'+(a.gold?a.gold+' zł':'')+(a.exp?(a.gold?', ':'')+a.exp+' EXP':'')+'</span></div>'; });
+  box.innerHTML=html;
+  box.querySelectorAll('button[data-dq]').forEach(b=>b.onclick=()=>{ const q=dq.q[+b.dataset.dq]; if(q.claimed||q.prog<q.need||netSrv()) return; q.claimed=1; S.hero.gold+=q.gold; gainExp(q.exp); mats()[q.mat]+=q.n; toast('Nagroda dzienna odebrana'); save(); renderTopHud(); renderAch(); checkAch(); });
+}
+function matDrop(mr){
+  if(netSrv()) return; const m=mats(), lv=mr.def.lvl||1, got=[];
+  if(Math.random()<0.3){ const n=1+Math.floor(Math.random()*2); m.scrap+=n; got.push('+'+n+' złomu'); }
+  if(mr.boss||mr.elite||Math.random()<0.04){ const n=mr.boss?3:1; m.essence+=n; got.push('+'+n+' esencji'); }
+  if(lv>=25&&(mr.boss||mr.elite)){ const n=mr.boss?2:1; m.crystal+=n; got.push('+'+n+' kryształ'); }
+  if(got.length) addFloater(mr.x,mr.y-1.5,got.join(', '),'#9fd8ff',false);
+}
+function openCraftDialog(npc,mode){
+  const opts=document.getElementById('dlg-opts'); opts.innerHTML=''; const h=S.hero;
+  const add=(txt,fn,dis)=>{ const b=document.createElement('button'); b.textContent=txt; b.disabled=!!dis; b.onclick=fn; opts.appendChild(b); return b; };
+  const again=()=>openCraftDialog(npc,mode), back=()=>openCraftDialog(npc,null);
+  let html='<p class="small">Materiały: '+matsText()+'</p>';
+  if(netSrv()){ document.getElementById('dlg-lines').innerHTML=html+'<p>Rzemiosło działa tylko w grze offline (online przedmioty i złoto przyznaje serwer).</p>'; add('Wróć',()=>openNpcDialog(npc)); return; }
+  if(!mode){
+    html+='<p>Rozbij niepotrzebny sprzęt na materiały, zrób z nich nowy albo przekuj afiksy. Materiały wypadają z potworów (elity i bossy dają Esencję i Kryształy).</p>';
+    document.getElementById('dlg-lines').innerHTML=html;
+    add('Rozbij przedmiot',()=>openCraftDialog(npc,'salvage')); add('Wytwórz przedmiot',()=>openCraftDialog(npc,'craft')); add('Przekuj afiksy',()=>openCraftDialog(npc,'reroll'));
+    add('Wróć',()=>openNpcDialog(npc)); return;
+  }
+  if(mode==='salvage'){
+    html+='<p>Wybierz przedmiot z toreb (założonych nie rozbijesz).</p>'; document.getElementById('dlg-lines').innerHTML=html;
+    let n=0; h.bags.forEach((bag,bi)=>bag.items.forEach((it,si)=>{ if(!it||!CRAFT_SLOTS.includes(it.slot)||n>=24) return; n++; const y=salvageYield(it);
+      add('Rozbij: '+itemName(it)+' → '+[y.scrap?y.scrap+' złomu':'',y.essence?y.essence+' esencji':'',y.crystal?y.crystal+' kryształ.':''].filter(Boolean).join(', '),()=>{ if(it.rarity==='legendary'&&!confirm('Rozbić legendarny przedmiot '+it.name+'?')) return; bag.items[si]=null; const stt=ext().stat||(ext().stat={}); stt.salvaged=(stt.salvaged||0)+1; const m=mats(); m.scrap+=y.scrap; m.essence+=y.essence; m.crystal+=y.crystal; toast('Rozbito: '+it.name); save(); again(); }); }));
+    if(!n) opts.insertAdjacentHTML('afterbegin','<p class="small">Nie masz nic do rozbicia.</p>');
+  } else if(mode==='craft'){
+    html+='<p>Wytwarzasz przedmioty swojej klasy. Wytworzony przedmiot ma losowe afiksy.</p>'; document.getElementById('dlg-lines').innerHTML=html;
+    craftableList().forEach(d=>{ const c=craftCost(d); add('Wytwórz: '+d.name+' ('+RARITY_PL[d.rarity]+') — '+costText(c),()=>{ if(!canPay(c)){ toast('Brak materiałów lub złota.'); return; } const it=rollAffixes({...d},h.lvl); if(!tryGive(it)){ toast('Torby pełne.'); return; } pay(c); toast('Wytworzono: '+it.name); addHistory('Wytworzono: '+it.name); const st=ext().stat||(ext().stat={}); st.crafted=(st.crafted||0)+1; checkAch(); save(); renderTopHud(); again(); },!canPay(c)); });
+  } else if(mode==='reroll'){
+    html+='<p>Przekucie losuje afiksy przedmiotu od nowa (może wyjść gorzej).</p>'; document.getElementById('dlg-lines').innerHTML=html;
+    const rows=[]; EQUIP_SLOTS.forEach(sl=>{ const it=h.equip[sl.id]; if(it) rows.push({it,eq:true}); }); h.bags.forEach(b=>b.items.forEach(it=>{ if(it) rows.push({it,eq:false}); }));
+    rows.filter(r=>CRAFT_SLOTS.includes(r.it.slot)&&r.it.rarity!=='common').slice(0,24).forEach(({it,eq})=>{ const c={scrap:0,essence:2+itemTier(it),crystal:0,gold:Math.round((it.price||20)*0.3)};
+      add('Przekuj: '+itemName(it)+(eq?' (założony)':'')+' — '+costText(c),()=>{ if(!canPay(c)){ toast('Brak materiałów lub złota.'); return; } pay(c); if(eq) applyStats(it,-1); delete it.affixes; rollAffixes(it,h.lvl); if(eq) applyStats(it,+1); toast('Przekuto: '+(it.affixes||[]).map(affixText).join(', ')||'bez afiksów'); save(); renderTopHud(); again(); },!canPay(c)); });
+  }
+  add('Wróć',back);
 }
 /* Mistrz Gildii w każdym mieście */
 CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,19,11); def.npcs.push({id:'gm_'+cid, name:'Mistrz Gildii', x:s.x,y:s.y, role:'guildmaster', color:'#b8862a', lines:['Gildie i klany dają siłę tym, którzy do nich należą.'], guild:true}); });
@@ -3623,7 +3750,7 @@ function enterMap(mapId,spawnX,spawnY){
   world.currentId=mapId; world.def=def; bakeMap(def); if(typeof resetCombatField==='function') resetCombatField(); if(typeof netOnMapChange==='function') netOnMapChange();
   world.monsters=loadMapMonsters(mapId);
   world.groundItems=[];
-  if(!S.world.visitedMaps.includes(mapId)) S.world.visitedMaps.push(mapId);
+  if(!S.world.visitedMaps.includes(mapId)){ S.world.visitedMaps.push(mapId); setTimeout(()=>{ try{ checkAch(); }catch(x){} },0); }
   player.x=spawnX; player.y=spawnY; player.px=spawnX; player.py=spawnY;
   ensureFogArray(mapId);
   revealFog(mapId, Math.round(spawnX), Math.round(spawnY), 6);
@@ -3723,13 +3850,14 @@ function openModal(id){
   if(id==='modal-quests') renderQuestLog();
   if(id==='modal-worldmap') renderWorldMapList();
   if(id==='modal-bestiary') renderBestiary();
+  if(id==='modal-ach') renderAch();
   if(id==='modal-skills') renderSkills();
   if(id==='modal-who'){ renderWho(); netSend({t:'who'}); }
   if(id==='modal-settings') renderSettings();
 }
 function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
 function closeAllModals(){
-  ['modal-inv','modal-char','modal-quests','modal-worldmap','modal-menu','modal-dialog','modal-chest','modal-bestiary','modal-settings','modal-help','modal-skills','modal-who'].forEach(closeModal);
+  ['modal-inv','modal-char','modal-quests','modal-worldmap','modal-menu','modal-dialog','modal-chest','modal-bestiary','modal-ach','modal-settings','modal-help','modal-skills','modal-who'].forEach(closeModal);
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
 document.getElementById('btn-open-inv').onclick=()=>toggleModal('modal-inv');
@@ -3743,7 +3871,7 @@ document.getElementById('btn-menu-save').onclick=()=>{ save(); toast('Gra zapisa
 document.getElementById('btn-menu-logout').onclick=()=>{ save(); backToLogin(); };
 
 function anyModalOpen(){
-  return ['modal-inv','modal-char','modal-quests','modal-worldmap','modal-menu','modal-dialog','modal-chest','modal-combat','modal-instance','modal-bestiary','modal-settings','modal-help','modal-skills','modal-who']
+  return ['modal-inv','modal-char','modal-quests','modal-worldmap','modal-menu','modal-dialog','modal-chest','modal-combat','modal-instance','modal-bestiary','modal-ach','modal-settings','modal-help','modal-skills','modal-who']
     .some(id=>!document.getElementById(id).classList.contains('hidden'));
 }
 </script>
@@ -4326,6 +4454,7 @@ function openNpcDialog(npc){
   }
   if(npc.role==='blacksmith'){
     const b=document.createElement('button'); b.textContent='Ulepsz ekwipunek'; b.onclick=()=>openForge(npc); opts.appendChild(b);
+    const b2=document.createElement('button'); b2.textContent='Rzemiosło: rozbijanie i wytwarzanie'; b2.onclick=()=>openCraftDialog(npc,null); opts.appendChild(b2);
   }
   if(npc.heal){
     const b=document.createElement('button'); b.textContent='Odpocznij (10 zł) — pełne HP/MP'; b.onclick=()=>{
@@ -4441,7 +4570,7 @@ function completeQuest(questId){
   if(q.reward.gold) S.hero.gold+=q.reward.gold;
   if(q.reward.exp) gainExp(q.reward.exp);
   if(q.reward.item){ const it=myGear(itemById(q.reward.item)); if(it) giveItem({...it}); }
-  toast('Quest ukończony: '+q.name);
+  toast('Quest ukończony: '+q.name); setTimeout(()=>{ try{ checkAch(); }catch(x){} },0);
   addHistory('Ukończono quest: '+q.name);
   save(); closeModal('modal-dialog'); renderTopHud();
 }
@@ -4756,7 +4885,7 @@ function nearestTarget(range){ let best=null,bd=range; liveTargets().forEach(m=>
 function aimAngle(range){ const t=nearestTarget(range); return t?Math.atan2(t.y-player.y,t.x-player.x):player.aim; }
 function faceAngle(a){ player.aim=a; player.dir=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?'right':'left'):(Math.sin(a)>0?'down':'up'); }
 function rollDamage(mult,forceCrit,bonus){
-  const crit=!!forceCrit||Math.random()<(pCrit()+(bonus||0)); let d=pAtk()*mult*(0.9+Math.random()*0.25); if(crit) d*=1.75;
+  const crit=!!forceCrit||Math.random()<(pCrit()+(bonus||0)); let d=pAtk()*mult*(0.9+Math.random()*0.25); if(crit) d*=1.75*(1+specVal('critDmg'));
   return {dmg:Math.max(1,Math.round(d)),crit:crit};
 }
 function readMoveInput(){
@@ -4776,7 +4905,7 @@ function aggro(m){
 }
 function hitMonster(m,res,o){
   o=o||{}; if(m.dead) return;
-  let dmg=res.dmg; const gapDn=Math.max(0,(m.def.lvl||0)-S.hero.lvl-2); if(gapDn>0){ dmg=Math.max(1,Math.round(dmg*Math.max(0.35,1-gapDn*0.05))); if(!m.gapHint){ m.gapHint=true; addFloater(m.x,m.y-1.2,'Zbyt silny przeciwnik!','#ff9a6a',false); } }
+  let dmg=res.dmg; if(specVal('opener')&&m.curHp>=m.def.hp) dmg=Math.round(dmg*(1+specVal('opener'))); const gapDn=Math.max(0,(m.def.lvl||0)-S.hero.lvl-2); if(gapDn>0){ dmg=Math.max(1,Math.round(dmg*Math.max(0.35,1-gapDn*0.05))); if(!m.gapHint){ m.gapHint=true; addFloater(m.x,m.y-1.2,'Zbyt silny przeciwnik!','#ff9a6a',false); } }
   if(m.affix==='armored') dmg=Math.max(1,Math.round(dmg*0.7)); if(m.status&&m.status.mark) dmg=Math.round(dmg*(1+m.status.mark.amp));
   if(m.affix==='thorny'&&S.hero.hp>1){ const rd=Math.max(1,Math.round(dmg*0.12)); S.hero.hp=Math.max(1,S.hero.hp-rd); addFloater(player.x,player.y-.5,'-'+rd,'#8aff6a',false); }
   m.curHp-=dmg; m.hitFlashT=.25; player.combatT=6; if(typeof netMonsterDamage==='function') netMonsterDamage(m,dmg);
@@ -4810,7 +4939,7 @@ function killMonster(m){
 function netSrv(){ return typeof NET!=='undefined'&&NET.online&&NET.connected&&NET.combat==='enforce'; } // serwer sam przyznaje nagrody za walkę
 function resolveKill(mr){
   const tpl=mr.def; if(!netSrv()){ gainExp(Math.max(1,Math.round(tpl.exp*expGapMul(S.hero.lvl,tpl.lvl)))); S.hero.gold+=Math.round(tpl.gold*goldMul()*gGoldMul()); }
-  guildOnKill(mr);
+  guildOnKill(mr); matDrop(mr); dailyOnKill(mr); checkAch();
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
   const drop=netSrv()?null:(legendaryDrop(mr)||randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1)))); // online: drop losuje serwer (wiadomość 'reward')
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
@@ -4886,11 +5015,13 @@ function updateProjectiles(dt){
 function damagePlayer(raw,src,o){
   o=o||{}; if(player.dead) return false;
   if(player.buffs.inv>0){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
+  if(specVal('dodge')&&Math.random()<specVal('dodge')){ addFloater(player.x,player.y-.9,'UNIK','#9fe8ff',false); return false; }
   const mlv=(src&&src.def&&src.def.lvl)||S.hero.lvl, pd=pDef(), mit=Math.min(0.6,pd/(pd+5*mlv+25)), gapUp=1+Math.min(1,Math.max(0,mlv-S.hero.lvl-2)*0.06);
   let dmg=Math.max(1,Math.round(raw*(0.9+Math.random()*0.25)*(1-mit)*gapUp*gTakenMul()));
   if(player.buffs.shield>0&&player.buffs.shieldAmt>0){ const ab=Math.min(player.buffs.shieldAmt,dmg); player.buffs.shieldAmt-=ab; dmg-=ab; addFloater(player.x,player.y-.9,'Tarcza -'+ab,'#8fd0ff',false); if(player.buffs.shieldAmt<=0) player.buffs.shield=0;
     if(player.buffs.reflect>0&&src&&!src.dead){ const rd=Math.round(ab*(player.buffs.reflectAmt||0)); if(rd>0){ src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } } }
-  if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2); }
+  if(dmg>0){ S.hero.hp=Math.max(0,S.hero.hp-dmg); addFloater(player.x,player.y-.6,'-'+dmg,'#ff5a5a',dmg>S.hero.maxHp*.2);
+    if(specVal('reflect')&&src&&src.curHp!==undefined&&!src.dead){ const rd=Math.max(1,Math.round(dmg*specVal('reflect'))); src.curHp-=rd; if(typeof netMonsterDamage==='function') netMonsterDamage(src,rd); addFloater(src.x,src.y-.7,String(rd),'#8fd0ff',false); if(src.curHp<=0) killMonster(src); } }
   player.hitFlashT=.3; player.combatT=6; hurtFlash=Math.min(.6,.22+dmg/S.hero.maxHp); shake(Math.min(7,2+dmg/S.hero.maxHp*14),.2);
   fxHit(player.x*TILE+16,player.y*TILE+10,'#ff5a5a',8,'human');
   if(src&&!src.dead){ if(src.affix==='vampiric'||o.drain) src.curHp=Math.min(src.def.hp,src.curHp+dmg*.5); }
@@ -5248,12 +5379,46 @@ const SKILL_DEFS={
 };
 function classDefs(){ return SKILL_DEFS[S.hero.cls]; }
 function activeDefs(){ return classDefs().filter(d=>d.kind==='active'); }
+/* ============================================================
+   SPECJALIZACJE KLAS: od 10 poziomu każda klasa wybiera jedną z dwóch ścieżek (zmiana za złoto).
+   Stan: S.hero.ext.spec (id). Premie: obrażenia, otrzymywane obrażenia, unik, odbicie, koszt many, odnowienie, krytyk, kradzież życia, szybkość.
+   ============================================================ */
+const SPECS={
+  Wojownik:[
+    {id:'guardian',name:'Obrońca',desc:'−18% otrzymywanych obrażeń, odbija 12% otrzymanych obrażeń atakującemu.',taken:.18,reflect:.12},
+    {id:'berserker',name:'Berserker',desc:'+14% obrażeń, +6% szansy na krytyk, 5% kradzieży życia. Poniżej 40% HP: dodatkowe +16% obrażeń.',dmg:.14,crit:.06,ls:.05,rage:.16}],
+  Mag:[
+    {id:'pyro',name:'Piromanta',desc:'+16% obrażeń, +6% szansy na krytyk, krytyki zadają o 30% więcej.',dmg:.16,crit:.06,critDmg:.3},
+    {id:'arcane',name:'Czarodziej Arkanów',desc:'−25% kosztu many, −15% czasu odnowienia umiejętności, +4% obrażeń.',mpCost:.25,cdr:.15,dmg:.04}],
+  'Łotr':[
+    {id:'assassin',name:'Skrytobójca',desc:'+10% szansy na krytyk, krytyki zadają o 40% więcej, pierwszy cios w nietknięty cel +40% obrażeń.',crit:.10,critDmg:.4,opener:.4},
+    {id:'shadow',name:'Cień',desc:'12% szansy na unik ciosu, −8% otrzymywanych obrażeń, +10% szybkości ruchu.',dodge:.12,taken:.08,ms:.10}]
+};
+const SPEC_LVL=10;
+function curSpec(){ if(!S||!S.hero) return null; const id=(S.hero.ext||{}).spec; return (SPECS[S.hero.cls]||[]).find(s=>s.id===id)||null; }
+function specVal(k){ const s=curSpec(); return (s&&s[k])||0; }
+function specCost(){ return S.hero.lvl*50; }
+function chooseSpec(id){
+  const H=S.hero; if(H.lvl<SPEC_LVL){ toast('Specjalizacja od '+SPEC_LVL+' poziomu.'); return; }
+  const had=curSpec(); if(had&&had.id===id) return; const c=had?specCost():0;
+  if(H.gold<c){ toast('Zmiana specjalizacji kosztuje '+c+' zł.'); return; }
+  H.gold-=c; ext().spec=id; applyPassives(); toast('Specjalizacja: '+curSpec().name); addHistory('Specjalizacja: '+curSpec().name); save(); renderTopHud(); renderSkills();
+}
+function renderSpec(){
+  const box=document.getElementById('skill-spec'); if(!box) return; const H=S.hero, cur=curSpec();
+  if(H.lvl<SPEC_LVL){ box.innerHTML='<div class="small">Specjalizacja odblokuje się na poziomie '+SPEC_LVL+'.</div>'; return; }
+  box.innerHTML='<div class="nm">Specjalizacja'+(cur?': <span style="color:#ffcf6a">'+cur.name+'</span>':' — wybierz ścieżkę')+'</div>'; const row=document.createElement('div'); row.className='row'; row.style.cssText='gap:8px;flex-wrap:wrap;margin-top:6px;';
+  (SPECS[H.cls]||[]).forEach(s=>{ const d=document.createElement('div'); d.style.cssText='flex:1 1 220px;border:1px solid '+(cur&&cur.id===s.id?'#7fe08a':'#4a3f78')+';border-radius:8px;padding:8px;background:rgba(0,0,0,.25);';
+    d.innerHTML='<div class="nm">'+s.name+'</div><div class="small" style="margin:4px 0">'+s.desc+'</div>';
+    const b=document.createElement('button'); b.style.cssText='padding:6px 10px;font-size:.76em;'; b.textContent=cur&&cur.id===s.id?'Wybrana':(cur?'Zmień — '+specCost()+' zł':'Wybierz'); b.disabled=!!(cur&&cur.id===s.id); b.onclick=()=>chooseSpec(s.id); d.appendChild(b); row.appendChild(d); });
+  box.appendChild(row);
+}
 function skillRank(id){ return (S.hero.skills&&S.hero.skills[id])||0; }
 function sumRanks(){ return Object.values(S.hero.skills||{}).reduce((a,b)=>a+b,0); }
 function skillPointsAvail(){ return Math.max(0,S.hero.lvl-sumRanks()); }
 function passiveSum(k){ let v=0; classDefs().forEach(d=>{ if(d.kind==='passive'){ const r=skillRank(d.id); if(r>0){ const b=d.p(r); if(b[k]) v+=b[k]; } } }); return v; }
 function applyPassives(){
-  const H=S.hero, nw={maxHp:passiveSum('maxHp'),maxMp:passiveSum('maxMp'),atk:passiveSum('atk'),def:passiveSum('def'),crit:passiveSum('crit'),ms:passiveSum('ms'),ls:passiveSum('ls')};
+  const H=S.hero, sp=curSpec()||{}, nw={maxHp:passiveSum('maxHp'),maxMp:passiveSum('maxMp'),atk:passiveSum('atk'),def:passiveSum('def'),crit:passiveSum('crit')+(sp.crit||0),ms:passiveSum('ms')+(sp.ms||0),ls:passiveSum('ls')+(sp.ls||0)};
   const old=H.pb||{};
   H.maxHp+=nw.maxHp-(old.maxHp||0); H.maxMp+=nw.maxMp-(old.maxMp||0); H.atk+=nw.atk-(old.atk||0); H.def+=nw.def-(old.def||0);
   H.hp=Math.min(H.hp,H.maxHp); H.mp=Math.min(H.mp,H.maxMp);
@@ -5345,9 +5510,10 @@ function useSkill(i){
   if(r<1){ toast('Nie nauczono: '+d.name+'. Wydaj punkt w księdze umiejętności [K].'); return false; }
   if(player.cd['s'+i]>0) return false;
   const p=d.p(r);
-  if(S.hero.mp<p.mp){ toast('Za mało many!'); return false; }
+  const mpc=Math.max(1,Math.round(p.mp*(1-specVal('mpCost'))));
+  if(S.hero.mp<mpc){ toast('Za mało many!'); return false; }
   if(SKILL_FN[d.id](p,r)===false) return false;
-  player.atkSeq=((player.atkSeq||0)+1)&0xffff; S.hero.mp-=p.mp; const cd=p.cd*(1-Math.min(.5,passiveSum('cdr'))); player.cd['s'+i]=cd; player.cdMax['s'+i]=cd; player.combatT=Math.max(player.combatT,5);
+  player.atkSeq=((player.atkSeq||0)+1)&0xffff; S.hero.mp-=mpc; const cd=p.cd*(1-Math.min(.5,passiveSum('cdr')+specVal('cdr'))); player.cd['s'+i]=cd; player.cdMax['s'+i]=cd; player.combatT=Math.max(player.combatT,5);
   return true;
 }
 function drawLightArcs(){
@@ -5460,6 +5626,7 @@ function updateCombatHud(){
 /* ---------------- skill book window ---------------- */
 let skSel=null;
 function renderSkills(){
+  renderSpec();
   const H=S.hero, defs=classDefs(), pts=skillPointsAvail();
   document.getElementById('sk-points').innerHTML='Punkty umiejętności: <b style="color:'+(pts>0?'#7fe08a':'var(--gold)')+'">'+pts+'</b> &nbsp;•&nbsp; poziom '+H.lvl+' &nbsp;•&nbsp; wydane '+sumRanks()+' (każdy poziom daje +1 punkt, ranga maks. 7)';
   document.getElementById('btn-sk-reset').textContent='Resetuj punkty ('+resetCost()+' zł)';
@@ -6203,6 +6370,7 @@ function renderBestiary(){
     const where=[...new Set(MAP_ORDER.filter(id=>WORLD_MAPS[id].monsterSpawns.some(m=>m.tpl===k)).map(id=>WORLD_MAPS[id].name))];
     const info=document.createElement('div');
     info.innerHTML=kills?('<div class="nm">'+(d.boss?'★ ':(d.elite?'☆ ':''))+d.name+'</div><div class="small">Lv '+d.lvl+' • HP '+d.hp+' • Atak '+d.atk+'</div><div class="small">Pokonano: '+kills+'</div><div class="small">'+where.join(', ')+'</div>'):'<div class="nm">???</div><div class="small">Pokonaj, aby poznać.</div>';
+    const ms=bestiaryMilestone(k,kills); if(kills&&ms){ const b=document.createElement('button'); b.style.cssText='padding:4px 8px;font-size:.72em;margin-top:4px;'; b.textContent='Nagroda ('+ms.n+' zab.) — '+ms.gold+' zł'; b.disabled=netSrv(); b.onclick=()=>claimBestiary(k,ms); info.appendChild(b); }
     card.appendChild(info); grid.appendChild(card);
   });
   document.getElementById('bestiary-sum').textContent='Poznane stworzenia: '+known+' / '+keys.length;
@@ -6232,6 +6400,7 @@ function renderSettings(){
 function safeOpen(id){ if(combat||inst){ toast('Nie możesz tego zrobić podczas walki.'); return; } openModal(id); }
 document.getElementById('btn-quick-potion').onclick=()=>quickPotion();
 document.getElementById('btn-menu-bestiary').onclick=()=>safeOpen('modal-bestiary');
+document.getElementById('btn-menu-ach').onclick=()=>safeOpen('modal-ach');
 document.getElementById('btn-menu-settings').onclick=()=>safeOpen('modal-settings');
 document.getElementById('btn-menu-help').onclick=()=>safeOpen('modal-help');
 window.addEventListener('keydown',e=>{
@@ -6241,6 +6410,7 @@ window.addEventListener('keydown',e=>{
   if(k==='h') quickPotion();
   if(k==='c') toggleModal('modal-char');
   if(k==='k') toggleModal('modal-skills');
+  if(k==='j') { if(!document.getElementById('modal-ach').classList.contains('hidden')) closeModal('modal-ach'); else safeOpen('modal-ach'); }
   if(k==='b') { if(!document.getElementById('modal-bestiary').classList.contains('hidden')) closeModal('modal-bestiary'); else safeOpen('modal-bestiary'); }
 });
 </script>
