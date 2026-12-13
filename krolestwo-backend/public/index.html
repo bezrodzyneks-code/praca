@@ -3334,7 +3334,64 @@ function endWorldCombat(won,fled){
 let inst=null;
 document.querySelectorAll('.diffbtn').forEach(b=>b.addEventListener('click',()=>startInstance(parseInt(b.dataset.d))));
 function scaledMonster(base,mult){ return {...base, hp:Math.round(base.hp*mult), atk:Math.round(base.atk*mult), exp:Math.round(base.exp*mult), gold:Math.round(base.gold*mult), curHp:Math.round(base.hp*mult)}; }
+/* ---- Wieża Prób liczona na serwerze (tryb online): serwer losuje przeciwników, liczy tury, nagrody i drop ---- */
+function srvTower(){ return !!(NET.online&&NET.token&&NET.charId&&S&&S.hero); }
+async function startInstanceSrv(diffIdx){
+  if(instLock) return; instLock=true;
+  try{
+    await netSaveNow(); // serwer liczy walkę na ostatnim zapisanym stanie postaci
+    const r=await api('/api/tower/start','POST',{charId:NET.charId,diff:diffIdx});
+    const d=DIFF[diffIdx];
+    inst={srv:true,diff:d,stage:r.stage,mobs:[0,1,2],boss:{},current:r.enemy};
+    instLock=false;
+    document.getElementById('inst-idle').classList.add('hidden');
+    document.getElementById('inst-active').classList.remove('hidden');
+    document.getElementById('i-log').innerHTML='';
+    logInst('Wchodzisz do instancji na poziomie: '+d.name+'.');
+    renderInstStage();
+  }catch(e){ instLock=false; toast(e.message||'Nie udało się rozpocząć instancji.'); }
+}
+async function instActionSrv(action){
+  if(!inst||!inst.srv||instLock) return;
+  const hero=S.hero;
+  if(action==='flee'){ api('/api/tower/'+NET.charId+'/abandon','POST',{}).catch(()=>{}); logInst('Wycofujesz się z instancji.'); finishInstance(false); return; }
+  const body={action:action};
+  let pot=null;
+  if(action==='potion'){ pot=findPotion(); if(!pot||!pot.item.id){ toast('Brak mikstury.'); return; } body.potion=pot.item.id; }
+  instLock=true; document.querySelectorAll('#i-actions button').forEach(b=>b.disabled=true);
+  let r;
+  try{ r=await api('/api/tower/'+NET.charId+'/act','POST',body); }
+  catch(e){
+    instLock=false;
+    if(e.status===429){ setTimeout(renderInstActions,400); return; }
+    toast(e.message||'Błąd instancji.'); logInst('Instancja przerwana: '+(e.message||'błąd serwera')+'.','dmg'); finishInstance(false); return;
+  }
+  if(!inst){ instLock=false; return; }
+  if(action==='potion'&&pot){ consumePotion(pot); logInst('Wypijasz '+pot.item.name+', odzyskujesz '+(r.heal||0)+' HP.','heal'); }
+  else if(action==='skill') logInst('Używasz: '+CLASS_BASE[hero.cls].skill+' — '+r.dmg+' obrażeń!','dmg');
+  else logInst('Atakujesz — '+r.dmg+' obrażeń.','dmg');
+  if(action!=='potion') pulseModal('modal-instance','strike');
+  inst.current.curHp=r.reward?0:r.enemy.curHp; hero.hp=r.hero.hp; hero.mp=r.hero.mp;
+  if(r.reward){
+    logInst('Pokonano: '+r.reward.name+'!','win');
+    gainExp(r.reward.exp); hero.gold+=Math.round(r.reward.gold*goldMul());
+    if(r.drop){ const base=ITEM_POOL.find(i=>i.id===r.drop); if(base){ let it={...base}; if(typeof rollAffixes==='function') it=rollAffixes(it,hero.lvl); giveItem(it); logInst('Zdobyto przedmiot: '+it.name,'win'); } }
+    if(r.finished==='completed'){ logInst('Instancja ukończona! Otrzymujesz nagrodę główną.','win'); addHistory('Ukończono instancję: '+inst.diff.name); instLock=false; finishInstance(true); return; }
+    inst.stage=r.stage; inst.current=r.enemy;
+    if(r.stage>=inst.mobs.length) logInst('Pojawia się boss: '+r.enemy.name+'!');
+    instLock=false; renderInstStage(); return;
+  }
+  inst.current=r.enemy;
+  if(r.back){ pulseModal('modal-instance','hit-shake'); logInst(r.enemy.name+' atakuje — '+r.back+' obrażeń.','dmg'); }
+  renderTopHud(); renderInstStage();
+  if(r.finished==='failed'){
+    logInst('Zostajesz pokonany! Instancja nieudana.','dmg'); addHistory('Porażka w instancji: '+inst.diff.name);
+    hero.hp=Math.max(1,Math.round(hero.maxHp*0.3)); instLock=false; finishInstance(false); return;
+  }
+  instLock=false; renderInstActions();
+}
 function startInstance(diffIdx){
+  if(srvTower()){ startInstanceSrv(diffIdx); return; }
   const d=DIFF[diffIdx];
   const pool=Object.values(MONSTER_DEFS).filter(m=>!m.boss && Math.abs(m.lvl-S.hero.lvl)<=4);
   const usePool=pool.length?pool:Object.values(MONSTER_DEFS).filter(m=>!m.boss);
@@ -3373,6 +3430,7 @@ function renderInstActions(){
 }
 let instLock=false;
 function instAction(action){
+  if(inst&&inst.srv){ instActionSrv(action); return; }
   if(!inst || inst.current.curHp<=0 || instLock) return;
   const hero=S.hero, c=inst.current;
   if(action==='flee'){ logInst('Wycofujesz się z instancji.'); finishInstance(false); return; }

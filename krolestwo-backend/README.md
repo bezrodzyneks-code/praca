@@ -58,8 +58,13 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - `COMBAT_GUARD=enforce`: nagrody przychodzą tylko od serwera (wymaga `SAVE_GUARD=enforce`). Kredyty trzymane są w pamięci procesu —
   po restarcie serwera niezapisane jeszcze nagrody przepadają.
 - Dane potworów i map serwer czyta z `src/worlddata.json`. Po zmianie potworów lub map w `public/index.html` uruchom `npm run extract-world`.
-- Czego to jeszcze NIE obejmuje: instancja „Wieża Prób”, sprzedaż przedmiotów i skrzynie nadal są liczone w przeglądarce
-  (chroni je tylko ciasne, odnawiane wiaderko w saveGuard), a ruch/AI potworów i obrażenia gracza też liczy klient. Drop przedmiotów losuje klient.
+- **Wieża Prób (`src/tower.js`, `/api/tower/*`)**: w trybie online całą instancję liczy serwer — losuje przeciwników, rozstrzyga tury
+  (atak / umiejętność / mikstura / ucieczka) na statystykach z ostatniego zapisu postaci, ogranicza mikstury do tych z zapisu,
+  przyznaje EXP/złoto (kredyty dla saveGuard) i losuje drop (klient tylko dolosowuje afiksy). Przebieg trafia do tabel
+  `instance_runs`, `combats`, `combat_turns` i `character_instance_clears` (wiersz instancji „tower” serwer dodaje sam).
+  Offline gra liczy wieżę lokalnie jak dawniej.
+- Czego to jeszcze NIE obejmuje: sprzedaż przedmiotów i skrzynie nadal są liczone w przeglądarce (chroni je tylko ciasne, odnawiane
+  wiaderko w saveGuard), a ruch/AI potworów i obrażenia gracza w świecie też liczy klient. Drop z potworów w świecie losuje klient.
 
 ## Ważne ograniczenia
 

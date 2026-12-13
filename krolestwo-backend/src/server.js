@@ -15,6 +15,7 @@ const realtime = require('./realtime');
 const combat = require('./combat');
 const cfg = require('./config');
 const createAdminRouter = require('./admin');
+const { createTowerRouter } = require('./tower');
 
 const PORT = Number(process.env.PORT) || 8080;
 
@@ -621,6 +622,9 @@ const loadConfigPayload = async () => {
 app.get('/api/config', wrap(async (req, res) => {
   res.json(await configCache('config', loadConfigPayload));
 }));
+
+// ---------- instancja „Wieża Prób” liczona na serwerze ----------
+app.use('/api/tower', createTowerRouter({ pool, auth, wrap, limit, getRules: loadRealmRules }));
 
 // ---------- panel administratora ----------
 app.use('/api/admin', createAdminRouter({ pool, auth, realtime, startedAt: new Date().toISOString() }));

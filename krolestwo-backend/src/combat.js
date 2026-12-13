@@ -151,7 +151,8 @@ function credit(charId, tpl, exp, gold, rules) {
   let e = earned.get(charId);
   if (!e) { e = { xp: 0, gold: 0, kills: {} }; earned.set(charId, e); capMap(earned, P.MAX_EARNED); }
   const xp = Math.round(exp * ((rules && rules.xp) || 1)), gd = Math.round(gold * ((rules && rules.gold) || 1));
-  e.xp += xp; e.gold += gd; e.kills[tpl] = (e.kills[tpl] || 0) + 1;
+  e.xp += xp; e.gold += gd;
+  if (tpl) e.kills[tpl] = (e.kills[tpl] || 0) + 1; // tpl = null: nagroda bez zabójstwa (np. instancja)
   return { xp, gold: gd };
 }
 
