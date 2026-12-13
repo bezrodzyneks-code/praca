@@ -361,7 +361,7 @@ function freeSpotNear(def,x,y){
   }
   return {x,y};
 }
-CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,12,12); def.npcs.push({id:'tp_'+cid, name:'Mistrz Portali', x:s.x,y:s.y, role:'teleporter', color:'#6a4ac8', lines:['Mogę przenieść cię do każdego miasta, które już odwiedziłeś.'], teleport:true}); });`;
+CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,11,11); def.npcs.push({id:'tp_'+cid, name:'Mistrz Portali', x:s.x,y:s.y, role:'teleporter', color:'#6a4ac8', lines:['Mogę przenieść cię do każdego miasta, które już odwiedziłeś.'], teleport:true}); });`;
 
 const genMaps = header + '\n\n' + mapCode.join('\n\n') + '\n' + footer;
 

@@ -1827,7 +1827,7 @@ function drawParticles(){
   particles.forEach(p=>{
     if(!vis(p)) return; const k=p.t/p.life, sp=worldToScreen(p.x,p.y);
     if(p.type==='drop'){ ctx.globalAlpha=1-k; ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(sp.x,sp.y,p.size*z,0,7); ctx.fill(); }
-    else if(p.type==='dust'){ ctx.globalAlpha=.4*(1-k); ctx.fillStyle='#a89878'; ctx.beginPath(); ctx.arc(sp.x,sp.y,(p.size+k*5)*z,0,7); ctx.fill(); }
+    else if(p.type==='dust'){ ctx.globalAlpha=(p.col?.55:.4)*(1-k); ctx.fillStyle=p.col?'rgb('+p.col+')':'#a89878'; ctx.beginPath(); ctx.arc(sp.x,sp.y,(p.size+k*5)*z,0,7); ctx.fill(); }
     else if(p.type==='smoke'){ ctx.globalAlpha=.32*(1-k); ctx.fillStyle='rgba('+(p.col||'110,110,120')+',1)'; ctx.beginPath(); ctx.arc(sp.x,sp.y,(p.size+k*7)*z,0,7); ctx.fill(); }
     else if(p.type==='leaf'){ ctx.globalAlpha=Math.min(1,(1-k)*2); ctx.fillStyle=p.col; ctx.save(); ctx.translate(sp.x,sp.y); ctx.rotate(p.rot); ctx.beginPath(); ctx.ellipse(0,0,p.size*z,p.size*.5*z,0,0,7); ctx.fill(); ctx.restore(); }
     else if(p.type==='snow'){ ctx.globalAlpha=Math.min(1,(1-k)*2)*.85; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(sp.x,sp.y,p.size*z,0,7); ctx.fill(); }
@@ -3185,7 +3185,7 @@ function freeSpotNear(def,x,y){
   }
   return {x,y};
 }
-CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,12,12); def.npcs.push({id:'tp_'+cid, name:'Mistrz Portali', x:s.x,y:s.y, role:'teleporter', color:'#6a4ac8', lines:['Mogę przenieść cię do każdego miasta, które już odwiedziłeś.'], teleport:true}); });
+CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,11,11); def.npcs.push({id:'tp_'+cid, name:'Mistrz Portali', x:s.x,y:s.y, role:'teleporter', color:'#6a4ac8', lines:['Mogę przenieść cię do każdego miasta, które już odwiedziłeś.'], teleport:true}); });
 /* END GEN MAPS */
 
 /* ============================================================
@@ -3255,7 +3255,9 @@ function openGuildDialog(npc){
   addBtn('Zamknij',()=>closeModal('modal-dialog'));
 }
 /* Mistrz Gildii w każdym mieście */
-CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,18,12); def.npcs.push({id:'gm_'+cid, name:'Mistrz Gildii', x:s.x,y:s.y, role:'guildmaster', color:'#b8862a', lines:['Gildie i klany dają siłę tym, którzy do nich należą.'], guild:true}); });
+CITY_IDS.forEach(cid=>{ const def=WORLD_MAPS[cid]; const s=freeSpotNear(def,19,11); def.npcs.push({id:'gm_'+cid, name:'Mistrz Gildii', x:s.x,y:s.y, role:'guildmaster', color:'#b8862a', lines:['Gildie i klany dają siłę tym, którzy do nich należą.'], guild:true}); });
+
+const FOOT_COL={snow:'236,243,250',sand:'214,186,120',mud:'78,62,42',ash:'104,92,90',dirt:'120,92,62',grass:'96,140,70',grass2:'80,120,64',cave:'110,104,120',bridge:'150,110,70'};
 
 const MAP_ORDER=['town','farm','cemetery','crypt','forest','grove','swamp','witchhut','ruins','dunes','mine','mountains','icecitadel','cave','demonlands','forge','fortress','shadowrealm'].concat(GEN_ORDER);
 
@@ -3291,6 +3293,25 @@ const TALLGRASS={town:12,farm:34,forest:44,grove:20,cemetery:10};
   Object.keys(TALLGRASS).forEach(id=>{
     const def=WORLD_MAPS[id];
     scatterObjects(def.objects,rngFor('tg-'+id),1,1,def.width-2,def.height-2,'tallgrass',TALLGRASS[id],(x,y)=>{ const t=def.ground[y][x]; return t!=='grass'&&t!=='grass2'; });
+  });
+})();
+
+/* ---- dekoracje w wygenerowanych lokacjach (miasta jak Rynek, mapy wg klimatu) ---- */
+(function(){
+  const CITY_DECOR=[['stall',12,13,0],['stall',18,13,1],['banner',11,7,0],['banner',19,7,1],['lamppost',10,8],['lamppost',19,8],['lamppost',10,14],['lamppost',19,14],['flowerbed',14,12,0],['flowerbed',16,12,1],['flowerbed',13,5,1],['flowerbed',17,5,0]];
+  CITY_IDS.forEach(id=>{ if(id==='town') return; const def=WORLD_MAPS[id], dark=def.ground[0][0]!=='grass'&&def.ground[0][0]!=='sand';
+    const ok=(d)=>{ const t=def.ground[d[2]]&&def.ground[d[2]][d[1]]; return t&&TILE_TYPES[t].walkable&&!def.objects.some(o=>o.x===d[1]&&o.y===d[2]&&objBlocks(o.type))&&!def.npcs.some(n=>n.x===d[1]&&n.y===d[2]); };
+    CITY_DECOR.forEach(d=>{ if(!ok(d)) return; const type=(dark&&d[0]==='lamppost')?'brazier':(dark&&d[0]==='flowerbed')?'skullpile':d[0]; if(dark&&d[0]==='flowerbed') return; def.objects.push({x:d[1],y:d[2],type,...(d[3]!=null?{fv:d[3]}:{})}); });
+  });
+  const BY_AMB={farm:[['flowerbed',5],['log',2],['campfire',1],['sign',1]],cemetery:[['skullpile',3],['log',2],['sign',1]],swamp:[['skullpile',2],['log',3]],crypt:[['skullpile',4],['brazier',4]],mountains:[['campfire',2],['skullpile',2],['sign',1]],icecitadel:[['brazier',3],['skullpile',2]],forge:[['brazier',4],['obelisk',2],['skullpile',2]],demonlands:[['obelisk',2],['brazier',3],['skullpile',3]],fortress:[['banner',4],['brazier',4]],shadowrealm:[['obelisk',4],['skullpile',3]],dunes:[['skullpile',2],['campfire',1],['sign',1]]};
+  const clear=(def,x,y)=>{ const t=def.ground[y]&&def.ground[y][x]; if(!t||!TILE_TYPES[t].walkable||t==='path'||t==='bridge') return false;
+    if(def.objects.some(o=>o.x===x&&o.y===y)) return false;
+    const near=(a)=>Math.abs(a.x-x)<=1&&Math.abs(a.y-y)<=1;
+    if(def.npcs.some(near)||def.chests.some(near)||def.monsterSpawns.some(near)||near(def.spawn)) return false;
+    if(def.portals.some(p=>x>=p.x-2&&x<=p.x+p.w+1&&y>=p.y-2&&y<=p.y+p.h+1)) return false; return true; };
+  GEN_ORDER.forEach(id=>{ const def=WORLD_MAPS[id]; if(def.city) return; const r=rngFor('gdec-'+id);
+    (BY_AMB[def.ambient]||[]).forEach(([type,n])=>{ for(let i=0;i<n;i++) for(let t=0;t<40;t++){ const x=1+Math.floor(r()*(def.width-2)), y=1+Math.floor(r()*(def.height-2)); if(!clear(def,x,y)) continue; const o={x,y,type}; if(type==='banner'||type==='flowerbed') o.fv=Math.floor(r()*3); def.objects.push(o); break; } });
+    const g0=def.ground[0][0]; if(g0==='grass'||g0==='grass2') scatterObjects(def.objects,rngFor('tg-'+id),1,1,def.width-2,def.height-2,'tallgrass',30,(x,y)=>{ const t=def.ground[y][x]; return (t!=='grass'&&t!=='grass2')||!clear(def,x,y); });
   });
 })();
 
@@ -3756,7 +3777,7 @@ function addFloater(wx,wy,text,color,big){
 function tickFX(dt){
   if(typeof updateWeather==='function') updateWeather(dt);
   if(typeof updateParticles==='function'){ updateParticles(dt); if(world&&world.def&&player){ emitAmbient(dt);
-    if(player.moving&&!anyModalOpen()){ player._dust=(player._dust||0)-dt; if(player._dust<=0){ player._dust=0.17; pEmit({type:'dust',x:player.x*TILE+16+(Math.random()-.5)*6,y:player.y*TILE+30,vx:(Math.random()-.5)*10,vy:-4,life:.5,size:2}); } } } }
+    if(player.moving&&!anyModalOpen()){ player._dust=(player._dust||0)-dt; if(player._dust<=0){ player._dust=0.17; const gt=world.def&&world.def.ground[Math.round(player.y)]&&world.def.ground[Math.round(player.y)][Math.round(player.x)], fc=FOOT_COL[gt]; pEmit({type:'dust',x:player.x*TILE+16+(Math.random()-.5)*6,y:player.y*TILE+30,vx:(Math.random()-.5)*(fc?18:10),vy:fc?-10:-4,life:fc?.65:.5,size:fc?2.4:2,col:fc}); if(fc&&gt==='snow'&&Math.random()<.5) pEmit({type:'dust',x:player.x*TILE+16,y:player.y*TILE+31,vx:(Math.random()-.5)*8,vy:-6,life:.8,size:1.6,col:fc}); } } } }
   floaters.forEach(f=>f.t+=dt);
   floaters=floaters.filter(f=>f.t<f.life);
   if(player){ player.attackT=Math.max(0,(player.attackT||0)-dt); player.hitFlashT=Math.max(0,(player.hitFlashT||0)-dt); }
@@ -3961,8 +3982,27 @@ function drawSwingArc(sx,sy,dir,p,color){
   ctx.beginPath(); ctx.arc(sx+v[0]*6*z, sy-12*z+v[1]*6*z, r, a0-0.7, a0); ctx.stroke();
   ctx.restore();
 }
+/* ---- warianty wizualne potworów: kolory zależne od strefy, w której występują, + drobny rozrzut barwy i rozmiaru ---- */
+function hexToHsl(hex){ const n=parseInt(hex.slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let h=0,s=0;
+  if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; } return [h,s,l]; }
+function hslToHex(h,s,l){ const a=s*Math.min(l,1-l), f=n=>{ const k=(n+h/30)%12; const c=l-a*Math.max(-1,Math.min(k-3,9-k,1)); return Math.round(255*c).toString(16).padStart(2,'0'); }; return '#'+f(0)+f(8)+f(4); }
+function tintHex(c,dh,sm,dl){ if(typeof c!=='string'||c[0]!=='#'||c.length!==7) return c; const x=hexToHsl(c); return hslToHex(((x[0]+dh)%360+360)%360,Math.max(0,Math.min(1,x[1]*sm)),Math.max(.04,Math.min(.92,x[2]+dl))); }
+const ZONE_TINT={icecitadel:[190,.75,.13],mountains:[185,.65,.1],dunes:[38,.8,.1],forge:[-16,1.15,-.04],demonlands:[-10,1.1,-.03],shadowrealm:[275,.8,-.1],fortress:[262,.7,-.07],crypt:[0,.4,-.04],cemetery:[0,.55,-.02],swamp:[62,.9,-.05],cave:[205,.45,-.05],mine:[22,.6,-.04]};
+const TINT_FIELDS=['bodyColor','headColor','pants','accent','accent2','hair','hood','hat','wings','glow','cloak','shield','belt','helm'];
+let TPL_AMB=null; const MON_ART_CACHE={};
+function tplOfDef(def){ return Object.keys(MONSTER_DEFS).find(k=>MONSTER_DEFS[k].name===def.name)||null; }
+function monsterArt(tpl,kind){
+  const key=tpl+'|'+kind; if(MON_ART_CACHE[key]) return MON_ART_CACHE[key];
+  const base=MONSTER_ART[kind]; if(!base||!tpl) return base;
+  if(!TPL_AMB){ TPL_AMB={}; MAP_ORDER.forEach(id=>{ const d=WORLD_MAPS[id]; if(d.city) return; d.monsterSpawns.forEach(sp=>{ if(!TPL_AMB[sp.tpl]) TPL_AMB[sp.tpl]=d.ambient; }); }); }
+  let hh=0; for(let i=0;i<tpl.length;i++) hh=(hh*31+tpl.charCodeAt(i))|0; hh=Math.abs(hh);
+  const zt=ZONE_TINT[TPL_AMB[tpl]]||[0,1,0], own=tpl!==kind, jit=own?((hh%61)-30)*0.5:0;
+  const out={...base}; TINT_FIELDS.forEach(k=>{ if(typeof out[k]==='string') out[k]=tintHex(out[k],zt[0]+jit,zt[1],zt[2]); });
+  if(own) out.scale=(base.scale||1)*(0.95+((hh>>3)%11)/100);
+  return MON_ART_CACHE[key]=out;
+}
 function drawMonster(m){
-  const art=MONSTER_ART[m.def.kind], z=camera.zoom, t=performance.now();
+  const art=monsterArt(m.tpl,m.def.kind), z=camera.zoom, t=performance.now();
   let mox=0, moy=0;
   if(m.attackT>0){
     const k=Math.sin((1-m.attackT/0.24)*Math.PI);
@@ -5792,7 +5832,7 @@ function drawHeroPortrait(cv,scale){
 }
 function drawMonsterPortrait(cv,def,dim){
   const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height); g.imageSmoothingEnabled=false;
-  const art=MONSTER_ART[def.kind]; if(!art) return;
+  const art=monsterArt(tplOfDef(def),def.kind); if(!art) return;
   const sc=(art.scale||1)*(def.boss?1.25:(def.elite?1.6:1.8));
   art.draw(g,cv.width/2,cv.height*0.62,{...art,dir:'down',frame:0,scale:sc,t:0});
 }

@@ -110,6 +110,13 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
 - Stan gildii i klanu leży w `world.guild` / `world.clan` zapisu; `saveGuard` ogranicza zakresy. **Klany wieloosobowe** (wspólna lista członków, czat klanu)
   wymagałyby tabel i API na serwerze — obecny klan jest lokalny dla postaci.
 
+## Grafika (Etap K)
+
+- **Potwory mają warianty kolorystyczne** zależne od strefy (lodowe są błękitne, z wydm piaskowe, z kuźni rozżarzone, z krypt blade, z bagien oliwkowe). Każdy z 104 potworów ma też własny odcień i rozmiar (83 różne palety), więc nie wyglądają już jak ten sam sprite.
+- **Kroki zostawiają ślad zależny od podłoża:** śnieg, piasek, błoto, popiół, ziemia, trawa.
+- **Nowe miasta** dostały dekoracje Rynku (stragany, latarnie lub kosze z ogniem, sztandary). **Wygenerowane mapy** mają dekoracje dobrane do klimatu (ogniska, czaszki, obeliski, sztandary), a łąki wysoką trawę.
+- Mistrzowie Portali i Gildii stoją przy straganach, nie na ich środku.
+
 ## Ważne ograniczenia
 
 - **Klient jest autorytatywny.** Gra liczy walkę i EXP w przeglądarce, a serwer zapisuje to, co dostanie
