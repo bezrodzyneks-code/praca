@@ -32,9 +32,6 @@ function initCombatState(){
   player.aim=dirAngle(player.dir||'down'); resetCombatField();
 }
 function shake(a,t){ shakeAmp=Math.max(shakeAmp,a); shakeT=Math.max(shakeT,t); }
-function pAtk(){ return S.hero.atk*(player.buffs.atk>0?(player.buffs.atkMul||1.3):1)*gDmgMul(); }
-function pDef(){ return S.hero.def*(player.buffs.def>0?(player.buffs.defMul||1.4):1); }
-function pCrit(){ return gCritBonus()+(S.hero.crit===undefined?0.08:S.hero.crit)+(S.hero.cls==='Łotr'?0.1:0)+(player.buffs.critB>0?(player.buffs.critBV||0):0); }
 function canAct(){ return gameRunning&&player&&!player.dead&&!player.dash&&!anyModalOpen(); }
 function liveTargets(){ return world.monsters.filter(m=>!m.dead&&!(m.nightOnly&&!isNight())); }
 function nearestTarget(range){ let best=null,bd=range; liveTargets().forEach(m=>{ const d=Math.hypot(m.x-player.x,m.y-player.y); if(d<bd){ bd=d; best=m; } }); return best; }
@@ -540,20 +537,7 @@ function activeDefs(){ return classDefs().filter(d=>d.kind==='active'); }
    SPECJALIZACJE KLAS: od 10 poziomu każda klasa wybiera jedną z dwóch ścieżek (zmiana za złoto).
    Stan: S.hero.ext.spec (id). Premie: obrażenia, otrzymywane obrażenia, unik, odbicie, koszt many, odnowienie, krytyk, kradzież życia, szybkość.
    ============================================================ */
-const SPECS={
-  Wojownik:[
-    {id:'guardian',name:'Obrońca',desc:'−18% otrzymywanych obrażeń, odbija 12% otrzymanych obrażeń atakującemu.',taken:.18,reflect:.12},
-    {id:'berserker',name:'Berserker',desc:'+14% obrażeń, +6% szansy na krytyk, 5% kradzieży życia. Poniżej 40% HP: dodatkowe +16% obrażeń.',dmg:.14,crit:.06,ls:.05,rage:.16}],
-  Mag:[
-    {id:'pyro',name:'Piromanta',desc:'+16% obrażeń, +6% szansy na krytyk, krytyki zadają o 30% więcej.',dmg:.16,crit:.06,critDmg:.3},
-    {id:'arcane',name:'Czarodziej Arkanów',desc:'−25% kosztu many, −15% czasu odnowienia umiejętności, +4% obrażeń.',mpCost:.25,cdr:.15,dmg:.04}],
-  'Łotr':[
-    {id:'assassin',name:'Skrytobójca',desc:'+10% szansy na krytyk, krytyki zadają o 40% więcej, pierwszy cios w nietknięty cel +40% obrażeń.',crit:.10,critDmg:.4,opener:.4},
-    {id:'shadow',name:'Cień',desc:'12% szansy na unik ciosu, −8% otrzymywanych obrażeń, +10% szybkości ruchu.',dodge:.12,taken:.08,ms:.10}]
-};
 const SPEC_LVL=10;
-function curSpec(){ if(!S||!S.hero) return null; const id=(S.hero.ext||{}).spec; return (SPECS[S.hero.cls]||[]).find(s=>s.id===id)||null; }
-function specVal(k){ const s=curSpec(); return (s&&s[k])||0; }
 function specCost(){ return S.hero.lvl*50; }
 function chooseSpec(id){
   const H=S.hero; if(H.lvl<SPEC_LVL){ toast('Specjalizacja od '+SPEC_LVL+' poziomu.'); return; }
@@ -573,16 +557,6 @@ function renderSpec(){
 function skillRank(id){ return (S.hero.skills&&S.hero.skills[id])||0; }
 function sumRanks(){ return Object.values(S.hero.skills||{}).reduce((a,b)=>a+b,0); }
 function skillPointsAvail(){ return Math.max(0,S.hero.lvl-sumRanks()); }
-function passiveSum(k){ let v=0; classDefs().forEach(d=>{ if(d.kind==='passive'){ const r=skillRank(d.id); if(r>0){ const b=d.p(r); if(b[k]) v+=b[k]; } } }); return v; }
-function applyPassives(){
-  const H=S.hero, sp=curSpec()||{}, nw={maxHp:passiveSum('maxHp'),maxMp:passiveSum('maxMp'),atk:passiveSum('atk'),def:passiveSum('def'),crit:passiveSum('crit')+(sp.crit||0),ms:passiveSum('ms')+(sp.ms||0),ls:passiveSum('ls')+(sp.ls||0)};
-  const old=H.pb||{};
-  H.maxHp+=nw.maxHp-(old.maxHp||0); H.maxMp+=nw.maxMp-(old.maxMp||0); H.atk+=nw.atk-(old.atk||0); H.def+=nw.def-(old.def||0);
-  H.hp=Math.min(H.hp,H.maxHp); H.mp=Math.min(H.mp,H.maxMp);
-  const dc=nw.crit-(old.crit||0), dm=nw.ms-(old.ms||0), dl=nw.ls-(old.ls||0);
-  if(dc) H.crit=Math.max(0,(H.crit===undefined?0.08:H.crit)+dc); if(dm) H.ms=Math.max(0,(H.ms||0)+dm); if(dl) H.ls=Math.max(0,(H.ls||0)+dl);
-  H.pb=nw;
-}
 function ensureSkills(){ if(!S.hero.skills) S.hero.skills={}; applyPassives(); }
 function learnSkill(id){
   const d=classDefs().find(x=>x.id===id); if(!d) return false; const r=skillRank(id);

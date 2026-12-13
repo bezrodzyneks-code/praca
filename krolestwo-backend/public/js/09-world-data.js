@@ -1222,15 +1222,10 @@ function guildRank(){ const g=S&&S.world&&S.world.guild; return g&&g.id?guildRan
 function guildIs(id){ const g=S&&S.world&&S.world.guild; return !!(g&&g.id===id); }
 function clanLvl(){ const c=S&&S.world&&S.world.clan; return c?Math.min(10,1+Math.floor(Math.sqrt((c.donated||0)/150))):0; }
 const SET_BONUS={5:{2:{dmg:.04},4:{dmg:.08,taken:.04}},6:{2:{dmg:.06},4:{dmg:.12,taken:.08,crit:.03}},7:{2:{dmg:.08,crit:.03},4:{dmg:.16,taken:.12,crit:.06}}};
-function setCounts(){ const c={}; Object.values((S.hero&&S.hero.equip)||{}).forEach(it=>{ const b=it&&(itemById(it.id)||it); if(b&&b.set) c[b.set]=(c[b.set]||0)+1; }); return c; }
-function setBonus(){ const out={dmg:0,taken:0,crit:0}; if(!S||!S.hero) return out; const c=setCounts(); Object.keys(c).forEach(id=>{ const tb=SET_BONUS[+id.slice(1)]; if(!tb) return; [2,4].forEach(k=>{ if(c[id]>=k){ const b=tb[k]; out.dmg+=b.dmg||0; out.taken+=b.taken||0; out.crit+=b.crit||0; } }); }); return out; }
 function setName(id){ const it=ITEM_POOL.find(i=>i.set===id); return it?'Komplet '+it.name.split(' ').slice(1).join(' '):id; }
 function setInfoHTML(it){ const b=itemById(it.id)||it; if(!b.set) return ''; const c=setCounts()[b.set]||0, tb=SET_BONUS[+b.set.slice(1)]; if(!tb) return '';
   const txt=(x)=>[x.dmg?'+'+Math.round(x.dmg*100)+'% obrażeń':'',x.crit?'+'+Math.round(x.crit*100)+'% krytyka':'',x.taken?'−'+Math.round(x.taken*100)+'% otrzymywanych':''].filter(Boolean).join(', ');
   return '<div class="small" style="margin-top:6px;color:#ffcf6a">'+setName(b.set)+' ('+c+'/4)</div>'+[2,4].map(k=>'<div class="small" style="color:'+(c>=k?'#7fe08a':'#8a8498')+'">('+k+') '+txt(tb[k])+'</div>').join(''); }
-function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+setBonus().dmg)*(1+specVal('dmg'))*((specVal('rage')&&S.hero.hp<S.hero.maxHp*0.4)?1+specVal('rage'):1); }
-function gCritBonus(){ return (guildIs('mages')?0.02*guildRank():0)+setBonus().crit; }
-function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-setBonus().taken)*(1-specVal('taken')); }
 function gGoldMul(){ return guildIs('merchants')?1+0.04*guildRank():1; }
 function shopPrice(it){ return (netSrv()||!guildIs('merchants'))?it.price:Math.max(1,Math.round(it.price*(1-0.03*guildRank()))); }
 function guildAddRep(n){ const g=ensureGuild(); if(!g.id) return; const before=guildRankOf(g.rep[g.id]||0); g.rep[g.id]=Math.min(20000,(g.rep[g.id]||0)+n); const after=guildRankOf(g.rep[g.id]); if(after>before){ toast('Awans w gildii: '+GUILD_RANKS[after]+'!'); addHistory('Ranga w gildii '+GUILDS[g.id].name+': '+GUILD_RANKS[after]); } }
