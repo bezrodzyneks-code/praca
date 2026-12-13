@@ -3172,6 +3172,30 @@ function openShop(npc){
 }
 document.getElementById('shop-tab-buy').onclick=()=>{ shopCtx.mode='buy'; document.getElementById('shop-tab-buy').classList.add('active'); document.getElementById('shop-tab-sell').classList.remove('active'); renderShop(); };
 document.getElementById('shop-tab-sell').onclick=()=>{ shopCtx.mode='sell'; document.getElementById('shop-tab-sell').classList.add('active'); document.getElementById('shop-tab-buy').classList.remove('active'); renderShop(); };
+/* zakup/sprzedaż/wyrzucenie: online (serwer rozlicza walkę) przez API serwera, offline lokalnie */
+function bagsFull(){ return !S.hero.bags.some(bg=>bg.items.some(x=>!x)); }
+async function buyItem(it,btn){
+  if(S.hero.gold<it.price) return;
+  if(it.bag){ if(S.hero.bags.length>=MAX_BAGS){ toast('Masz już maksymalną liczbę toreb.'); return; } }
+  else if(bagsFull()){ toast('Torby są pełne!'); return; }
+  let price=it.price;
+  if(netSrv()){
+    if(btn) btn.disabled=true;
+    try{ const r=await api('/api/shop/buy','POST',{charId:NET.charId,npc:shopCtx.npc.id,item:it.id}); price=r.price; }
+    catch(e){ toast(e.message||'Zakup nieudany.'); renderShop(); return; }
+  }
+  if(it.bag) addBag('Torba Podróżna',it.bag); else tryGive({...it});
+  S.hero.gold-=price; toast('Kupiono: '+it.name); save(); renderShop();
+}
+async function sellItem(bag,idx,it,price){
+  if(netSrv()){
+    try{
+      await netSaveNow(); // serwer wskazuje przedmiot po miejscu w zapisie
+      const r=await api('/api/shop/sell','POST',{charId:NET.charId,bag:S.hero.bags.indexOf(bag),slot:idx}); price=r.price;
+    }catch(e){ toast(e.message||'Sprzedaż nieudana.'); return; }
+  }
+  S.hero.gold+=price; bag.items[idx]=null; toast('Sprzedano: '+it.name); save(); renderShop();
+}
 function renderShop(){
   const list=document.getElementById('shop-list'); list.innerHTML='';
   if(shopCtx.mode==='buy'){
@@ -3181,7 +3205,7 @@ function renderShop(){
       row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+'</span><span class="small">'+it.price+' zł</span>';
       const b=document.createElement('button'); b.textContent='Kup'; b.style.padding='6px 10px'; b.style.fontSize='.78em';
       b.disabled=S.hero.gold<it.price;
-      b.onclick=()=>{ if(S.hero.gold>=it.price){ if(it.bag){ if(!addBag('Torba Podróżna',it.bag)){ toast('Masz już maksymalną liczbę toreb.'); return; } } else if(!tryGive({...it})){ toast('Torby są pełne!'); return; } S.hero.gold-=it.price; toast('Kupiono: '+it.name); save(); renderShop(); } };
+      b.onclick=()=>buyItem(it,b);
       row.appendChild(b); list.appendChild(row);
     });
   } else {
@@ -3191,7 +3215,7 @@ function renderShop(){
       const price=sellPrice(it);
       row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+'</span><span class="small">'+price+' zł</span>';
       const b=document.createElement('button'); b.textContent='Sprzedaj'; b.style.padding='6px 10px'; b.style.fontSize='.78em';
-      b.onclick=()=>{ S.hero.gold+=price; bag.items[idx]=null; toast('Sprzedano: '+it.name); save(); renderShop(); };
+      b.onclick=()=>sellItem(bag,idx,it,price);
       row.appendChild(b); list.appendChild(row);
     }));
   }
@@ -3580,7 +3604,7 @@ function netSrv(){ return typeof NET!=='undefined'&&NET.online&&NET.connected&&N
 function resolveKill(mr){
   const tpl=mr.def; if(!netSrv()){ gainExp(tpl.exp); S.hero.gold+=Math.round(tpl.gold*goldMul()); }
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
-  const drop=randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1)));
+  const drop=netSrv()?null:randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1))); // online: drop losuje serwer (wiadomość 'reward')
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
   addHistory('Zwycięstwo nad: '+tpl.name);
   S.world.deadMonsters[mr.id]=Date.now();
@@ -4439,8 +4463,13 @@ function useBagItem(bi,si){
   S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+it.heal); bag.items[si]=null; invSel=null;
   toast('Odzyskano '+it.heal+' HP'); afterInvChange();
 }
-function dropBagItem(bi,si){
+async function dropBagItem(bi,si){
   const bag=S.hero.bags[bi]; const it=bag.items[si]; if(!it) return;
+  if(netSrv()){
+    try{ await netSaveNow(); await api('/api/shop/drop','POST',{charId:NET.charId,bag:bi,slot:si}); }
+    catch(e){ toast(e.message||'Nie udało się wyrzucić przedmiotu.'); return; }
+  }
+  if(bag.items[si]!==it) return;
   bag.items[si]=null; invSel=null;
   world.groundItems.push({x:Math.round(player.x),y:Math.round(player.y),item:it,id:'drop_'+Date.now()+'_'+Math.random()});
   toast('Wyrzucono: '+it.name); afterInvChange();
@@ -5107,6 +5136,15 @@ function netApplyReward(m){
   gainExp(Number(m.exp)||0); S.hero.gold+=gold;
   if(/^[a-z0-9_]{1,32}$/.test(tpl)) S.world.kills[tpl]=(S.world.kills[tpl]||0)+1;
   if(m.share<1) toast('Udział w pokonaniu potwora — nagroda od serwera.');
+  if(m.drop){
+    const base=ITEM_POOL.find(i=>i.id===m.drop);
+    if(base){
+      let it={...base}; if(typeof rollAffixes==='function') it=rollAffixes(it,S.hero.lvl);
+      const mon=world&&world.monsters&&world.monsters.find(x=>x.id===m.id);
+      const gx=Math.round(mon?mon.x:player.x), gy=Math.round(mon?mon.y:player.y);
+      world.groundItems.push({x:gx,y:gy,item:it,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(gx*TILE+16,gy*TILE+16,it.rarity);
+    }
+  }
   renderTopHud(); save();
 }
 function netSyncHp(id,hp,max){

@@ -16,6 +16,7 @@ const combat = require('./combat');
 const cfg = require('./config');
 const createAdminRouter = require('./admin');
 const { createTowerRouter } = require('./tower');
+const { createShopRouter } = require('./shop');
 
 const PORT = Number(process.env.PORT) || 8080;
 
@@ -625,6 +626,10 @@ app.get('/api/config', wrap(async (req, res) => {
 
 // ---------- instancja „Wieża Prób” liczona na serwerze ----------
 app.use('/api/tower', createTowerRouter({ pool, auth, wrap, limit, getRules: loadRealmRules }));
+
+// ---------- sklep i inwentarz po stronie serwera ----------
+app.use('/api/shop', createShopRouter({ pool, auth, wrap, limit,
+  getDbPrice: async (id) => { const gd = await loadGuardData(); return gd.itemCaps[id] && gd.itemCaps[id].price; } }));
 
 // ---------- panel administratora ----------
 app.use('/api/admin', createAdminRouter({ pool, auth, realtime, startedAt: new Date().toISOString() }));

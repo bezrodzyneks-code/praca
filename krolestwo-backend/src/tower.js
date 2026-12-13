@@ -257,7 +257,7 @@ function createTowerRouter({ pool, auth, wrap, limit, getRules }) {
       let reward = null;
       if (ev.killed) {
         const rules = await getRules(run.realmId);
-        const got = combat.credit(charId, null, ev.reward.exp, ev.reward.gold, rules);
+        const got = combat.credit(charId, null, ev.reward.exp, ev.reward.gold, rules, ev.drop ? [ev.drop] : []);
         run.expGot += got.xp; run.goldGot += got.gold;
         reward = { exp: ev.reward.exp, gold: ev.reward.gold, name: ev.reward.name };
         await closeCombat(run, 'won', e0);

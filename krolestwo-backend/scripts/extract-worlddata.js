@@ -17,7 +17,18 @@ for (let i = open; i < html.length; i++) {
 }
 const monsters = new Function('return (' + html.slice(open, end + 1) + ')')();
 
+// QUESTS: nagrody (w tym przedmioty) — serwer wylicza z nich przedmioty uprawnione po ukończeniu questa.
+const qs = html.indexOf('const QUESTS={');
+if (qs < 0) throw new Error('Nie znaleziono QUESTS');
+const qo = html.indexOf('{', qs);
+let qd = 0, qe = -1;
+for (let i = qo; i < html.length; i++) { if (html[i] === '{') qd++; else if (html[i] === '}' && --qd === 0) { qe = i; break; } }
+const questsRaw = new Function('return (' + html.slice(qo, qe + 1) + ')')();
+const quests = {};
+for (const [id, q] of Object.entries(questsRaw)) quests[id] = { reward: { gold: q.reward.gold || 0, exp: q.reward.exp || 0, item: q.reward.item || null } };
+
 const maps = {};
+const headers = [];
 const re = /id:'(\w+)',\s*name:'[^']*',\s*levelRange:\[(\d+),\s*(\d+)\]/g;
 let m;
 while ((m = re.exec(html))) {
@@ -30,11 +41,29 @@ while ((m = re.exec(html))) {
   const body = html.slice(ms, close);
   let s;
   while ((s = sre.exec(body))) spawns.push({ id: s[1], tpl: s[2], x: +s[3], y: +s[4], radius: s[5] ? +s[5] : 3 });
-  maps[m[1]] = { levelRange: [+m[2], +m[3]], spawns };
+  const chests = [], shops = {};
+  headers.push({ id: m[1], from: m.index });
+  maps[m[1]] = { levelRange: [+m[2], +m[3]], spawns, chests, shops };
 }
+// skrzynie i sklepy NPC: szukamy w obrębie fragmentu pliku należącego do danej mapy
+headers.forEach((h, i) => {
+  const seg = html.slice(h.from, i + 1 < headers.length ? headers[i + 1].from : html.length);
+  const cre = /\{\s*id:'([\w-]+)',\s*x:(\d+),\s*y:(\d+),\s*loot:\[([^\]]*)\]([^}]*)\}/g;
+  let c;
+  while ((c = cre.exec(seg))) {
+    const loot = [...c[4].matchAll(/'(\w+)'/g)].map((x) => x[1]);
+    const qm = /quest:'(\w+)'/.exec(c[5]);
+    maps[h.id].chests.push({ id: c[1], x: +c[2], y: +c[3], loot, epic: /epic:true/.test(c[5]), quest: qm ? qm[1] : null });
+  }
+  const nre = /\{\s*id:'(\w+)',\s*name:'[^']*',[^{}]*?shop:\[([^\]]*)\]/g;
+  let n;
+  while ((n = nre.exec(seg))) maps[h.id].shops[n[1]] = [...n[2].matchAll(/'(\w+)'/g)].map((x) => x[1]);
+});
 
 const total = Object.values(maps).reduce((a, x) => a + x.spawns.length, 0);
 const expected = (html.match(/\btpl:'\w+'/g) || []).length;
 for (const mp of Object.values(maps)) for (const sp of mp.spawns) if (!monsters[sp.tpl]) throw new Error('Nieznany szablon ' + sp.tpl);
 console.log(`Potwory: ${Object.keys(monsters).length}, mapy: ${Object.keys(maps).length}, punkty odradzania: ${total} (wystąpień tpl w pliku: ${expected})`);
-fs.writeFileSync(path.join(__dirname, '..', 'src', 'worlddata.json'), JSON.stringify({ monsters, maps }, null, 1));
+const nChests = Object.values(maps).reduce((a, x) => a + x.chests.length, 0), nShops = Object.values(maps).reduce((a, x) => a + Object.keys(x.shops).length, 0);
+console.log(`Skrzynie: ${nChests} (w pliku: ${(html.match(/loot:\[/g) || []).length}), sklepy NPC: ${nShops}, questy: ${Object.keys(quests).length}`);
+fs.writeFileSync(path.join(__dirname, '..', 'src', 'worlddata.json'), JSON.stringify({ monsters, maps, quests }, null, 1));

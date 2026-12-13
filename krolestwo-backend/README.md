@@ -63,8 +63,14 @@ EXP, złoto i zabójstwa**. Zapis postaci (`saveGuard`) akceptuje przyrost tych 
   przyznaje EXP/złoto (kredyty dla saveGuard) i losuje drop (klient tylko dolosowuje afiksy). Przebieg trafia do tabel
   `instance_runs`, `combats`, `combat_turns` i `character_instance_clears` (wiersz instancji „tower” serwer dodaje sam).
   Offline gra liczy wieżę lokalnie jak dawniej.
-- Czego to jeszcze NIE obejmuje: sprzedaż przedmiotów i skrzynie nadal są liczone w przeglądarce (chroni je tylko ciasne, odnawiane
-  wiaderko w saveGuard), a ruch/AI potworów i obrażenia gracza w świecie też liczy klient. Drop z potworów w świecie losuje klient.
+- **Sklep i inwentarz (`src/shop.js`, `/api/shop/*`)**: zakup, sprzedaż i wyrzucenie przedmiotu rozlicza serwer. Zakup sprawdza ofertę NPC
+  i stać-nie-stać, sprzedaż zabiera przedmiot z ostatniego zapisu i sama liczy cenę, wyrzucenie oddaje przedmiot „do podniesienia”.
+  W trybie `enforce` **przedmioty i złoto pojawiają się w zapisie tylko z tych źródeł**: drop z potworów losuje serwer (wiadomość `reward`),
+  tak samo drop z wieży; skrzynie i questy dają przedmioty wynikające z danych świata (`worlddata.json`) po jednorazowym otwarciu/ukończeniu.
+  Przedmiot bez pochodzenia jest usuwany z zapisu (wpis „przedmiot bez pochodzenia” w logach), a złoto ponad kredyty i wydatki jest obcinane.
+- Czego to jeszcze NIE obejmuje: ruch/AI potworów i obrażenia gracza w świecie liczy klient; afiksy i poziom ulepszenia (kowal) losuje klient
+  (ograniczone zakresami w `saveGuard`); kredyty i wydatki trzymane są w pamięci procesu, więc po restarcie serwera niezapisane jeszcze
+  zakupy/nagrody przepadają (klient zapisuje grę zaraz po każdej transakcji). Warunki ukończenia questów i otwarcia skrzyń (np. odległość) nie są weryfikowane — to jednorazowe nagrody.
 
 ## Ważne ograniczenia
 

@@ -15,6 +15,7 @@
 // Moduł jest czysty (bez bazy i bez I/O): dane z bazy dostarcza wywołujący przez row/ctx.
 
 const G = require('./gamedata');
+const WORLD = require('./worlddata.json');
 
 // ===== Parametry limitów (do kalibracji; patrz tryb SAVE_GUARD=monitor w server.js) =====
 const P = {
@@ -31,8 +32,9 @@ const P = {
   // Przy walce po stronie serwera (ctx.combat = 'enforce') EXP/złoto/zabójstwa z walki w świecie pochodzą z kredytów
   // przyznanych przez serwer (combat.js). Wiaderko zostaje tylko na źródła, których serwer nie widzi (instancja-wieża,
   // sprzedaż przedmiotów), więc jest wielokrotnie mniejsze, a zabójstwa w ogóle nie mają wiaderka.
-  ENF_REWARD_CAP_KILLS: 4,
-  ENF_REWARD_RATE_KILLS: 0.3,
+  // Po Etapie G wszystkie źródła (walka, wieża, sprzedaż, skrzynie, questy) są rozliczane osobno, więc wiaderko nie jest już potrzebne.
+  ENF_REWARD_CAP_KILLS: 0,
+  ENF_REWARD_RATE_KILLS: 0,
 };
 
 const isObj = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
@@ -176,12 +178,12 @@ function cleanWorld(inc, st, create, now, note) {
 
   // skrzynie i flagi: raz ustawione zostają (klient ich nigdy nie kasuje)
   const flagSet = (stO, incO, cap) => {
-    const out = {}; let fresh = 0;
+    const out = {}; let fresh = 0; const freshIds = [];
     for (const k of Object.keys(isObj(stO) && !create ? stO : {}).slice(0, cap)) if (KEY.test(k) && stO[k] === true) out[k] = true;
-    if (isObj(incO) && !create) for (const k of Object.keys(incO).slice(0, cap)) if (KEY.test(k) && incO[k] === true && !out[k] && Object.keys(out).length < cap) { out[k] = true; fresh++; }
-    return { out, fresh };
+    if (isObj(incO) && !create) for (const k of Object.keys(incO).slice(0, cap)) if (KEY.test(k) && incO[k] === true && !out[k] && Object.keys(out).length < cap) { out[k] = true; fresh++; freshIds.push(k); }
+    return { out, fresh, freshIds };
   };
-  const ch = flagSet(st.openedChests, inc.openedChests, 1000); w.openedChests = ch.out; w.newChests = ch.fresh;
+  const ch = flagSet(st.openedChests, inc.openedChests, 1000); w.openedChests = ch.out; w.newChests = ch.fresh; w.newChestIds = ch.freshIds;
   const fl = flagSet(st.flags, inc.flags, 500); w.flags = fl.out;
 
   // deadMonsters: znacznik czasu zabicia; tylko do przodu (kasowanie = natychmiastowy respawn bossów)
@@ -197,7 +199,7 @@ function cleanWorld(inc, st, create, now, note) {
   }
 
   // questy: 'done' jest ostateczne; nowe przejścia do 'done' liczymy (każde uprawnia do jednej nagrody)
-  w.quests = {}; w.newDone = 0;
+  w.quests = {}; w.newDone = 0; w.newDoneIds = [];
   const readQ = (q) => (isObj(q) && QUEST_STATUS.includes(q.status) ? { status: q.status, progress: toInt(q.progress, 0, 100000, 0) } : null);
   if (!create) {
     for (const id of Object.keys(isObj(st.quests) ? st.quests : {}).slice(0, 200)) { const q = KEY.test(id) && readQ(st.quests[id]); if (q) w.quests[id] = q; }
@@ -205,7 +207,7 @@ function cleanWorld(inc, st, create, now, note) {
       const q = KEY.test(id) && readQ(inc.quests[id]); if (!q) continue;
       const prev = w.quests[id];
       if (prev && prev.status === 'done') { if (q.status !== 'done') note('world.quests.' + id, q.status, 'done', 'ukończony quest nie wraca'); continue; }
-      if (q.status === 'done') w.newDone++;
+      if (q.status === 'done') { w.newDone++; w.newDoneIds.push(id); }
       w.quests[id] = q;
     }
   }
@@ -273,6 +275,8 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
   if (enf) for (const [k, n] of Object.entries(ctx.earned.kills)) cKills[k] = Math.max(0, n - (Number(accKills[k]) || 0));
   const usedKills = {};
   let usedXp = 0, usedGold = 0;
+  const accItems = isObj(acc.items) ? acc.items : {};
+  const spentNew = enf ? Math.max(0, ctx.earned.spent - (Number(acc.spent) || 0)) : 0;
   const capKills = enf ? P.ENF_REWARD_CAP_KILLS : P.REWARD_CAP_KILLS, rateKills = enf ? P.ENF_REWARD_RATE_KILLS : P.REWARD_RATE_KILLS;
   let tKill = enf ? 0 : refill(sg.ke, P.KILL_CAP, P.KILL_RATE);
   let tExp = refill(sg.xe, perExp * capKills, perExp * rateKills);
@@ -321,15 +325,17 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
 
   // --- złoto ---
   const inGold = toInt(ih.gold, 0, 2e9, baseGold);
-  let gold = baseGold;
+  // przy rozliczeniu przez serwer zakupy (spent) obniżają punkt odniesienia, a sprzedaż/nagrody wchodzą jako kredyty
+  const goldBase = enf ? Math.max(0, baseGold - spentNew) : baseGold;
+  let gold = goldBase;
   if (!create) {
-    if (inGold <= baseGold) gold = inGold;
+    if (inGold <= goldBase) gold = inGold;
     else {
-      const extra = w.newDone * G.QUEST_MAX.gold + Math.min(w.newChests, 100) * P.CHEST_GOLD;
-      const delta = inGold - baseGold, allowed = tGold + extra + cGold;
+      const extra = w.newDone * G.QUEST_MAX.gold + (enf ? 0 : Math.min(w.newChests, 100) * P.CHEST_GOLD);
+      const delta = inGold - goldBase, allowed = tGold + extra + cGold;
       const nonExtra = Math.max(0, delta - extra), fromC = Math.min(nonExtra, cGold);
       if (delta <= allowed) { gold = inGold; usedGold = fromC; tGold -= nonExtra - fromC; }
-      else { gold = baseGold + Math.floor(allowed); tGold = 0; usedGold = cGold; note('hero.gold', inGold, gold, enf ? 'złoto ponad nagrody przyznane przez serwer' : 'zbyt szybki przyrost złota'); }
+      else { gold = goldBase + Math.floor(allowed); tGold = 0; usedGold = cGold; note('hero.gold', inGold, gold, enf ? 'złoto ponad nagrody przyznane przez serwer' : 'zbyt szybki przyrost złota'); }
     }
   }
 
@@ -370,6 +376,49 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
       for (const slot of G.EQUIP_SLOTS) equipOut[slot] = cleanItem(ih.equip[slot], ctx, lvl, note, 'hero.equip.' + slot);
     }
     if (Array.isArray(ih.inventory)) legacy = ih.inventory.slice(0, 60).map((x, i) => cleanItem(x, ctx, lvl, note, 'hero.inventory[' + i + ']')).filter(Boolean);
+  }
+  // --- pochodzenie przedmiotów (walka po stronie serwera): nie przybywa ich ponad to, co przyznał serwer ---
+  // Dozwolony przyrost = przedmioty przyznane przez serwer (drop, zakup, wieża, wyrzucone na ziemię) + wynikające z nowo otwartych
+  // skrzyń i ukończonych questów. Ubywanie (zużycie, sprzedaż, wyrzucenie) jest dowolne.
+  const pendOut = {}, usedItems = {};
+  if (enf) {
+    const idOf = (it) => (isObj(it) && typeof it.id === 'string' && G.ITEMS[it.id] && !G.ITEMS[it.id].bag ? it.id : null);
+    const tally = (bags, equip, inv) => {
+      const m = {}, add = (it) => { const id = idOf(it); if (id) m[id] = (m[id] || 0) + 1; };
+      if (Array.isArray(bags)) for (const b of bags) if (isObj(b) && Array.isArray(b.items)) b.items.forEach(add);
+      if (isObj(equip)) for (const s of Object.keys(equip)) add(equip[s]);
+      if (Array.isArray(inv)) inv.forEach(add);
+      return m;
+    };
+    const have = tally(sh.bags, sh.equip, sh.inventory), now0 = tally(bagsOut, equipOut, legacy);
+    const pend = {};
+    const addPend = (id, n) => { if (typeof id === 'string' && G.ITEMS[id] && !G.ITEMS[id].bag) pend[id] = Math.min(50, (pend[id] || 0) + n); };
+    if (isObj(sg.pend)) for (const id of Object.keys(sg.pend).slice(0, 60)) addPend(id, toInt(sg.pend[id], 0, 50, 0));
+    const findChest = (cid) => { for (const mp of Object.values(WORLD.maps)) { const c = mp.chests.find((x) => x.id === cid); if (c) return c; } return null; };
+    for (const cid of w.newChestIds || []) { const c = findChest(cid); if (c) c.loot.forEach((id) => addPend(id, 1)); }
+    for (const qid of w.newDoneIds || []) { const q = WORLD.quests[qid]; if (q && q.reward.item) addPend(q.reward.item, 1); }
+    const removeOne = (id) => {
+      for (let bi = bagsOut.length - 1; bi >= 0; bi--) { const its = bagsOut[bi].items; for (let i = its.length - 1; i >= 0; i--) if (idOf(its[i]) === id) { its[i] = null; return true; } }
+      if (legacy) { const i = legacy.findIndex((x) => idOf(x) === id); if (i >= 0) { legacy.splice(i, 1); return true; } }
+      if (equipOut) for (const s of G.EQUIP_SLOTS) if (idOf(equipOut[s]) === id) { equipOut[s] = null; return true; }
+      return false;
+    };
+    for (const id of Object.keys(now0)) {
+      const need = now0[id] - (have[id] || 0);
+      if (need <= 0) continue;
+      const earnedAvail = Math.max(0, (Number(ctx.earned.items[id]) || 0) - (Number(accItems[id]) || 0));
+      const avail = (pend[id] || 0) + earnedAvail;
+      const used = Math.min(need, avail);
+      if (need > avail) {
+        let removed = 0;
+        for (let k = 0; k < need - avail; k++) if (removeOne(id)) removed++;
+        note('hero.items.' + id, now0[id], now0[id] - removed, 'przedmiot bez pochodzenia (nie przyznany przez serwer)');
+      }
+      const fromPend = Math.min(used, pend[id] || 0);
+      if (fromPend) pend[id] -= fromPend;
+      if (used - fromPend) usedItems[id] = used - fromPend;
+    }
+    for (const id of Object.keys(pend)) if (pend[id] > 0 && Object.keys(pendOut).length < 60) pendOut[id] = pend[id];
   }
   const gear = gearBonus(equipOut);
 
@@ -426,8 +475,11 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
     const nk = { ...accKills };
     for (const [k, n] of Object.entries(usedKills)) nk[k] = (Number(nk[k]) || 0) + n;
     data._sg.ep = ctx.earned.ep;
-    data._sg.acc = { xp: (Number(acc.xp) || 0) + usedXp, gold: (Number(acc.gold) || 0) + usedGold, kills: nk };
-  } else if (isObj(sg.acc)) { data._sg.ep = sg.ep; data._sg.acc = sg.acc; }
+    const ni = { ...accItems };
+    for (const [k, n] of Object.entries(usedItems)) ni[k] = (Number(ni[k]) || 0) + n;
+    data._sg.acc = { xp: (Number(acc.xp) || 0) + usedXp, gold: (Number(acc.gold) || 0) + usedGold, kills: nk, spent: ctx.earned.spent, items: ni };
+    data._sg.pend = pendOut;
+  } else if (isObj(sg.acc)) { data._sg.ep = sg.ep; data._sg.acc = sg.acc; if (isObj(sg.pend)) data._sg.pend = sg.pend; }
 
   const killCodes = Object.keys(kills);
   return {

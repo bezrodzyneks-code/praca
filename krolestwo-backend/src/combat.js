@@ -16,6 +16,7 @@
 
 const crypto = require('crypto');
 const W = require('./worlddata.json');
+const G = require('./gamedata');
 
 const P = {
   RANGE_SLACK: 14,        // pole od punktu odradzania, w którym gracz może bić potwora (promień + pościg + zasięg pocisku)
@@ -143,26 +144,44 @@ function finish(killer, spec, inst, now) {
     if (charId !== killer.charId && dmg >= inst.max * P.ASSIST_MIN) parts.push({ charId, share: P.ASSIST_SHARE });
   }
   inst.by = new Map();
-  return { killed: true, tpl: spec.tpl, boss: spec.boss, rewards: parts.map((p) => ({ ...p, exp: spec.exp, gold: spec.gold })) };
+  return { killed: true, tpl: spec.tpl, boss: spec.boss, elite: spec.elite, rewards: parts.map((p) => ({ ...p, exp: spec.exp, gold: spec.gold })) };
 }
 
 // Przyznaje kredyt (EXP/złoto/zabójstwo) postaci. rules = mnożniki świata (tak samo jak w kliencie: round(kwota * mnożnik)).
-function credit(charId, tpl, exp, gold, rules) {
+function entry(charId) {
   let e = earned.get(charId);
-  if (!e) { e = { xp: 0, gold: 0, kills: {} }; earned.set(charId, e); capMap(earned, P.MAX_EARNED); }
+  if (!e) { e = { xp: 0, gold: 0, spent: 0, kills: {}, items: {} }; earned.set(charId, e); capMap(earned, P.MAX_EARNED); }
+  return e;
+}
+// items: identyfikatory przedmiotów przyznanych przez serwer (drop, zakup, wieża) — jedyna droga, by pojawiły się w zapisie.
+function credit(charId, tpl, exp, gold, rules, items) {
+  const e = entry(charId);
   const xp = Math.round(exp * ((rules && rules.xp) || 1)), gd = Math.round(gold * ((rules && rules.gold) || 1));
   e.xp += xp; e.gold += gd;
   if (tpl) e.kills[tpl] = (e.kills[tpl] || 0) + 1; // tpl = null: nagroda bez zabójstwa (np. instancja)
+  for (const id of items || []) if (G.ITEMS[id]) e.items[id] = (e.items[id] || 0) + 1;
   return { xp, gold: gd };
+}
+const creditItems = (charId, ids) => { const e = entry(charId); for (const id of ids) if (G.ITEMS[id]) e.items[id] = (e.items[id] || 0) + 1; };
+const creditGold = (charId, gold) => { entry(charId).gold += Math.max(0, Math.floor(gold)); };   // np. sprzedaż przedmiotu (bez mnożników świata)
+const spend = (charId, gold) => { entry(charId).spent += Math.max(0, Math.floor(gold)); };        // zakup: obniża dopuszczalne złoto w zapisie
+
+// Drop z potwora ze świata (jak randomDrop w kliencie): szansa 100% boss / 75% elita / 35%, razy mnożnik dropu świata;
+// mikstury wypadają rzadziej (40%), torby nie wypadają.
+function rollDrop(isBoss, isElite, dropMul) {
+  const chance = Math.min(1, (isBoss ? 1 : (isElite ? 0.75 : 0.35)) * (Number(dropMul) || 1));
+  if (Math.random() > chance) return null;
+  const pool = Object.keys(G.ITEMS).filter((id) => !G.ITEMS[id].bag && (G.ITEMS[id].rarity !== 'potion' || Math.random() < 0.4));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
 
 // Kredyty do saveGuard: ep identyfikuje proces serwera, kopia chroni przed modyfikacją.
 function earnedFor(charId) {
-  const e = earned.get(charId) || { xp: 0, gold: 0, kills: {} };
-  return { ep: BOOT, xp: e.xp, gold: e.gold, kills: { ...e.kills } };
+  const e = earned.get(charId) || { xp: 0, gold: 0, spent: 0, kills: {}, items: {} };
+  return { ep: BOOT, xp: e.xp, gold: e.gold, spent: e.spent, kills: { ...e.kills }, items: { ...e.items } };
 }
 
 // Po wyjściu postaci z gry sprzątamy wiaderko obrażeń (kredyty zostają do końca procesu).
 const forget = (charId) => buckets.delete(charId);
 
-module.exports = { hit, claimKill, credit, earnedFor, forget, spawnSpec, maxHit, P, BOOT };
+module.exports = { hit, claimKill, credit, creditItems, creditGold, spend, rollDrop, earnedFor, forget, spawnSpec, maxHit, P, BOOT };
