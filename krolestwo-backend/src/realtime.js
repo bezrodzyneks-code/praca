@@ -164,7 +164,7 @@ function settleKill(c, id, r) {
     const gap = o.lvl ? combat.expGapMul(o.lvl, r.lvl) : 1;
     const exp = Math.max(1, Math.round(p.exp * p.share * gap)), gold = Math.round(p.gold * p.share);
     // drop dostaje tylko zabójca; przedmiot jest przyznany serwerowi (kredyt), klient dolosowuje tylko afiksy
-    const drop = p.share === 1 ? combat.rollDrop(r.boss, r.elite, c.realm.rules.drop, o.cls) : null;
+    const drop = p.share === 1 ? combat.rollDrop(r.boss, r.elite, c.realm.rules.drop, o.cls, o.lvl) : null;
     combat.credit(p.charId, r.tpl, exp, gold, c.realm.rules, drop ? [drop] : []);
     send(o, { t: 'reward', id, tpl: r.tpl, exp, gold, share: p.share, boss: r.boss, drop });
   }

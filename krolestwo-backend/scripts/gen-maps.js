@@ -46,6 +46,10 @@ const tierItems = (lvl) => (lvl < 12 ? ITEMS_T1 : lvl < 30 ? ITEMS_T2 : ITEMS_T3
 
 const CITY_SHOP_LOW = ['sword1', 'sword2', 'armor1', 'armor2', 'helm1', 'helm2', 'boots1', 'boots2'];
 const CITY_SHOP_HIGH = ['sword2', 'armor2', 'helm2', 'boots2', 'blade1', 'cloak1'];
+// Ekwipunek wysokich poziomów (Etap O): komplet Wojownika danego tieru; klient i serwer dokładają odpowiedniki dla Maga i Łotra.
+const CITY_TIERS = { harbor: [], oasis: [4], stonewatch: [4, 5], frostkeep: [5, 6], emberhold: [6] };
+const tierGear = (ts) => ts.flatMap((t) => ['weapon', 'chest', 'head', 'boots'].map((s) => 'w' + t + '_' + s));
+const tierJewel = (ts) => ts.flatMap((t) => ['ring', 'amulet', 'cloak'].map((s) => 'j' + t + '_' + s));
 
 const MAPS = [
   // --- wschód, niski poziom
@@ -155,7 +159,7 @@ function genCity(m) {
   const nm = () => pick(NAMES_M, r), nf = () => pick(NAMES_F, r);
   const lvl = m.tier;
   const items = tierItems(lvl);
-  const shopSmith = m.shop === 'low' ? CITY_SHOP_LOW : CITY_SHOP_HIGH;
+  const shopSmith = (m.shop === 'low' ? CITY_SHOP_LOW : CITY_SHOP_HIGH).concat(tierGear(CITY_TIERS[id] || []));
   const gaps = [];
   for (const l of links) {
     const rc = rectFor(id, l.side);
@@ -189,7 +193,7 @@ function genCity(m) {
   npcs.push(`{id:${q(id + '_smith')}, name:${q('Kowal ' + nm())}, x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:[${q('Stal z ' + m.theme + 'ych stron. Zajrzyj do kuźni.')}], shop:[${shopSmith.map(q).join(',')}]}`);
   npcs.push(`{id:${q(id + '_alch')}, name:${q('Alchemiczka ' + nf())}, x:22,y:9, role:'alchemist', color:'#5a2c8a', lines:['Mikstury na każdą okazję.'], shop:['potion1','potion2']}`);
   npcs.push(`{id:${q(id + '_inn')}, name:${q('Karczmarz ' + nm())}, x:8,y:17, role:'innkeeper', color:'#8a2c2c', lines:['Odpocznij, podróżniku. Uzdrowię cię za drobną opłatą.'], heal:true}`);
-  npcs.push(`{id:${q(id + '_merch')}, name:${q('Kupiec ' + nm())}, x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1']}`);
+  npcs.push(`{id:${q(id + '_merch')}, name:${q('Kupiec ' + nm())}, x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:[${['amulet1','ring1','ring2','cloak1','bag1'].concat(tierJewel(CITY_TIERS[id] || [])).map(q).join(',')}]}`);
   if (qdef) {
     npcs.push(`{id:${q(id + '_quest')}, name:${q('Zleceniodawca ' + nm())}, x:15,y:5, role:'quest', color:'#4a4a52', lines:[${q('W okolicy robi się niebezpiecznie: ' + qdef.name + '. Pomożesz?')}], quest:${q('q_' + id)}}`);
     addQuest('q_' + id, id + '_quest', 'Zlecenie z ' + m.name, `Pokonaj 6 potworów: ${qdef.name} w lokacji ${byId[qn].name}.`, 'kill', `targetKinds:[${q(qdef.code)}], count:6`, qdef.lvl, 1, pick(items, r));

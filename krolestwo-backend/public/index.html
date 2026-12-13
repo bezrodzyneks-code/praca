@@ -78,7 +78,7 @@ button.primary{width:100%; padding:13px; margin-top:18px;}
 .itemrow:last-child{border-bottom:none;}
 .itemname{color:var(--gold);}
 .itemname.rare{color:#7fa8e8;}
-.itemname.epic{color:#c47fe8;}
+.itemname.epic{color:#c47fe8;} .itemname.legendary{color:#ff9a3a;}
 .itemname.potion{color:#7fc48a;}
 .small{font-size:.82em; color:var(--ink-dim);}
 .log{
@@ -178,7 +178,7 @@ footer{text-align:center; color:var(--ink-dim); font-size:.8em; margin-top:24px;
 .slot.empty{color:#4d4663; font-size:.62em; text-align:center; font-family:'Cinzel'; line-height:1.1;}
 .slot.sel{outline:2px solid var(--gold); outline-offset:1px;}
 .slot.over{background:rgba(201,162,39,.25);}
-.slot.r-common{border-color:#7b7f86;} .slot.r-rare{border-color:#6fa0e8;} .slot.r-epic{border-color:#b57fe8;} .slot.r-potion{border-color:#7fc48a;}
+.slot.r-common{border-color:#7b7f86;} .slot.r-rare{border-color:#6fa0e8;} .slot.r-epic{border-color:#b57fe8;} .slot.r-potion{border-color:#7fc48a;} .slot.r-legendary{border-color:#ff9a3a;box-shadow:inset 0 0 16px rgba(255,154,58,.5),0 0 10px rgba(255,154,58,.35);}
 .slot img{width:46px; height:46px; image-rendering:auto; pointer-events:none;}
 .ico{width:22px; height:22px; vertical-align:middle; image-rendering:auto;}
 .inv-stats{margin-top:10px; font-size:.84em;}
@@ -381,7 +381,7 @@ button.primary:hover:not(:disabled){box-shadow:0 8px 26px rgba(205,64,84,.5),ins
 
 /* ekwipunek i przedmioty */
 .slot{border-radius:9px;transition:transform .15s,box-shadow .2s,border-color .2s}.slot:hover{transform:scale(1.07);box-shadow:0 0 16px rgba(226,194,90,.3);border-color:var(--kc-gold)}
-.itemname.rare{text-shadow:0 0 10px rgba(80,200,110,.45)}.itemname.epic{text-shadow:0 0 12px rgba(196,127,232,.55)}
+.itemname.legendary{text-shadow:0 0 12px rgba(255,150,40,.7)}.itemname.rare{text-shadow:0 0 10px rgba(80,200,110,.45)}.itemname.epic{text-shadow:0 0 12px rgba(196,127,232,.55)}
 .itemrow{transition:background .15s}.itemrow:hover{background:rgba(255,255,255,.035)}
 .bcard{transition:transform .2s,box-shadow .2s}.bcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .diffbtn{transition:transform .15s,box-shadow .2s}.diffbtn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.45)}
@@ -774,21 +774,85 @@ const ITEM_POOL=[
   {id:'hat2',name:'Diadem Wizjonera',rarity:'rare',slot:'head',atk:2,def:2,price:80,cls:'Mag'},
   {id:'sandals1',name:'Sandały Wędrowca',rarity:'common',slot:'boots',atk:1,def:1,price:16,cls:'Mag'},
   {id:'sandals2',name:'Trzewiki Astralne',rarity:'rare',slot:'boots',atk:1,def:2,price:68,cls:'Mag'},
+  {id:'w4_weapon',name:'Miecz Weterana',rarity:'rare',slot:'weapon',atk:12,price:260,t:4,lvl:15,cls:'Wojownik'},
+  {id:'w4_chest',name:'Zbroja Weterana',rarity:'rare',slot:'chest',def:12,price:234,t:4,lvl:15,cls:'Wojownik'},
+  {id:'w4_head',name:'Hełm Weterana',rarity:'rare',slot:'head',def:6,price:156,t:4,lvl:15,cls:'Wojownik'},
+  {id:'w4_boots',name:'Buty Weterana',rarity:'rare',slot:'boots',def:6,price:130,t:4,lvl:15,cls:'Wojownik'},
+  {id:'w5_weapon',name:'Miecz Płomiennej Straży',rarity:'epic',slot:'weapon',atk:24,price:850,t:5,lvl:25,cls:'Wojownik',set:'w5'},
+  {id:'w5_chest',name:'Zbroja Płomiennej Straży',rarity:'epic',slot:'chest',def:23,price:765,t:5,lvl:25,cls:'Wojownik',set:'w5'},
+  {id:'w5_head',name:'Hełm Płomiennej Straży',rarity:'epic',slot:'head',def:13,price:510,t:5,lvl:25,cls:'Wojownik',set:'w5'},
+  {id:'w5_boots',name:'Buty Płomiennej Straży',rarity:'epic',slot:'boots',def:12,price:425,t:5,lvl:25,cls:'Wojownik',set:'w5'},
+  {id:'w6_weapon',name:'Miecz Mroźnej Warty',rarity:'epic',slot:'weapon',atk:40,price:2300,t:6,lvl:35,cls:'Wojownik',set:'w6'},
+  {id:'w6_chest',name:'Zbroja Mroźnej Warty',rarity:'epic',slot:'chest',def:39,price:2070,t:6,lvl:35,cls:'Wojownik',set:'w6'},
+  {id:'w6_head',name:'Hełm Mroźnej Warty',rarity:'epic',slot:'head',atk:1,def:21,price:1380,t:6,lvl:35,cls:'Wojownik',set:'w6'},
+  {id:'w6_boots',name:'Buty Mroźnej Warty',rarity:'epic',slot:'boots',def:21,price:1150,t:6,lvl:35,cls:'Wojownik',set:'w6'},
+  {id:'w7_weapon',name:'Miecz Pradawnego Rycerza',rarity:'legendary',slot:'weapon',atk:64,price:6200,t:7,lvl:45,cls:'Wojownik',set:'w7'},
+  {id:'w7_chest',name:'Zbroja Pradawnego Rycerza',rarity:'legendary',slot:'chest',def:63,price:5580,t:7,lvl:45,cls:'Wojownik',set:'w7'},
+  {id:'w7_head',name:'Hełm Pradawnego Rycerza',rarity:'legendary',slot:'head',atk:1,def:34,price:3720,t:7,lvl:45,cls:'Wojownik',set:'w7'},
+  {id:'w7_boots',name:'Buty Pradawnego Rycerza',rarity:'legendary',slot:'boots',def:33,price:3100,t:7,lvl:45,cls:'Wojownik',set:'w7'},
+  {id:'m4_weapon',name:'Kostur Uczonego',rarity:'rare',slot:'weapon',atk:14,price:273,t:4,lvl:15,cls:'Mag'},
+  {id:'m4_chest',name:'Szata Uczonego',rarity:'rare',slot:'chest',atk:1,def:6,price:246,t:4,lvl:15,cls:'Mag'},
+  {id:'m4_head',name:'Kapelusz Uczonego',rarity:'rare',slot:'head',def:4,price:164,t:4,lvl:15,cls:'Mag'},
+  {id:'m4_boots',name:'Trzewiki Uczonego',rarity:'rare',slot:'boots',def:3,price:137,t:4,lvl:15,cls:'Mag'},
+  {id:'m5_weapon',name:'Kostur Płomiennego Maga',rarity:'epic',slot:'weapon',atk:28,price:893,t:5,lvl:25,cls:'Mag',set:'m5'},
+  {id:'m5_chest',name:'Szata Płomiennego Maga',rarity:'epic',slot:'chest',atk:1,def:12,price:803,t:5,lvl:25,cls:'Mag',set:'m5'},
+  {id:'m5_head',name:'Kapelusz Płomiennego Maga',rarity:'epic',slot:'head',atk:1,def:7,price:536,t:5,lvl:25,cls:'Mag',set:'m5'},
+  {id:'m5_boots',name:'Trzewiki Płomiennego Maga',rarity:'epic',slot:'boots',def:5,price:446,t:5,lvl:25,cls:'Mag',set:'m5'},
+  {id:'m6_weapon',name:'Kostur Zimowego Arcymaga',rarity:'epic',slot:'weapon',atk:47,price:2415,t:6,lvl:35,cls:'Mag',set:'m6'},
+  {id:'m6_chest',name:'Szata Zimowego Arcymaga',rarity:'epic',slot:'chest',atk:2,def:20,price:2174,t:6,lvl:35,cls:'Mag',set:'m6'},
+  {id:'m6_head',name:'Kapelusz Zimowego Arcymaga',rarity:'epic',slot:'head',atk:1,def:12,price:1449,t:6,lvl:35,cls:'Mag',set:'m6'},
+  {id:'m6_boots',name:'Trzewiki Zimowego Arcymaga',rarity:'epic',slot:'boots',atk:1,def:8,price:1208,t:6,lvl:35,cls:'Mag',set:'m6'},
+  {id:'m7_weapon',name:'Kostur Pradawnego Maga',rarity:'legendary',slot:'weapon',atk:76,price:6510,t:7,lvl:45,cls:'Mag',set:'m7'},
+  {id:'m7_chest',name:'Szata Pradawnego Maga',rarity:'legendary',slot:'chest',atk:4,def:33,price:5859,t:7,lvl:45,cls:'Mag',set:'m7'},
+  {id:'m7_head',name:'Kapelusz Pradawnego Maga',rarity:'legendary',slot:'head',atk:2,def:19,price:3906,t:7,lvl:45,cls:'Mag',set:'m7'},
+  {id:'m7_boots',name:'Trzewiki Pradawnego Maga',rarity:'legendary',slot:'boots',atk:1,def:13,price:3255,t:7,lvl:45,cls:'Mag',set:'m7'},
+  {id:'r4_weapon',name:'Sztylet Włóczęgi',rarity:'rare',slot:'weapon',atk:12,price:260,t:4,lvl:15,cls:'Łotr'},
+  {id:'r4_chest',name:'Kurta Włóczęgi',rarity:'rare',slot:'chest',def:9,price:234,t:4,lvl:15,cls:'Łotr'},
+  {id:'r4_head',name:'Kaptur Włóczęgi',rarity:'rare',slot:'head',def:4,price:156,t:4,lvl:15,cls:'Łotr'},
+  {id:'r4_boots',name:'Buty Włóczęgi',rarity:'rare',slot:'boots',def:4,price:130,t:4,lvl:15,cls:'Łotr'},
+  {id:'r5_weapon',name:'Sztylet Cienia Pustyni',rarity:'epic',slot:'weapon',atk:24,price:850,t:5,lvl:25,cls:'Łotr',set:'r5'},
+  {id:'r5_chest',name:'Kurta Cienia Pustyni',rarity:'epic',slot:'chest',def:17,price:765,t:5,lvl:25,cls:'Łotr',set:'r5'},
+  {id:'r5_head',name:'Kaptur Cienia Pustyni',rarity:'epic',slot:'head',atk:1,def:9,price:510,t:5,lvl:25,cls:'Łotr',set:'r5'},
+  {id:'r5_boots',name:'Buty Cienia Pustyni',rarity:'epic',slot:'boots',def:8,price:425,t:5,lvl:25,cls:'Łotr',set:'r5'},
+  {id:'r6_weapon',name:'Sztylet Mroźnego Łowcy',rarity:'epic',slot:'weapon',atk:39,price:2300,t:6,lvl:35,cls:'Łotr',set:'r6'},
+  {id:'r6_chest',name:'Kurta Mroźnego Łowcy',rarity:'epic',slot:'chest',def:29,price:2070,t:6,lvl:35,cls:'Łotr',set:'r6'},
+  {id:'r6_head',name:'Kaptur Mroźnego Łowcy',rarity:'epic',slot:'head',atk:1,def:14,price:1380,t:6,lvl:35,cls:'Łotr',set:'r6'},
+  {id:'r6_boots',name:'Buty Mroźnego Łowcy',rarity:'epic',slot:'boots',def:14,price:1150,t:6,lvl:35,cls:'Łotr',set:'r6'},
+  {id:'r7_weapon',name:'Sztylet Pradawnego Cienia',rarity:'legendary',slot:'weapon',atk:63,price:6200,t:7,lvl:45,cls:'Łotr',set:'r7'},
+  {id:'r7_chest',name:'Kurta Pradawnego Cienia',rarity:'legendary',slot:'chest',def:46,price:5580,t:7,lvl:45,cls:'Łotr',set:'r7'},
+  {id:'r7_head',name:'Kaptur Pradawnego Cienia',rarity:'legendary',slot:'head',atk:1,def:23,price:3720,t:7,lvl:45,cls:'Łotr',set:'r7'},
+  {id:'r7_boots',name:'Buty Pradawnego Cienia',rarity:'legendary',slot:'boots',def:22,price:3100,t:7,lvl:45,cls:'Łotr',set:'r7'},
+  {id:'j4_amulet',name:'Amulet Wędrowca',rarity:'rare',slot:'amulet',atk:6,def:4,price:182,t:4,lvl:15},
+  {id:'j5_amulet',name:'Amulet Płomienia',rarity:'epic',slot:'amulet',atk:12,def:7,price:595,t:5,lvl:25},
+  {id:'j6_amulet',name:'Amulet Zimowej Gwiazdy',rarity:'epic',slot:'amulet',atk:20,def:12,price:1610,t:6,lvl:35},
+  {id:'j7_amulet',name:'Serce Pradawnych',rarity:'legendary',slot:'amulet',atk:32,def:19,price:4340,t:7,lvl:45},
+  {id:'j4_ring',name:'Sygnet Weterana',rarity:'rare',slot:'ring',atk:7,def:2,price:208,t:4,lvl:15},
+  {id:'j5_ring',name:'Pierścień Żaru',rarity:'epic',slot:'ring',atk:14,def:5,price:680,t:5,lvl:25},
+  {id:'j6_ring',name:'Pierścień Lodowej Runy',rarity:'epic',slot:'ring',atk:24,def:8,price:1840,t:6,lvl:35},
+  {id:'j7_ring',name:'Pierścień Pradawnych',rarity:'legendary',slot:'ring',atk:38,def:13,price:4960,t:7,lvl:45},
+  {id:'j4_cloak',name:'Płaszcz Zwiadowcy',rarity:'rare',slot:'cloak',atk:4,def:8,price:182,t:4,lvl:15},
+  {id:'j5_cloak',name:'Płaszcz Żarzącej Nocy',rarity:'epic',slot:'cloak',atk:8,def:17,price:595,t:5,lvl:25},
+  {id:'j6_cloak',name:'Płaszcz Zamieci',rarity:'epic',slot:'cloak',atk:14,def:28,price:1610,t:6,lvl:35},
+  {id:'j7_cloak',name:'Całun Pradawnych',rarity:'legendary',slot:'cloak',atk:22,def:45,price:4340,t:7,lvl:45},
 ];
 function itemById(id){ return ITEM_POOL.find(i=>i.id===id); }
 /* ---- ekwipunek klasowy: broń, zbroje, hełmy i buty mają wersje dla Wojownika, Maga i Łotra; biżuteria, płaszcze, mikstury i torby są wspólne ---- */
 const GEAR_SLOTS=['weapon','chest','head','boots'];
 function itemCls(it){ return it&&(it.cls||(itemById(it.id)||{}).cls)||null; }
+const TIER_REQ={1:1,2:5,3:10,4:15,5:25,6:35,7:45};
+function itemTier(it){ const b=itemById(it.id)||it; return b.t||({common:1,rare:2,epic:3,legendary:7})[b.rarity]||1; }
+function reqLvl(it){ const b=itemById(it.id)||it; return b.lvl||0; }
+function lvlOk(it){ return !S||!S.hero||S.hero.lvl>=reqLvl(it); }
 function canUse(it,cls){ const c=itemCls(it); return !c||c===(cls||(S&&S.hero&&S.hero.cls)); }
 function clsVariant(it,cls){ // odpowiednik tej samej rzadkości i slotu dla klasy bohatera (tylko offline: online serwer wydaje konkretne id)
   const c=itemCls(it); if(!c||c===cls||!GEAR_SLOTS.includes(it.slot)) return it;
-  const v=ITEM_POOL.find(o=>o.slot===it.slot&&o.rarity===it.rarity&&o.cls===cls); return v?{...v}:it;
+  const v=ITEM_POOL.find(o=>o.slot===it.slot&&itemTier(o)===itemTier(it)&&o.cls===cls); return v?{...v}:it;
 }
 function myGear(it){ return (it&&S&&S.hero&&!netSrv())?clsVariant(it,S.hero.cls):it; }
 function shopIds(ids){
   const out=[]; const add=id=>{ if(!out.includes(id)) out.push(id); };
   ids.forEach(id=>{ const it=itemById(id); if(!it) return; add(id);
-    if(itemCls(it)&&GEAR_SLOTS.includes(it.slot)) ITEM_POOL.filter(o=>o.slot===it.slot&&o.rarity===it.rarity&&o.cls).forEach(o=>add(o.id)); });
+    if(itemCls(it)&&GEAR_SLOTS.includes(it.slot)) ITEM_POOL.filter(o=>o.slot===it.slot&&itemTier(o)===itemTier(it)&&o.cls).forEach(o=>add(o.id)); });
   return out.filter(id=>canUse(itemById(id)));
 }
 
@@ -948,9 +1012,16 @@ function addHistory(text){
   S.hero.history.unshift({t:Date.now(),text:text});
   S.hero.history=S.hero.history.slice(0,40);
 }
+function legendaryDrop(mr){
+  const h=S&&S.hero; if(!h||h.lvl<40||!(mr.boss||mr.elite)) return null;
+  if(Math.random()>(mr.boss?0.35:0.05)) return null;
+  const pool=ITEM_POOL.filter(i=>i.rarity==='legendary'&&(!i.cls||i.cls===h.cls)); if(!pool.length) return null;
+  return rollAffixes({...pool[Math.floor(Math.random()*pool.length)]},h.lvl);
+}
 function randomDrop(chance,pool){
   if(Math.random()>chance) return null;
-  const p=pool||ITEM_POOL.filter(i=>!i.bag&&(i.rarity!=='potion'||Math.random()<0.4)&&(!i.cls||!S||!S.hero||i.cls===S.hero.cls));
+  const L=(S&&S.hero)?S.hero.lvl:1;
+  const p=pool||ITEM_POOL.filter(i=>!i.bag&&i.rarity!=='legendary'&&(i.rarity!=='potion'||Math.random()<0.4)&&(!i.cls||!S||!S.hero||i.cls===S.hero.cls)&&(i.slot==='consumable'||(()=>{ const r=reqLvl(i)||TIER_REQ[itemTier(i)]||1; return r<=L+3&&r>=L-18; })()));
   const it={...p[Math.floor(Math.random()*p.length)]};
   return (typeof rollAffixes==='function'&&S&&S.hero)?rollAffixes(it,S.hero.lvl):it;
 }
@@ -1751,15 +1822,15 @@ const PLAYER_PALETTE={
   Mag:{bodyColor:'#4a3c8a', accent:'#1c1730', headColor:'#d8b08a', cloak:'#2a1f55', head:'wizard', hat:'#3a2f70', robe:true, wtype:'staff', weapon:'#6a4a2c', glow:'#8fd3ff', beard:'#d8d4e0'},
   'Łotr':{bodyColor:'#35503f', pants:'#2a3a30', accent:'#18120e', headColor:'#d8b08a', cloak:'#1a2e22', head:'hood', hood:'#1f3a2a', wtype:'dagger', weapon:'#cfd3d8', belt:'#2a1c10', sleeve:'#2c4636'},
 };
-const RARITY_METAL={common:'#9aa0aa',rare:'#78a8f0',epic:'#c985f0'};
+const RARITY_METAL={common:'#9aa0aa',rare:'#78a8f0',epic:'#c985f0',legendary:'#ffb050'};
 function buildPlayerLook(){
   const h=S.hero, base={...PLAYER_PALETTE[h.cls]};
   const eq=h.equip||{};
   if(eq.head){ const hm=RARITY_METAL[eq.head.rarity]||'#9aa0aa';
-    if(h.cls==='Mag'){ base.hat=shade({common:'#6a58b0',rare:'#4a6ad0',epic:'#a05ad8'}[eq.head.rarity]||'#3a2f70',-.2); }
-    else if(h.cls==='Łotr'){ base.hood=shade({common:'#6a5238',rare:'#3f7a5a',epic:'#7a4a8a'}[eq.head.rarity]||'#1f3a2a',-.2); }
+    if(h.cls==='Mag'){ base.hat=shade({common:'#6a58b0',rare:'#4a6ad0',epic:'#a05ad8',legendary:'#e0a030'}[eq.head.rarity]||'#3a2f70',-.2); }
+    else if(h.cls==='Łotr'){ base.hood=shade({common:'#6a5238',rare:'#3f7a5a',epic:'#7a4a8a',legendary:'#c08a30'}[eq.head.rarity]||'#1f3a2a',-.2); }
     else { base.head='helm'; base.helm=hm; } }
-  if(eq.weapon){ const wm={common:'#d0d4da',rare:'#9cc4ff',epic:'#e0a8ff'}[eq.weapon.rarity]; if(h.cls==='Mag'){ base.glow={common:'#8fd3ff',rare:'#7fb0ff',epic:'#e08aff'}[eq.weapon.rarity]; } else if(wm) base.weapon=wm; }
+  if(eq.weapon){ const wm={common:'#d0d4da',rare:'#9cc4ff',epic:'#e0a8ff',legendary:'#ffd070'}[eq.weapon.rarity]; if(h.cls==='Mag'){ base.glow={common:'#8fd3ff',rare:'#7fb0ff',epic:'#e08aff',legendary:'#ffb050'}[eq.weapon.rarity]; } else if(wm) base.weapon=wm; }
   if(eq.chest){ const m=RARITY_METAL[eq.chest.rarity]||'#9aa0aa'; base.bodyColor=shade(m,-.35); base.sleeve=shade(m,-.5); base.pads=true; if(!eq.head&&h.cls==='Wojownik') base.helm=m; }
   if(eq.cloak){ base.cloak=eq.cloak.rarity==='epic'?'#5a2a7a':'#2a3a6a'; }
   if(eq.boots){ base.accent=shade(RARITY_METAL[eq.boots.rarity]||'#9aa0aa',-.55); }
@@ -1790,10 +1861,10 @@ function fxHit(wx,wy,col,n,kind){
   pEmit({type:'ring',x:wx,y:wy,life:.28,size:3,max:18,col:col});
 }
 function fxLoot(wx,wy,rarity){
-  const col={common:'#e8e8f0',rare:'#7fb0ff',epic:'#d28aff',potion:'#8ff0a0'}[rarity]||'#fff';
-  const n=rarity==='epic'?26:(rarity==='rare'?16:9);
+  const col={common:'#e8e8f0',rare:'#7fb0ff',epic:'#d28aff',legendary:'#ffb050',potion:'#8ff0a0'}[rarity]||'#fff';
+  const n=rarity==='legendary'?40:(rarity==='epic'?26:(rarity==='rare'?16:9));
   for(let i=0;i<n;i++){ const a=Math.random()*6.283, sp=20+Math.random()*60; pEmit({type:'star',x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,g:80,life:.7+Math.random()*.6,size:2+Math.random()*2.4,col:col}); }
-  pEmit({type:'ring',x:wx,y:wy,life:.45,size:4,max:rarity==='epic'?30:20,col:col});
+  pEmit({type:'ring',x:wx,y:wy,life:.45,size:4,max:rarity==='legendary'?40:(rarity==='epic'?30:20),col:col});
 }
 function fxLevelUp(lvl){
   if(typeof player==='undefined'||!player||!world||!world.def) return;
@@ -2500,7 +2571,7 @@ const WORLD_MAPS={}; // id -> map def
     id:'forge', name:'Wulkaniczne Kuźnie', levelRange:[38,42], width:w, height:h, ground, objects,
     ambient:'forge',
     npcs:[{id:'kowalognia', name:'Kowal Ognia Brakk', x:3,y:8, role:'blacksmith', color:'#c25a1a',
-      lines:['Pan Kuźni zniszczył mój piec. Przynieś mi jego głowę.'], shop:['sword2','armor2','helm2','boots2','blade1'], quest:'q_forge'}],
+      lines:['Pan Kuźni zniszczył mój piec. Przynieś mi jego głowę.'], shop:['sword2','armor2','helm2','boots2','blade1','w6_weapon','w6_chest','w6_head','w6_boots'], quest:'q_forge'}],
     monsterSpawns:[
       {id:'fg_imp1',tpl:'lavaimp',x:7,y:5,radius:3},{id:'fg_imp2',tpl:'lavaimp',x:7,y:15,radius:3},{id:'fg_imp3',tpl:'lavaimp',x:14,y:3,radius:2},
       {id:'fg_gd1',tpl:'forgeguard',x:14,y:16,radius:3},{id:'fg_gd2',tpl:'forgeguard',x:14,y:10,radius:2},
@@ -2784,10 +2855,10 @@ function addGenPortal(mapId,p){
     id:'oasis', name:'Oaza Karawan', levelRange:[18,22], width:w, height:h, ground, objects,
     ambient:'town', city:true,
     npcs:[
-      {id:'oasis_smith', name:'Kowal Harald', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z pustynneych stron. Zajrzyj do kuźni.'], shop:['sword1','sword2','armor1','armor2','helm1','helm2','boots1','boots2']},
+      {id:'oasis_smith', name:'Kowal Harald', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z pustynneych stron. Zajrzyj do kuźni.'], shop:['sword1','sword2','armor1','armor2','helm1','helm2','boots1','boots2','w4_weapon','w4_chest','w4_head','w4_boots']},
       {id:'oasis_alch', name:'Alchemiczka Vera', x:22,y:9, role:'alchemist', color:'#5a2c8a', lines:['Mikstury na każdą okazję.'], shop:['potion1','potion2']},
       {id:'oasis_inn', name:'Karczmarz Joren', x:8,y:17, role:'innkeeper', color:'#8a2c2c', lines:['Odpocznij, podróżniku. Uzdrowię cię za drobną opłatą.'], heal:true},
-      {id:'oasis_merch', name:'Kupiec Joren', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1']},
+      {id:'oasis_merch', name:'Kupiec Joren', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1','j4_ring','j4_amulet','j4_cloak']},
       {id:'oasis_quest', name:'Zleceniodawca Harald', x:15,y:5, role:'quest', color:'#4a4a52', lines:['W okolicy robi się niebezpiecznie: Wilk Wrzosowisk. Pomożesz?'], quest:'q_oasis'},
     ],
     monsterSpawns:[],
@@ -2888,10 +2959,10 @@ function addGenPortal(mapId,p){
     id:'stonewatch', name:'Strażnica Kamienna', levelRange:[24,28], width:w, height:h, ground, objects,
     ambient:'town', city:true,
     npcs:[
-      {id:'stonewatch_smith', name:'Kowal Cedrik', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z górskieych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1']},
+      {id:'stonewatch_smith', name:'Kowal Cedrik', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z górskieych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1','w4_weapon','w4_chest','w4_head','w4_boots','w5_weapon','w5_chest','w5_head','w5_boots']},
       {id:'stonewatch_alch', name:'Alchemiczka Nora', x:22,y:9, role:'alchemist', color:'#5a2c8a', lines:['Mikstury na każdą okazję.'], shop:['potion1','potion2']},
       {id:'stonewatch_inn', name:'Karczmarz Joren', x:8,y:17, role:'innkeeper', color:'#8a2c2c', lines:['Odpocznij, podróżniku. Uzdrowię cię za drobną opłatą.'], heal:true},
-      {id:'stonewatch_merch', name:'Kupiec Nils', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1']},
+      {id:'stonewatch_merch', name:'Kupiec Nils', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1','j4_ring','j4_amulet','j4_cloak','j5_ring','j5_amulet','j5_cloak']},
       {id:'stonewatch_quest', name:'Zleceniodawca Tomas', x:15,y:5, role:'quest', color:'#4a4a52', lines:['W okolicy robi się niebezpiecznie: Wilk Wichru. Pomożesz?'], quest:'q_stonewatch'},
     ],
     monsterSpawns:[],
@@ -2982,10 +3053,10 @@ function addGenPortal(mapId,p){
     id:'frostkeep', name:'Warownia Lodu', levelRange:[33,37], width:w, height:h, ground, objects,
     ambient:'town', city:true,
     npcs:[
-      {id:'frostkeep_smith', name:'Kowal Edmund', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z mroźneych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1']},
+      {id:'frostkeep_smith', name:'Kowal Edmund', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z mroźneych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1','w5_weapon','w5_chest','w5_head','w5_boots','w6_weapon','w6_chest','w6_head','w6_boots']},
       {id:'frostkeep_alch', name:'Alchemiczka Freya', x:22,y:9, role:'alchemist', color:'#5a2c8a', lines:['Mikstury na każdą okazję.'], shop:['potion1','potion2']},
       {id:'frostkeep_inn', name:'Karczmarz Edmund', x:8,y:17, role:'innkeeper', color:'#8a2c2c', lines:['Odpocznij, podróżniku. Uzdrowię cię za drobną opłatą.'], heal:true},
-      {id:'frostkeep_merch', name:'Kupiec Tomas', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1']},
+      {id:'frostkeep_merch', name:'Kupiec Tomas', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1','j5_ring','j5_amulet','j5_cloak','j6_ring','j6_amulet','j6_cloak']},
       {id:'frostkeep_quest', name:'Zleceniodawca Marek', x:15,y:5, role:'quest', color:'#4a4a52', lines:['W okolicy robi się niebezpiecznie: Lodowy Żywiołak. Pomożesz?'], quest:'q_frostkeep'},
     ],
     monsterSpawns:[],
@@ -3085,10 +3156,10 @@ function addGenPortal(mapId,p){
     id:'emberhold', name:'Ostoja Żaru', levelRange:[43,47], width:w, height:h, ground, objects,
     ambient:'town', city:true,
     npcs:[
-      {id:'emberhold_smith', name:'Kowal Ivar', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z ognisteych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1']},
+      {id:'emberhold_smith', name:'Kowal Ivar', x:8,y:9, role:'blacksmith', color:'#8a5a2c', lines:['Stal z ognisteych stron. Zajrzyj do kuźni.'], shop:['sword2','armor2','helm2','boots2','blade1','cloak1','w6_weapon','w6_chest','w6_head','w6_boots']},
       {id:'emberhold_alch', name:'Alchemiczka Freya', x:22,y:9, role:'alchemist', color:'#5a2c8a', lines:['Mikstury na każdą okazję.'], shop:['potion1','potion2']},
       {id:'emberhold_inn', name:'Karczmarz Rolf', x:8,y:17, role:'innkeeper', color:'#8a2c2c', lines:['Odpocznij, podróżniku. Uzdrowię cię za drobną opłatą.'], heal:true},
-      {id:'emberhold_merch', name:'Kupiec Piotr', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1']},
+      {id:'emberhold_merch', name:'Kupiec Piotr', x:22,y:17, role:'merchant', color:'#2c6a8a', lines:['Kupię i sprzedam wszystko, co się przyda.'], shop:['amulet1','ring1','ring2','cloak1','bag1','j6_ring','j6_amulet','j6_cloak']},
       {id:'emberhold_quest', name:'Zleceniodawca Stefan', x:15,y:5, role:'quest', color:'#4a4a52', lines:['W okolicy robi się niebezpiecznie: Popielny Upiór. Pomożesz?'], quest:'q_emberhold'},
     ],
     monsterSpawns:[],
@@ -3243,9 +3314,16 @@ function guildRankOf(rep){ let r=0; GUILD_REP.forEach((t,i)=>{ if(rep>=t) r=i; }
 function guildRank(){ const g=S&&S.world&&S.world.guild; return g&&g.id?guildRankOf(g.rep[g.id]||0):0; }
 function guildIs(id){ const g=S&&S.world&&S.world.guild; return !!(g&&g.id===id); }
 function clanLvl(){ const c=S&&S.world&&S.world.clan; return c?Math.min(10,1+Math.floor(Math.sqrt((c.donated||0)/150))):0; }
-function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl()); }
-function gCritBonus(){ return guildIs('mages')?0.02*guildRank():0; }
-function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl()); }
+const SET_BONUS={5:{2:{dmg:.04},4:{dmg:.08,taken:.04}},6:{2:{dmg:.06},4:{dmg:.12,taken:.08,crit:.03}},7:{2:{dmg:.08,crit:.03},4:{dmg:.16,taken:.12,crit:.06}}};
+function setCounts(){ const c={}; Object.values((S.hero&&S.hero.equip)||{}).forEach(it=>{ const b=it&&(itemById(it.id)||it); if(b&&b.set) c[b.set]=(c[b.set]||0)+1; }); return c; }
+function setBonus(){ const out={dmg:0,taken:0,crit:0}; if(!S||!S.hero) return out; const c=setCounts(); Object.keys(c).forEach(id=>{ const tb=SET_BONUS[+id.slice(1)]; if(!tb) return; [2,4].forEach(k=>{ if(c[id]>=k){ const b=tb[k]; out.dmg+=b.dmg||0; out.taken+=b.taken||0; out.crit+=b.crit||0; } }); }); return out; }
+function setName(id){ const it=ITEM_POOL.find(i=>i.set===id); return it?'Komplet '+it.name.split(' ').slice(1).join(' '):id; }
+function setInfoHTML(it){ const b=itemById(it.id)||it; if(!b.set) return ''; const c=setCounts()[b.set]||0, tb=SET_BONUS[+b.set.slice(1)]; if(!tb) return '';
+  const txt=(x)=>[x.dmg?'+'+Math.round(x.dmg*100)+'% obrażeń':'',x.crit?'+'+Math.round(x.crit*100)+'% krytyka':'',x.taken?'−'+Math.round(x.taken*100)+'% otrzymywanych':''].filter(Boolean).join(', ');
+  return '<div class="small" style="margin-top:6px;color:#ffcf6a">'+setName(b.set)+' ('+c+'/4)</div>'+[2,4].map(k=>'<div class="small" style="color:'+(c>=k?'#7fe08a':'#8a8498')+'">('+k+') '+txt(tb[k])+'</div>').join(''); }
+function gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+setBonus().dmg); }
+function gCritBonus(){ return (guildIs('mages')?0.02*guildRank():0)+setBonus().crit; }
+function gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-setBonus().taken); }
 function gGoldMul(){ return guildIs('merchants')?1+0.04*guildRank():1; }
 function shopPrice(it){ return (netSrv()||!guildIs('merchants'))?it.price:Math.max(1,Math.round(it.price*(1-0.03*guildRank()))); }
 function guildAddRep(n){ const g=ensureGuild(); if(!g.id) return; const before=guildRankOf(g.rep[g.id]||0); g.rep[g.id]=Math.min(20000,(g.rep[g.id]||0)+n); const after=guildRankOf(g.rep[g.id]); if(after>before){ toast('Awans w gildii: '+GUILD_RANKS[after]+'!'); addHistory('Ranga w gildii '+GUILDS[g.id].name+': '+GUILD_RANKS[after]); } }
@@ -4090,15 +4168,15 @@ function drawNpc(n){
   if(S.settings&&S.settings.names===false) return;
   plateText(n.name,sp.x,sp.y-44*z,'#efe8da',10);
 }
-const ITEM_ICON_COLORS={common:'#c9c9c9', rare:'#7fa8e8', epic:'#c47fe8', potion:'#7fc48a'};
-const ITEM_BEAM_RGB={common:'230,230,240', rare:'110,170,255', epic:'200,110,255', potion:'120,240,150'};
+const ITEM_ICON_COLORS={common:'#c9c9c9', rare:'#7fa8e8', epic:'#c47fe8', legendary:'#ff9a3a', potion:'#7fc48a'};
+const ITEM_BEAM_RGB={common:'230,230,240', rare:'110,170,255', epic:'200,110,255', legendary:'255,160,50', potion:'120,240,150'};
 function drawGroundItem(gi){
   const z=camera.zoom, t=performance.now();
   const sp=worldToScreen(gi.x*TILE+TILE/2, gi.y*TILE+TILE/2+6);
   const bob=Math.sin(t/300+gi.x*2)*2.2*z, rgb=ITEM_BEAM_RGB[gi.item.rarity]||'255,255,255';
   ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(sp.x,sp.y+7*z,8*z,2.6*z,0,0,7); ctx.fill();
   ctx.save(); ctx.globalCompositeOperation='lighter';
-  if(gi.item.rarity==='rare'||gi.item.rarity==='epic'){ const bh=(gi.item.rarity==='epic'?60:44)*z, gr=ctx.createLinearGradient(0,sp.y,0,sp.y-bh); gr.addColorStop(0,'rgba('+rgb+',.45)'); gr.addColorStop(1,'rgba('+rgb+',0)'); ctx.fillStyle=gr; ctx.fillRect(sp.x-5*z,sp.y-bh,10*z,bh); }
+  if(gi.item.rarity==='rare'||gi.item.rarity==='epic'||gi.item.rarity==='legendary'){ const bh=(gi.item.rarity==='legendary'?84:(gi.item.rarity==='epic'?60:44))*z, gr=ctx.createLinearGradient(0,sp.y,0,sp.y-bh); gr.addColorStop(0,'rgba('+rgb+',.45)'); gr.addColorStop(1,'rgba('+rgb+',0)'); ctx.fillStyle=gr; ctx.fillRect(sp.x-5*z,sp.y-bh,10*z,bh); }
   glowAt(sp.x,sp.y-4*z+bob,15*z,rgb,.5+.15*Math.sin(t/250)); ctx.restore();
   const im=iconImage(gi.item), sz=22*z;
   if(im){ ctx.drawImage(im,sp.x-sz/2,sp.y-sz/2-5*z+bob,sz,sz); }
@@ -4329,9 +4407,9 @@ function renderShop(){
     shopIds(shopCtx.npc.shop).forEach(id=>{
       const it=itemById(id); if(!it) return;
       const row=document.createElement('div'); row.className='itemrow';
-      row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+(itemCls(it)?' <span class="small" style="opacity:.7">['+itemCls(it)+']</span>':'')+'</span><span class="small">'+shopPrice(it)+' zł'+(shopPrice(it)<it.price?' <s>'+it.price+'</s>':'')+'</span>';
+      row.innerHTML='<span class="itemname '+it.rarity+'"><img class="ico" src="'+itemIcon(it)+'"> '+it.name+(itemCls(it)?' <span class="small" style="opacity:.7">['+itemCls(it)+']</span>':'')+(reqLvl(it)?' <span class="small" style="opacity:.7;color:'+(lvlOk(it)?'#9fd09a':'#e08a8a')+'">poz. '+reqLvl(it)+'</span>':'')+'</span><span class="small">'+shopPrice(it)+' zł'+(shopPrice(it)<it.price?' <s>'+it.price+'</s>':'')+'</span>';
       const b=document.createElement('button'); b.textContent='Kup'; b.style.padding='6px 10px'; b.style.fontSize='.78em';
-      b.disabled=S.hero.gold<shopPrice(it)||!canUse(it);
+      b.disabled=S.hero.gold<shopPrice(it)||!canUse(it)||!lvlOk(it);
       b.onclick=()=>buyItem(it,b);
       row.appendChild(b); list.appendChild(row);
     });
@@ -4734,7 +4812,7 @@ function resolveKill(mr){
   const tpl=mr.def; if(!netSrv()){ gainExp(Math.max(1,Math.round(tpl.exp*expGapMul(S.hero.lvl,tpl.lvl)))); S.hero.gold+=Math.round(tpl.gold*goldMul()*gGoldMul()); }
   guildOnKill(mr);
   const dropChance=mr.boss?1:(mr.elite?0.75:0.35);
-  const drop=netSrv()?null:randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1))); // online: drop losuje serwer (wiadomość 'reward')
+  const drop=netSrv()?null:(legendaryDrop(mr)||randomDrop(Math.min(1,dropChance*((typeof NET!=='undefined'&&NET.rules&&NET.rules.drop)||1)))); // online: drop losuje serwer (wiadomość 'reward')
   if(drop){ world.groundItems.push({x:Math.round(mr.x),y:Math.round(mr.y),item:drop,id:'drop_'+Date.now()+'_'+Math.random()}); fxLoot(mr.x*TILE+16,mr.y*TILE+16,drop.rarity); }
   addHistory('Zwycięstwo nad: '+tpl.name);
   S.world.deadMonsters[mr.id]=Date.now();
@@ -5428,7 +5506,7 @@ const AFFIX_POOL=[
 const FLAT_AFFIX=new Set(['hp','mp','atkp','defp']);
 function rollAffixes(it,lvl){
   if(!it||it.affixes||it.slot==='consumable'||it.slot==='bag') return it;
-  const n=it.rarity==='epic'?2:(it.rarity==='rare'?1:(Math.random()<0.25?1:0));
+  const n=it.rarity==='legendary'?3:(it.rarity==='epic'?2:(it.rarity==='rare'?1:(Math.random()<0.25?1:0)));
   const pool=AFFIX_POOL.slice(); it.affixes=[];
   for(let i=0;i<n&&pool.length;i++){
     const a=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
@@ -5441,8 +5519,9 @@ function rollAffixes(it,lvl){
 function affixText(a){ const d=AFFIX_POOL.find(x=>x.k===a.k); return d?d.fmt(a.v):''; }
 function affixLines(it){ return (it.affixes||[]).map(a=>'<div class="small" style="color:#7fc48a">'+affixText(a)+'</div>').join(''); }
 function primaryStat(it){ return (it.atk&&(!it.def||it.slot==='weapon'||it.atk>=it.def))?'atk':'def'; }
-function itemAtk(it){ return (it.atk||0)+((it.up&&primaryStat(it)==='atk')?it.up:0); }
-function itemDef(it){ return (it.def||0)+((it.up&&it.def&&primaryStat(it)==='def')?it.up:0); }
+function upStep(b){ return Math.max(1,Math.round((b||0)*0.08)); }
+function itemAtk(it){ return (it.atk||0)+((it.up&&primaryStat(it)==='atk')?it.up*upStep(it.atk):0); }
+function itemDef(it){ return (it.def||0)+((it.up&&it.def&&primaryStat(it)==='def')?it.up*upStep(it.def):0); }
 function itemName(it){ return it.name+(it.up?' +'+it.up:''); }
 function applyStats(it,sign){
   if(!it) return; const H=S.hero;
@@ -5514,8 +5593,8 @@ const EQUIP_SLOTS=[
   {id:'weapon',label:'Broń'},{id:'ring1',label:'Pierścień'},{id:'ring2',label:'Pierścień'},{id:'boots',label:'Buty'},
 ];
 const SLOT_LABEL={weapon:'Broń',chest:'Zbroja',head:'Hełm',boots:'Buty',cloak:'Płaszcz',amulet:'Amulet',ring:'Pierścień',consumable:'Mikstura',bag:'Torba'};
-const RARITY_PL={common:'Zwykły',rare:'Rzadki',epic:'Epicki',potion:'Mikstura'};
-const RARITY_COL={common:'#b4b8be',rare:'#7fa8e8',epic:'#c47fe8',potion:'#7fc48a'};
+const RARITY_PL={common:'Zwykły',rare:'Rzadki',epic:'Epicki',legendary:'Legendarny',potion:'Mikstura'};
+const RARITY_COL={common:'#b4b8be',rare:'#7fa8e8',epic:'#c47fe8',legendary:'#ff9a3a',potion:'#7fc48a'};
 const MAX_BAGS=5;
 let invSel=null, invBag=0;
 
@@ -5563,7 +5642,7 @@ function consumePotion(ref){ ref.bag.items[ref.i]=null; }
 
 function targetSlotFor(item,want){
   const eq=S.hero.equip;
-  if(!canUse(item)) return null;
+  if(!canUse(item)||!lvlOk(item)) return null;
   if(item.slot==='ring'){
     if(want==='ring1'||want==='ring2') return want;
     return !eq.ring1?'ring1':(!eq.ring2?'ring2':'ring1');
@@ -5574,7 +5653,7 @@ function targetSlotFor(item,want){
 function equipFromBag(bi,si,want){
   const bag=S.hero.bags[bi]; const item=bag&&bag.items[si]; if(!item) return;
   const slot=targetSlotFor(item,want);
-  if(!slot){ toast(!canUse(item)?'Ten przedmiot jest dla klasy: '+itemCls(item)+'.':'Tego przedmiotu nie można założyć.'); return; }
+  if(!slot){ toast(!canUse(item)?'Ten przedmiot jest dla klasy: '+itemCls(item)+'.':(!lvlOk(item)?'Wymagany poziom: '+reqLvl(item)+'.':'Tego przedmiotu nie można założyć.')); return; }
   const old=S.hero.equip[slot];
   S.hero.equip[slot]=item; bag.items[si]=old||null;
   applyStats(old,-1); applyStats(item,+1);
@@ -5609,7 +5688,7 @@ async function dropBagItem(bi,si){
   toast('Wyrzucono: '+it.name); afterInvChange();
 }
 function sortBag(bi){
-  const bag=S.hero.bags[bi]; const order={epic:0,rare:1,common:2,potion:3};
+  const bag=S.hero.bags[bi]; const order={legendary:-1,epic:0,rare:1,common:2,potion:3};
   const items=bag.items.filter(Boolean).sort((a,b)=>(order[a.rarity]-order[b.rarity])||String(a.slot).localeCompare(String(b.slot))||a.name.localeCompare(b.name));
   bag.items=items.concat(new Array(bag.size-items.length).fill(null)); invSel=null; afterInvChange();
 }
@@ -5622,11 +5701,12 @@ function itemIcon(it){
   const key=(it.id||'')+'|'+(it.slot||'x')+'|'+it.rarity+'|'+(it.heal||0)+'|'+(it.bag||0)+'|'+(itemCls(it)||'');
   if(ICON_CACHE[key]) return ICON_CACHE[key];
   const N=64, c=mkCanvas(N,N), g=c.getContext('2d');
-  const ic=itemCls(it), slot=it.slot, rar=it.rarity, T=({common:1,rare:2,epic:3})[rar]||1;
+  const ic=itemCls(it), slot=it.slot, rar=it.rarity, T=({common:1,rare:2,epic:3,legendary:3})[rar]||1;
   let hh=0; const sid=String(it.id||slot); for(let i=0;i<sid.length;i++) hh=(hh*31+sid.charCodeAt(i))|0; hh=Math.abs(hh);
   const PAL={common:{metal:'#a9afb8',hi:'#eef1f5',lo:'#5d6370',gem:['#9ad0ff','#a8e6a0','#ffd28a']},
              rare:{metal:'#6ea4f2',hi:'#d6e8ff',lo:'#27509a',gem:['#4aa8ff','#4ad6c0','#7a8cff']},
              epic:{metal:'#c27dee',hi:'#f6dcff',lo:'#5e2a8c',gem:['#ff6ad0','#ff8a5a','#b46aff']},
+             legendary:{metal:'#f2a53a',hi:'#fff1c4',lo:'#8a4a08',gem:['#ffd060','#ff7a3a','#fff4c0']},
              potion:{metal:'#7fc48a',hi:'#dfffe6',lo:'#2f6a3a',gem:['#7fe89a']}}[rar]||{metal:'#bbb',hi:'#fff',lo:'#666',gem:['#fff']};
   const gemc=PAL.gem[hh%PAL.gem.length], ol='#17111f', gold='#d6a92c', goldHi='#ffe08a', goldLo='#8a6414';
   const cloth=({Mag:{common:'#6a58b0',rare:'#4a6ad0',epic:'#a05ad8'},'Łotr':{common:'#7a5a3a',rare:'#3f8a5a',epic:'#8a4aa0'}}[ic]||{})[rar]||PAL.metal;
@@ -5788,10 +5868,10 @@ function itemIcon(it){
 
   // poświata rzadkości za przedmiotem + iskry dla epików
   g.globalCompositeOperation='destination-over';
-  const gc=({common:'rgba(200,200,215,.16)',rare:'rgba(110,170,255,.40)',epic:'rgba(200,110,255,.50)',potion:'rgba(120,240,150,.32)'})[rar]||'rgba(255,255,255,.15)';
+  const gc=({common:'rgba(200,200,215,.16)',rare:'rgba(110,170,255,.40)',epic:'rgba(200,110,255,.50)',legendary:'rgba(255,170,60,.60)',potion:'rgba(120,240,150,.32)'})[rar]||'rgba(255,255,255,.15)';
   const gg=g.createRadialGradient(32,34,3,32,34,31); gg.addColorStop(0,gc); gg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gg; g.fillRect(0,0,N,N);
   g.globalCompositeOperation='source-over';
-  if(rar==='epic'){ star(9+hh%6,12,2.6,'rgba(255,255,255,.85)'); star(53-hh%5,16,2,'rgba(255,230,255,.8)'); star(52,50-hh%6,2.2,'rgba(255,255,255,.7)'); }
+  if(rar==='epic'||rar==='legendary'){ star(9+hh%6,12,2.6,'rgba(255,255,255,.85)'); star(53-hh%5,16,2,'rgba(255,230,255,.8)'); star(52,50-hh%6,2.2,'rgba(255,255,255,.7)'); }
   return ICON_CACHE[key]=c.toDataURL();
 }
 
@@ -5857,7 +5937,7 @@ function renderItemDetail(){
   }
   if(!it){ box.innerHTML='<span class="small">Kliknij przedmiot, aby zobaczyć szczegóły. Dwuklik zakłada/zdejmuje, a przeciągnięcie przenosi przedmiot między torbami i slotami ekwipunku.</span>'; return; }
   const col=RARITY_COL[it.rarity]||'#fff';
-  let html='<div class="nm" style="color:'+col+'">'+itemName(it)+'</div><div class="small">'+(RARITY_PL[it.rarity]||'')+' • '+(SLOT_LABEL[it.slot]||'')+(itemCls(it)?' • <span style="color:'+(canUse(it)?'#7fc48a':'#e06a6a')+'">'+itemCls(it)+'</span>':'')+'</div><div style="margin:6px 0;">'+itemStatText(it)+'</div>'+affixLines(it);
+  let html='<div class="nm" style="color:'+col+'">'+itemName(it)+'</div><div class="small">'+(RARITY_PL[it.rarity]||'')+' • '+(SLOT_LABEL[it.slot]||'')+(itemCls(it)?' • <span style="color:'+(canUse(it)?'#7fc48a':'#e06a6a')+'">'+itemCls(it)+'</span>':'')+'</div><div style="margin:6px 0;">'+itemStatText(it)+'</div>'+affixLines(it)+(reqLvl(it)?'<div class="small" style="color:'+(lvlOk(it)?'#9fd09a':'#e08a8a')+'">Wymagany poziom: '+reqLvl(it)+'</div>':'')+setInfoHTML(it);
   if(ctx2==='bag' && it.slot && it.slot!=='consumable' && it.slot!=='bag'){
     const cmpSlot=targetSlotFor(it);
     const cur=cmpSlot?h.equip[cmpSlot]:null;

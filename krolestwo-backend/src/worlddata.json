@@ -2195,7 +2195,11 @@
      "armor2",
      "helm2",
      "boots2",
-     "blade1"
+     "blade1",
+     "w6_weapon",
+     "w6_chest",
+     "w6_head",
+     "w6_boots"
     ]
    }
   },
@@ -2832,7 +2836,11 @@
      "helm1",
      "helm2",
      "boots1",
-     "boots2"
+     "boots2",
+     "w4_weapon",
+     "w4_chest",
+     "w4_head",
+     "w4_boots"
     ],
     "oasis_alch": [
      "potion1",
@@ -2843,7 +2851,10 @@
      "ring1",
      "ring2",
      "cloak1",
-     "bag1"
+     "bag1",
+     "j4_ring",
+     "j4_amulet",
+     "j4_cloak"
     ]
    }
   },
@@ -3065,7 +3076,15 @@
      "helm2",
      "boots2",
      "blade1",
-     "cloak1"
+     "cloak1",
+     "w4_weapon",
+     "w4_chest",
+     "w4_head",
+     "w4_boots",
+     "w5_weapon",
+     "w5_chest",
+     "w5_head",
+     "w5_boots"
     ],
     "stonewatch_alch": [
      "potion1",
@@ -3076,7 +3095,13 @@
      "ring1",
      "ring2",
      "cloak1",
-     "bag1"
+     "bag1",
+     "j4_ring",
+     "j4_amulet",
+     "j4_cloak",
+     "j5_ring",
+     "j5_amulet",
+     "j5_cloak"
     ]
    }
   },
@@ -3298,7 +3323,15 @@
      "helm2",
      "boots2",
      "blade1",
-     "cloak1"
+     "cloak1",
+     "w5_weapon",
+     "w5_chest",
+     "w5_head",
+     "w5_boots",
+     "w6_weapon",
+     "w6_chest",
+     "w6_head",
+     "w6_boots"
     ],
     "frostkeep_alch": [
      "potion1",
@@ -3309,7 +3342,13 @@
      "ring1",
      "ring2",
      "cloak1",
-     "bag1"
+     "bag1",
+     "j5_ring",
+     "j5_amulet",
+     "j5_cloak",
+     "j6_ring",
+     "j6_amulet",
+     "j6_cloak"
     ]
    }
   },
@@ -3531,7 +3570,11 @@
      "helm2",
      "boots2",
      "blade1",
-     "cloak1"
+     "cloak1",
+     "w6_weapon",
+     "w6_chest",
+     "w6_head",
+     "w6_boots"
     ],
     "emberhold_alch": [
      "potion1",
@@ -3542,7 +3585,10 @@
      "ring1",
      "ring2",
      "cloak1",
-     "bag1"
+     "bag1",
+     "j6_ring",
+     "j6_amulet",
+     "j6_cloak"
     ]
    }
   },

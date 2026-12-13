@@ -18,10 +18,9 @@ const section = (from, to) => { const a = src.indexOf(from); if (a < 0) { bad(`b
 
 // --- przedmioty ---
 const items = {};
-for (const m of section('const ITEM_POOL=[', '];').matchAll(/\{id:'([a-z0-9_]+)',name:'([^']+)',rarity:'([a-z]+)',slot:'([a-z]+)'((?:,[a-z]+:\d+)*)(?:,cls:'([^']+)')?\}/g)) {
+for (const m of section('const ITEM_POOL=[', '];').matchAll(/\{id:'([a-z0-9_]+)',name:'([^']+)',rarity:'([a-z]+)',slot:'([a-z]+)'((?:,[a-z]+:(?:\d+|'[^']*'))*)\}/g)) {
   const o = { name: m[2], rarity: m[3], slot: m[4] };
-  for (const kv of m[5].split(',').filter(Boolean)) { const [k, v] = kv.split(':'); o[k] = +v; }
-  if (m[6]) o.cls = m[6];
+  for (const kv of m[5].split(',').filter(Boolean)) { const i = kv.indexOf(':'), k = kv.slice(0, i), v = kv.slice(i + 1); o[k] = /^\d+$/.test(v) ? +v : v.replace(/^'|'$/g, ''); }
   items[m[1]] = o;
 }
 const poolCount = (section('const ITEM_POOL=[', '];').match(/\{id:'/g) || []).length;

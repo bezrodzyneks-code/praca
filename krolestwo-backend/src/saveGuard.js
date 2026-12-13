@@ -119,8 +119,9 @@ function gearBonus(equip) {
   for (const it of Object.values(equip || {})) {
     if (!it) continue;
     const primary = (it.atk && (!it.def || it.slot === 'weapon' || it.atk >= it.def)) ? 'atk' : 'def';
-    g.atk += (it.atk || 0) + ((it.up && primary === 'atk') ? it.up : 0);
-    g.def += (it.def || 0) + ((it.up && it.def && primary === 'def') ? it.up : 0);
+    const step = (b) => Math.max(1, Math.round((b || 0) * 0.08));
+    g.atk += (it.atk || 0) + ((it.up && primary === 'atk') ? it.up * step(it.atk) : 0);
+    g.def += (it.def || 0) + ((it.up && it.def && primary === 'def') ? it.up * step(it.def) : 0);
     for (const a of it.affixes || []) {
       if (a.k === 'hp') g.maxHp += a.v; else if (a.k === 'mp') g.maxMp += a.v;
       else if (a.k === 'atkp') g.atk += a.v; else if (a.k === 'defp') g.def += a.v;
@@ -400,12 +401,12 @@ function sanitizeSave({ mode, incoming, stored, row, ctx, now }) {
       for (const slot of G.EQUIP_SLOTS) equipOut[slot] = cleanItem(ih.equip[slot], ctx, lvl, note, 'hero.equip.' + slot);
       // ekwipunek klasowy: założony przedmiot innej klasy wraca do torby (brak miejsca = przepada), bonusy z niego nie liczą się do limitów
       for (const slot of G.EQUIP_SLOTS) {
-        const it = equipOut[slot], need = it && G.ITEMS[it.id] && G.ITEMS[it.id].cls;
-        if (!need || need === cls) continue;
+        const it = equipOut[slot], def = it && G.ITEMS[it.id], need = def && def.cls, tooLow = def && def.lvl && def.lvl > lvl;
+        if (!(need && need !== cls) && !tooLow) continue;
         let placed = false;
         for (const b of bagsOut) { const i = b.items.indexOf(null); if (i >= 0) { b.items[i] = it; placed = true; break; } }
         equipOut[slot] = null;
-        note('hero.equip.' + slot, it.id, placed ? 'w torbie' : null, 'przedmiot klasy ' + need + ' (postać: ' + cls + ')');
+        note('hero.equip.' + slot, it.id, placed ? 'w torbie' : null, tooLow ? 'wymagany poziom ' + def.lvl + ' (postać: ' + lvl + ')' : 'przedmiot klasy ' + need + ' (postać: ' + cls + ')');
       }
     }
     if (Array.isArray(ih.inventory)) legacy = ih.inventory.slice(0, 60).map((x, i) => cleanItem(x, ctx, lvl, note, 'hero.inventory[' + i + ']')).filter(Boolean);

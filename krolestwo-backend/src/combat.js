@@ -175,10 +175,20 @@ const spend = (charId, gold) => { entry(charId).spent += Math.max(0, Math.floor(
 
 // Drop z potwora ze świata (jak randomDrop w kliencie): szansa 100% boss / 75% elita / 35%, razy mnożnik dropu świata;
 // mikstury wypadają rzadziej (40%), torby nie wypadają.
-function rollDrop(isBoss, isElite, dropMul, cls) {
+function rollDrop(isBoss, isElite, dropMul, cls, lvl) {
   const chance = Math.min(1, (isBoss ? 1 : (isElite ? 0.75 : 0.35)) * (Number(dropMul) || 1));
   if (Math.random() > chance) return null;
-  const pool = Object.keys(G.ITEMS).filter((id) => !G.ITEMS[id].bag && (G.ITEMS[id].rarity !== 'potion' || Math.random() < 0.4) && (!G.ITEMS[id].cls || !cls || G.ITEMS[id].cls === cls));
+  const L = Number(lvl) || 1, mine = (id) => !G.ITEMS[id].cls || !cls || G.ITEMS[id].cls === cls;
+  // legendarne: tylko od 40 poziomu z bossa (35%) lub elity (5%)
+  if (L >= 40 && (isBoss || isElite) && Math.random() < (isBoss ? 0.35 : 0.05)) {
+    const leg = Object.keys(G.ITEMS).filter((id) => G.ITEMS[id].rarity === 'legendary' && mine(id));
+    if (leg.length) return leg[Math.floor(Math.random() * leg.length)];
+  }
+  const TIER_REQ = { common: 1, rare: 5, epic: 10 };
+  const pool = Object.keys(G.ITEMS).filter((id) => { const it = G.ITEMS[id];
+    if (it.bag || it.rarity === 'legendary' || (it.rarity === 'potion' && Math.random() >= 0.4) || !mine(id)) return false;
+    if (it.slot === 'consumable') return true;
+    const r = it.lvl || TIER_REQ[it.rarity] || 1; return r <= L + 3 && r >= L - 18; });
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
 
