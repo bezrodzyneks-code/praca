@@ -34,6 +34,7 @@ function openModal(id){
   if(id==='modal-skills') renderSkills();
   if(id==='modal-who'){ renderWho(); netSend({t:'who'}); }
   if(id==='modal-settings') renderSettings();
+  if(id==='modal-instance'&&typeof RIFT!=='undefined') RIFT.refreshButton();
 }
 function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
 function closeAllModals(){

@@ -109,6 +109,7 @@ function endWorldCombat(won,fled){
    from the world via the Twierdza Cieni instance shrine object)
    ============================================================ */
 let inst=null;
+document.getElementById('rift-btn').addEventListener('click',()=>startInstance(99));
 document.querySelectorAll('.diffbtn').forEach(b=>b.addEventListener('click',()=>startInstance(parseInt(b.dataset.d))));
 function scaledMonster(base,mult){ return {...base, hp:Math.round(base.hp*mult), atk:Math.round(base.atk*mult), exp:Math.round(base.exp*mult), gold:Math.round(base.gold*mult), curHp:Math.round(base.hp*mult)}; }
 /* ---- Wieża Prób liczona na serwerze (tryb online): serwer losuje przeciwników, liczy tury, nagrody i drop ---- */
@@ -168,6 +169,7 @@ async function instActionSrv(action){
   instLock=false; renderInstActions();
 }
 function startInstance(diffIdx){
+  if(diffIdx===99){ RIFT.start(); return; }
   if(srvTower()){ startInstanceSrv(diffIdx); return; }
   const d=DIFF[diffIdx];
   const pool=Object.values(MONSTER_DEFS).filter(m=>!m.boss && Math.abs(m.lvl-S.hero.lvl)<=4);
@@ -249,6 +251,7 @@ function advanceInstance(){
   inst.stage++;
   if(inst.stage<inst.mobs.length){ inst.current=inst.mobs[inst.stage]; renderInstStage(); }
   else if(inst.stage===inst.mobs.length){ inst.current=inst.boss; logInst('Pojawia się boss: '+inst.boss.name+'!'); renderInstStage(); }
+  else if(inst.diff.endless){ RIFT.floorCleared(); }
   else { logInst('Instancja ukończona! Otrzymujesz nagrodę główną.','win'); addHistory('Ukończono instancję: '+inst.diff.name); finishInstance(true); }
 }
 function finishInstance(cleared){
@@ -256,6 +259,6 @@ function finishInstance(cleared){
   setTimeout(()=>{
     document.getElementById('inst-active').classList.add('hidden');
     document.getElementById('inst-idle').classList.remove('hidden');
-    inst=null; closeModal('modal-instance');
+    inst=null; RIFT.refreshButton(); closeModal('modal-instance');
   }, cleared?1600:900);
 }
