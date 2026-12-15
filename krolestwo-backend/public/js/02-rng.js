@@ -29,6 +29,7 @@ function defaultWorldState(){
   };
 }
 function save(){
+  if(typeof BACKUP!=='undefined'&&BACKUP.locked) return; // trwa import kopii — nie nadpisuj świeżo wczytanego zapisu
   try{
     if(S.world && player){ S.world.map=world.currentId; S.world.x=player.x; S.world.y=player.y; S.world.dir=player.dir; }
     if(typeof NET!=='undefined'&&NET.online){ netSaveSoon(); return; }

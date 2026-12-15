@@ -221,6 +221,7 @@ function renderSettings(){
   const zr=document.createElement('div'); zr.className='itemrow'; zr.innerHTML='<span>Zoom kamery</span>';
   const zb=document.createElement('button'); zb.style.cssText='padding:6px 12px;font-size:.78em;'; zb.textContent='Resetuj zoom'; zb.onclick=()=>{ camera.zoom=1; toast('Zoom zresetowany.'); };
   zr.appendChild(zb); list.appendChild(zr);
+  if(typeof BACKUP!=='undefined') BACKUP.addRows(list);
 }
 
 /* ---- wiring ---- */
