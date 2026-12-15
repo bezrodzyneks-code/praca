@@ -24,7 +24,8 @@ class Tutorial {
     const row=document.createElement('div'); row.style.cssText='margin-top:8px;display:flex;gap:8px;justify-content:flex-end;';
     const ok=document.createElement('button'); ok.textContent='Rozumiem'; ok.onclick=()=>this.hide();
     const off=document.createElement('button'); off.textContent='Wyłącz podpowiedzi'; off.onclick=()=>{ this.state().off=1; this.hide(); };
-    row.appendChild(off); row.appendChild(ok); b.appendChild(p); b.appendChild(row); document.body.appendChild(b); this.box=b; return b;
+    row.appendChild(off); row.appendChild(ok); b.appendChild(p); b.appendChild(row); if(!document.getElementById('tut-css')){ const st=document.createElement('style'); st.id='tut-css'; st.textContent='@media (max-width:700px){ #tut-box{ bottom:auto !important; top:215px; left:8px !important; right:8px; transform:none !important; max-width:none !important; font-size:13px !important; } }'; document.head.appendChild(st); }
+    document.body.appendChild(b); this.box=b; return b;
   }
   show(h){
     const b=this.ensureBox(); b.querySelector('.tut-text').textContent=h.text; b.style.display='block'; this.current=h.id;
