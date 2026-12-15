@@ -60,7 +60,9 @@ class Progress {
     const got=ACHS.filter(a=>e.ach[a.id]).length;
     html+='<div class="nm" style="margin:12px 0 6px">Osiągnięcia ('+got+'/'+ACHS.length+')</div>';
     ACHS.forEach(a=>{ const ok=!!e.ach[a.id]; let cur=0; try{ cur=a.cur(); }catch(x){} html+='<div class="itemrow" style="opacity:'+(ok?1:.75)+'"><span><b style="color:'+(ok?'#7fe08a':'#e8e2d6')+'">'+(ok?'✔ ':'')+a.name+'</b> <span class="small">— '+a.desc+'</span>'+(ok?'':'<br><span class="small">'+Math.min(cur,a.max)+' / '+a.max+'</span>')+'</span><span class="small">'+(a.gold?a.gold+' zł':'')+(a.exp?(a.gold?', ':'')+a.exp+' EXP':'')+'</span></div>'; });
+    html+=PARAGON.render();
     box.innerHTML=html;
+    PARAGON.bind(box,()=>this.renderAch());
     box.querySelectorAll('button[data-dq]').forEach(b=>b.onclick=()=>{ const q=dq.q[+b.dataset.dq]; if(q.claimed||q.prog<q.need||netSrv()) return; q.claimed=1; S.hero.gold+=q.gold; gainExp(q.exp); mats()[q.mat]+=q.n; toast('Nagroda dzienna odebrana'); save(); renderTopHud(); this.renderAch(); this.checkAch(); });
   }
 }

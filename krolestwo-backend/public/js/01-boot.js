@@ -266,10 +266,10 @@ function newHero(name,cls){
     hp:b.hp,maxHp:b.hp,mp:b.mp,maxMp:b.mp,atk:b.atk,def:b.def,
     inventory:[{id:'potion1',name:'Mikstura Zdrowia',rarity:'potion',heal:30}], history:[]};
 }
-function goldMul(){ return (typeof NET!=='undefined'&&NET.rules&&NET.rules.gold)||1; }
+function goldMul(){ return ((typeof NET!=='undefined'&&NET.rules&&NET.rules.gold)||1)*(typeof PARAGON!=='undefined'?1+PARAGON.val('gold'):1); }
 function gainExp(amount){
   S.hero.exp+=Math.round(amount*((typeof NET!=='undefined'&&NET.rules&&NET.rules.xp)||1));
-  let leveled=false;
+  let leveled=false; const lvl0=S.hero.lvl;
   while(S.hero.exp>=xpNeeded(S.hero.lvl)){
     S.hero.exp-=xpNeeded(S.hero.lvl);
     S.hero.lvl++;
@@ -281,6 +281,7 @@ function gainExp(amount){
     S.hero.hp=S.hero.maxHp; S.hero.mp=S.hero.maxMp;
     leveled=true;
   }
+  if(leveled&&typeof PARAGON!=='undefined') PARAGON.onLevels(lvl0,S.hero.lvl);
   if(leveled){ sfx('level'); setTimeout(()=>{ try{ checkAch(); }catch(x){} },0); toast('Awans! Poziom '+S.hero.lvl+' — nowy punkt umiejętności! [K]'); if(typeof fxLevelUp==='function') fxLevelUp(S.hero.lvl); }
 }
 function addHistory(text){

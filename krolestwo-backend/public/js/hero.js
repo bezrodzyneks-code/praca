@@ -17,9 +17,9 @@ const SPECS={
 class HeroStats {
   setCounts(){ const c={}; Object.values((S.hero&&S.hero.equip)||{}).forEach(it=>{ const b=it&&(itemById(it.id)||it); if(b&&b.set) c[b.set]=(c[b.set]||0)+1; }); return c; }
   setBonus(){ const out={dmg:0,taken:0,crit:0}; if(!S||!S.hero) return out; const c=this.setCounts(); Object.keys(c).forEach(id=>{ const tb=SET_BONUS[+id.slice(1)]; if(!tb) return; [2,4].forEach(k=>{ if(c[id]>=k){ const b=tb[k]; out.dmg+=b.dmg||0; out.taken+=b.taken||0; out.crit+=b.crit||0; } }); }); return out; }
-  gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+this.setBonus().dmg)*(1+this.specVal('dmg'))*((this.specVal('rage')&&S.hero.hp<S.hero.maxHp*0.4)?1+this.specVal('rage'):1); }
-  gCritBonus(){ return (guildIs('mages')?0.02*guildRank():0)+this.setBonus().crit; }
-  gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-this.setBonus().taken)*(1-this.specVal('taken')); }
+  gDmgMul(){ return (guildIs('warriors')?1+0.03*guildRank():1)*(1+0.01*clanLvl())*(1+this.setBonus().dmg)*(1+this.specVal('dmg'))*(1+PARAGON.val('dmg'))*((this.specVal('rage')&&S.hero.hp<S.hero.maxHp*0.4)?1+this.specVal('rage'):1); }
+  gCritBonus(){ return (guildIs('mages')?0.02*guildRank():0)+this.setBonus().crit+PARAGON.val('crit'); }
+  gTakenMul(){ return (guildIs('rogues')?1-0.03*guildRank():1)*(1-0.01*clanLvl())*(1-this.setBonus().taken)*(1-this.specVal('taken'))*(1-PARAGON.val('def')); }
   pAtk(){ return S.hero.atk*(player.buffs.atk>0?(player.buffs.atkMul||1.3):1)*this.gDmgMul(); }
   pDef(){ return S.hero.def*(player.buffs.def>0?(player.buffs.defMul||1.4):1); }
   pCrit(){ return this.gCritBonus()+(S.hero.crit===undefined?0.08:S.hero.crit)+(S.hero.cls==='Łotr'?0.1:0)+(player.buffs.critB>0?(player.buffs.critBV||0):0); }
