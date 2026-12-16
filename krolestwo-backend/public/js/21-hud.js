@@ -98,6 +98,9 @@ function gameLoop(ts){
 
 /* periodic autosave */
 setInterval(()=>{ if(S && S.hero && world.currentId) save(); }, 15000);
+// zapis także przy zamknięciu/ukryciu karty (offline; online robi to 20-online.js)
+window.addEventListener('pagehide',()=>{ if(S && S.hero && world.currentId && !(typeof NET!=='undefined'&&NET.online)) save(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && S && S.hero && world.currentId && !(typeof NET!=='undefined'&&NET.online)) save(); });
 
 /* ============================================================
    INIT

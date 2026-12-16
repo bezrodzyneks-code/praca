@@ -34,7 +34,7 @@ function save(){
     if(S.world && player){ S.world.map=world.currentId; S.world.x=player.x; S.world.y=player.y; S.world.dir=player.dir; }
     if(typeof NET!=='undefined'&&NET.online){ netSaveSoon(); return; }
     localStorage.setItem(SAVE_KEY+':'+S.account, JSON.stringify(S));
-  }catch(e){ console.error('save failed',e); }
+  }catch(e){ console.error('save failed',e); if(!save.warned){ save.warned=true; toast('Uwaga: nie udało się zapisać gry (pamięć przeglądarki pełna lub zablokowana). Zrób kopię w Ustawieniach.'); } }
 }
 function loadAccount(name){
   try{
